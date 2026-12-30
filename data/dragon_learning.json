@@ -1,26 +1,26 @@
 {
   "version": 3,
   "generation": 54,
-  "updatedAt": "2026-12-31 07:04:27 HKT",
+  "updatedAt": "2026-12-31 07:42:35 HKT",
   "weights": {
     "sharp": 1.015,
-    "crossMarket": 0.907,
+    "crossMarket": 0.932,
     "drift": 1.006,
     "reverseTrap": 0.829,
     "fundamentals": 0.666,
-    "initAnchor": 1.578
+    "initAnchor": 1.603
   },
   "totals": {
-    "reviewedMatches": 160,
-    "ahHits": 87,
+    "reviewedMatches": 161,
+    "ahHits": 88,
     "ahMisses": 53,
     "ahPushes": 20,
-    "saHits": 36,
+    "saHits": 37,
     "saMisses": 20,
-    "ouHits": 82,
+    "ouHits": 83,
     "ouMisses": 66,
     "htHits": 77,
-    "htMisses": 67
+    "htMisses": 68
   },
   "leagueStats": {
     "千里甲": {
@@ -29,9 +29,9 @@
       "modifier": 1
     },
     "球會友誼": {
-      "hits": 4,
+      "hits": 5,
       "misses": 1,
-      "modifier": 1.08
+      "modifier": 1.09
     },
     "澳女聯": {
       "hits": 1,
@@ -2147,6 +2147,24 @@
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 05:07:30 HKT"
     },
+    "3133399": {
+      "matchId": "3133399",
+      "league": "球會友誼",
+      "matchLabel": "派瑞加RS vs 聖路易斯RS",
+      "score": "2-1",
+      "htScore": "0-0",
+      "tier": "A",
+      "predictedAh": "派瑞加RS 讓平/半 (-0.25) @0.81",
+      "predictedOu": "即時大球 2 球 @0.83",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "ouStatus": "命中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 07:42:35 HKT"
+    },
     "3133401": {
       "matchId": "3133401",
       "league": "國際友誼",
@@ -3258,6 +3276,24 @@
   },
   "recentPostMortems": [
     {
+      "matchId": "3133399",
+      "league": "球會友誼",
+      "matchLabel": "派瑞加RS vs 聖路易斯RS",
+      "score": "2-1",
+      "htScore": "0-0",
+      "tier": "A",
+      "predictedAh": "派瑞加RS 讓平/半 (-0.25) @0.81",
+      "predictedOu": "即時大球 2 球 @0.83",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "ouStatus": "命中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 07:42:35 HKT"
+    },
+    {
       "matchId": "3133874",
       "league": "球會友誼",
       "matchLabel": "阿美利加納泰 vs 布朗卡蛇",
@@ -3793,24 +3829,6 @@
         "歐亞跨市場一致 0.91→0.86"
       ],
       "reviewedAt": "2026-12-31 05:07:30 HKT"
-    },
-    {
-      "matchId": "3133876",
-      "league": "球會友誼",
-      "matchLabel": "阿拉戈亞諾體育隊 vs 阿美利加SE",
-      "score": "1-0",
-      "htScore": "1-0",
-      "tier": "B",
-      "predictedAh": "阿美利加SE 受讓兩/兩半 (+2.25) @0.83",
-      "predictedOu": "即時大球 3.5 球 @0.81",
-      "predictedHt": "半大 1/1.5 球",
-      "ahStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "未中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 04:24:39 HKT"
     }
   ]
 }
