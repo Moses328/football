@@ -142,3 +142,44 @@ test('Exported live_snapshot.js contains v2 dailyParlays, halfTimeAnalysis, and 
   assert.ok(sample.agentReport.halfTimeAnalysis, 'Must include halfTimeAnalysis');
   assert.ok(Array.isArray(sample.agentReport.instantPrediction.crossChecks), 'Must include 6-dim crossChecks');
 });
+
+test('ResilienceGuard enforces circuit-breaker exponential backoff, tiered TTLs, and immutable settled cache', () => {
+  const os = require('node:os');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'football-resilience-'));
+  const { ResilienceGuard } = require('../src/resilience');
+  const { ApiFootballProvider } = require('../src/providers/api_football');
+
+  const guard = new ResilienceGuard({ dataDir: tmpDir, baseBackoffMs: 1000, maxBackoffMs: 8000 });
+  assert.equal(guard.isCircuitOpen(), false);
+
+  // Trigger HTTP 429 rate-limit -> circuit opens immediately
+  guard.recordFailure(429, 'HTTP 429');
+  assert.equal(guard.isCircuitOpen(), true);
+  assert.ok(guard.remainingBackoffSec() >= 1);
+  assert.equal(guard.getHealthStatus().mode, 'DEGRADED_BACKOFF');
+
+  // Recovery resets breaker
+  guard.recordSuccess();
+  assert.equal(guard.isCircuitOpen(), false);
+  assert.equal(guard.getHealthStatus().mode, 'NORMAL');
+
+  // Tiered TTL checks
+  assert.equal(guard.getTieredTtlMs({ status: { group: 'finished' } }), Number.POSITIVE_INFINITY);
+  assert.equal(guard.getTieredTtlMs({ status: { group: 'live' } }), 25000);
+  assert.equal(guard.getTieredTtlMs({ status: { group: 'upcoming', kickoffEpoch: Math.floor(Date.now() / 1000) + 1200 } }), 60000);
+  assert.equal(guard.getTieredTtlMs({ status: { group: 'upcoming', kickoffEpoch: Math.floor(Date.now() / 1000) + 7200 } }), 180000);
+
+  // Immutable settled cache persistence across restarts
+  guard.freezeSettledMatch({ id: '777', status: { group: 'finished' }, homeScore: 2, awayScore: 1 });
+  guard.saveSettledStore();
+  const guard2 = new ResilienceGuard({ dataDir: tmpDir });
+  assert.equal(guard2.isSettledCached('777'), true);
+  assert.equal(guard2.getSettled('777').homeScore, 2);
+
+  // Official API provider slot check
+  const prov = new ApiFootballProvider({ apiKey: '' });
+  assert.equal(prov.isConfigured(), false);
+  const provWithKey = new ApiFootballProvider({ apiKey: 'demo-key-123' });
+  assert.equal(provWithKey.isConfigured(), true);
+});
+

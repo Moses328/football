@@ -113,6 +113,7 @@ const server = http.createServer(async (req, res) => {
         ok: true,
         updatedAt: collector.lastSyncIso,
         openMarketMatches: collector.matchOrder.length,
+        engineHealth: collector.resilience.getHealthStatus(collector.activeProvider),
       });
     }
 

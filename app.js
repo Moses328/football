@@ -300,10 +300,19 @@
     const dot = document.getElementById('live-sync-dot');
     if (!el || !state.overview) return;
     const c = state.overview.counts || {};
+    const h = state.overview.engineHealth || null;
     const timePart = (state.overview.updatedAt || '').replace(/^20\d\d-/, '').replace(' HKT', '');
-    el.textContent = state.isLiveServer
-      ? `實時串流 · ${timePart} · ${c.openMarketTotal || 0} 場開盤`
-      : `實盤快照 · ${timePart} · ${c.openMarketTotal || 0} 場開盤`;
+
+    if (h && h.mode === 'DEGRADED_BACKOFF') {
+      el.textContent = `限流保護降級中 (${h.retryInSec}s後續更) · 保留快照 ${timePart}`;
+    } else if (h && h.mode === 'OFFICIAL_API') {
+      el.textContent = `官方API直連 · ${timePart} · ${c.openMarketTotal || 0} 場開盤`;
+    } else if (state.isLiveServer) {
+      const saved = (h?.stats?.cache304Hits || 0) + (h?.stats?.settledSkips || 0);
+      el.textContent = `分層快取實時 · ${timePart} · ${c.openMarketTotal || 0} 場${saved > 0 ? ` (省${saved}次請求)` : ''}`;
+    } else {
+      el.textContent = `實盤快照 · ${timePart} · ${c.openMarketTotal || 0} 場開盤`;
+    }
     if (dot) dot.classList.toggle('is-live-red', (c.liveTotal || 0) > 0);
   }
 

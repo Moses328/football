@@ -16,6 +16,8 @@ const {
   settleOverUnder,
 } = require('./bookmakers');
 const { analyzeMatch, buildDailyParlays } = require('./agent');
+const { ResilienceGuard } = require('./resilience');
+const { ApiFootballProvider } = require('./providers/api_football');
 
 const DESKTOP_HEADERS = {
   'User-Agent':
@@ -42,6 +44,7 @@ const FOCUS_LEAGUES = [
 
 const gbDecoder = new TextDecoder('gb18030');
 const utf8Decoder = new TextDecoder('utf-8');
+let activeGuard = new ResilienceGuard();
 
 function hktNow() {
   return new Date(Date.now() + 8 * 3600 * 1000);
@@ -67,21 +70,8 @@ function hktDateYmd(offsetDays = 0) {
 }
 
 async function fetchText(url, { headers = DESKTOP_HEADERS, timeoutMs = 7500, encoding = 'utf-8' } = {}) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, { headers, signal: ctrl.signal });
-    if (!res.ok && res.status !== 206) {
-      throw new Error(`HTTP ${res.status} for ${url}`);
-    }
-    const buf = await res.arrayBuffer();
-    if (encoding === 'gb18030') {
-      return gbDecoder.decode(buf).replace(/^\uFEFF/, '');
-    }
-    return utf8Decoder.decode(buf).replace(/^\uFEFF/, '');
-  } finally {
-    clearTimeout(timer);
-  }
+  const decoder = encoding === 'gb18030' ? gbDecoder : utf8Decoder;
+  return activeGuard.fetchConditionalText(url, { headers, timeoutMs, decoder });
 }
 
 async function mapLimit(items, limit, worker) {
@@ -171,6 +161,10 @@ class FootballCollector {
   constructor({ dataDir = path.join(__dirname, '..', 'data') } = {}) {
     this.dataDir = dataDir;
     fs.mkdirSync(this.dataDir, { recursive: true });
+    this.resilience = new ResilienceGuard({ dataDir: this.dataDir });
+    activeGuard = this.resilience;
+    this.officialApi = new ApiFootballProvider();
+    this.activeProvider = this.officialApi.isConfigured() ? 'api_football' : 'tiered_cache';
 
     this.simpToHk = new Map();
     this.matchesById = new Map();
@@ -848,9 +842,15 @@ class FootballCollector {
     });
   }
 
-  // Main full synchronization cycle
+  // Main full synchronization cycle (Single-Flight + Circuit-Breaker + Official API Slot + Tiered Polling)
   async syncAllMatches({ forceDeepRefresh = false } = {}) {
     if (this._syncPromise) return this._syncPromise;
+
+    // Circuit-breaker protection: serve last good snapshot while cooling down after rate-limit/5xx
+    if (!forceDeepRefresh && this.resilience.isCircuitOpen() && this.matchOrder.length > 0) {
+      return this.getOverviewPayload();
+    }
+
     this._syncPromise = this._doSync({ forceDeepRefresh }).finally(() => {
       this._syncPromise = null;
     });
@@ -858,6 +858,30 @@ class FootballCollector {
   }
 
   async _doSync({ forceDeepRefresh = false } = {}) {
+    // Track A: If official API_FOOTBALL_KEY is configured, try official zero-blocking API first
+    if (this.officialApi.isConfigured()) {
+      try {
+        const officialMatches = await this.officialApi.fetchTodayOpenMatches();
+        if (officialMatches.length > 0) {
+          this.activeProvider = 'api_football';
+          this.rawScannedCount = officialMatches.length;
+          this.matchesById = new Map(officialMatches.map((m) => [m.id, m]));
+          this.matchOrder = officialMatches.map((m) => m.id);
+          this.lastSyncEpoch = Date.now();
+          this.lastSyncIso = formatHktIso();
+          this.syncCount += 1;
+          this.resilience.recordSuccess();
+          const ov = this.getOverviewPayload();
+          this.broadcastSse({ type: 'sync', updatedAt: this.lastSyncIso, syncCount: this.syncCount, counts: ov.counts });
+          return ov;
+        }
+      } catch (_err) {
+        // Gracefully fall back to Track B tiered cache engine
+        this.activeProvider = 'tiered_cache';
+      }
+    }
+
+    this.activeProvider = 'tiered_cache';
     const [rawMatches, { sbMap, cornerMap }, xmlMaps] = await Promise.all([
       this.fetchRawMatches(),
       this.fetchSbOddsAndCorners(),
@@ -869,6 +893,11 @@ class FootballCollector {
     const now = Date.now();
     const candidateMatches = [];
     for (const m of rawMatches) {
+      // Reuse frozen immutable finished match from disk cache without hitting upstream odds APIs again
+      if (m.status.group === 'finished' && this.resilience.isSettledCached(m.id)) {
+        candidateMatches.push(m);
+        continue;
+      }
       let xmlHit = false;
       for (const mp of xmlMaps.values()) {
         if (mp.has(m.id)) {
@@ -887,20 +916,22 @@ class FootballCollector {
       }
     }
 
-    // Scan 1x2d headers for all candidate matches to detect HKJC (ID=432) & 13-bookmaker 1X2 odds
+    // Tiered 1x2d scan: skip already-settled matches completely; use smart TTL for live vs upcoming
     const need1x2Ids = candidateMatches
-      .map((m) => m.id)
-      .filter((id) => {
-        const c = this.eu1x2Cache.get(id);
-        return !c || forceDeepRefresh || now - c.ts > 240000;
-      });
+      .filter((m) => !(m.status.group === 'finished' && this.resilience.isSettledCached(m.id)))
+      .filter((m) => {
+        const c = this.eu1x2Cache.get(m.id);
+        const ttl = Math.max(120000, this.resilience.getTieredTtlMs(m));
+        return !c || forceDeepRefresh || now - c.ts > ttl;
+      })
+      .map((m) => m.id);
     if (need1x2Ids.length) {
-      await mapLimit(need1x2Ids, 16, (id) => this.scanOne1x2Header(id));
+      await mapLimit(need1x2Ids, 10, (id) => this.scanOne1x2Header(id));
     }
 
-    // Pre-hydrate full 13-bookmaker AH & OU JSON (HandicapDataInterface.ashx) for:
-    // ALL HKJC matches, ALL Live In-Play matches, Focus league matches, and recent Finished results (up to 65 matches)
+    // Smart Tiered 13-bookmaker hydration: skip frozen settled matches; poll live (25s), pre-kickoff (60s), early (180s)
     const priorityForH13 = [...candidateMatches]
+      .filter((m) => !(m.status.group === 'finished' && this.resilience.isSettledCached(m.id)))
       .sort((a, b) => {
         const aHk = this.eu1x2Cache.get(a.id)?.isHkjc ? 0 : 1;
         const bHk = this.eu1x2Cache.get(b.id)?.isHkjc ? 0 : 1;
@@ -909,16 +940,15 @@ class FootballCollector {
         return rankGrp(a.status.group) - rankGrp(b.status.group);
       })
       .slice(0, 65)
-      .map((m) => m.id)
-      .filter((id) => {
-        const c = this.handicap13Cache.get(id);
-        const grp = candidateMatches.find((x) => x.id === id)?.status.group;
-        const ttl = grp === 'live' ? 35000 : 180000;
+      .filter((m) => {
+        const c = this.handicap13Cache.get(m.id);
+        const ttl = this.resilience.getTieredTtlMs(m);
         return !c || forceDeepRefresh || now - c.ts > ttl;
-      });
+      })
+      .map((m) => m.id);
 
     if (priorityForH13.length) {
-      await mapLimit(priorityForH13, 12, (id) => this.fetchHandicap13ForMatch(id));
+      await mapLimit(priorityForH13, 8, (id) => this.fetchHandicap13ForMatch(id));
     }
 
     const enriched = [];
@@ -926,6 +956,13 @@ class FootballCollector {
     const timeLabel = formatHktIso().slice(11, 19);
 
     for (const m of candidateMatches) {
+      if (m.status.group === 'finished' && this.resilience.isSettledCached(m.id)) {
+        const frozen = this.resilience.getSettled(m.id);
+        if (frozen) {
+          enriched.push(frozen);
+          continue;
+        }
+      }
       const sb = sbMap.get(m.id) || null;
       const bookmakers13 = this.buildBookmakers13Matrix(m.id, sb, xmlMaps);
       const activeBooks = bookmakers13.filter((b) => b.hasData);
@@ -1101,10 +1138,12 @@ class FootballCollector {
           initialAgentHit: ahSettle ? (ahSettle.side === 'push' ? '走水' : ahSettle.side === initSide ? '命中' : '未中') : null,
           instantAgentHit: ahSettle ? (ahSettle.side === 'push' ? '走水' : ahSettle.side === instSide ? '命中' : '未中') : null,
         };
+        this.resilience.freezeSettledMatch(matchObj);
       }
 
       enriched.push(matchObj);
     }
+    this.resilience.saveSettledStore();
 
     // Sort order: Live In-Play first -> Upcoming by kickoff time -> Finished Results (most recent first)
     enriched.sort((a, b) => {
@@ -1735,6 +1774,7 @@ class FootballCollector {
     return {
       updatedAt: this.lastSyncIso || formatHktIso(),
       syncCount: this.syncCount,
+      engineHealth: this.resilience.getHealthStatus(this.activeProvider),
       bookmakersMeta: MAINSTREAM_13_BOOKMAKERS.map((b) => ({
         key: b.key,
         rank: b.rank,
