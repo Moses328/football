@@ -1,0 +1,50 @@
+{
+  "leagues": {
+    "elite one": {
+      "hkjc": "精英一號",
+      "outer": "精英一號"
+    }
+  },
+  "teams": {
+    "pwd bamenda": {
+      "hkjc": "巴门达残疾人",
+      "outer": "巴门达残疾人"
+    },
+    "victoria united": {
+      "hkjc": "维多利亚联",
+      "outer": "维多利亚联"
+    },
+    "stade renard": {
+      "hkjc": "雷纳德体育场",
+      "outer": "雷纳德体育场"
+    },
+    "aigle royal de moungo": {
+      "hkjc": "蒙戈皇家艾格勒飯店",
+      "outer": "蒙戈皇家艾格勒飯店"
+    },
+    "al-adalah": {
+      "hkjc": "阿尔阿达拉",
+      "outer": "阿尔阿达拉"
+    },
+    "al adalah": {
+      "hkjc": "阿尔阿达拉",
+      "outer": "阿尔阿达拉"
+    },
+    "al zulfi": {
+      "hkjc": "阿尔祖尔菲",
+      "outer": "阿尔祖尔菲"
+    },
+    "cara brazzaville": {
+      "hkjc": "卡拉布拉柴维尔",
+      "outer": "卡拉布拉柴维尔"
+    },
+    "otôho d'oyo": {
+      "hkjc": "奥托霍多约",
+      "outer": "奥托霍多约"
+    },
+    "ot ho d oyo": {
+      "hkjc": "奥托霍多约",
+      "outer": "奥托霍多约"
+    }
+  }
+}
