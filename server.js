@@ -5,7 +5,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { URL } = require('node:url');
 const { FootballCollector } = require('./src/collector');
-const { askTraderAgent } = require('./src/agent');
 
 const ROOT_DIR = __dirname;
 const PORT = Number(process.env.PORT) || 8080;
@@ -29,6 +28,7 @@ const ALLOWED_STATIC = new Set([
   '/styles.css',
   '/app.js',
   '/live_snapshot.js',
+  '/version.json',
   '/src/agent.js',
 ]);
 
@@ -140,25 +140,14 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, detail);
     }
 
-    if (pathname === '/api/agent/ask' && req.method === 'POST') {
-      const body = await readJsonBody(req);
-      const mid = String(body.matchId || '').trim();
-      const question = String(body.question || '').trim();
+    if (pathname === '/api/parlays' && req.method === 'GET') {
       if (!collector.matchOrder.length) {
         await collector.syncAllMatches();
       }
-      const match = collector.matchesById.get(mid);
-      if (!match) {
-        return sendJson(res, 404, { error: '找不到指定場次資料' });
-      }
-      const detEntry = collector.deepDetailCache.get(mid);
-      const det = detEntry ? detEntry.detail : (await collector.getMatchDeepDetail(mid));
-      const answer = askTraderAgent(match, det, question);
+      const ov = collector.getOverviewPayload();
       return sendJson(res, 200, {
-        matchId: mid,
-        question,
-        answer,
-        agentReport: match.agentReport,
+        updatedAt: ov.updatedAt,
+        dailyParlays: ov.dailyParlays || [],
       });
     }
 

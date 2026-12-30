@@ -25,6 +25,11 @@
     3.5: '三球半',
   };
 
+  // Three distinct trader camps among the 13 mainstream bookmakers
+  const SHARP_KEYS = new Set(['pinnacle', 'hkjc', 'macauslot']);
+  const ASIAN_MAJOR_KEYS = new Set(['crown', 'sbobet', 'm88', '12bet', 'easybets', 'wewbet']);
+  const RETAIL_EURO_KEYS = new Set(['bet365', 'ladbrokes', 'williamhill', 'vcbet']);
+
   function num(v) {
     if (v === null || v === undefined || v === '') return null;
     const n = Number(v);
@@ -37,8 +42,7 @@
 
   function fmtLineHk(line) {
     const n = num(line);
-    if (n === null) return '平手 (0)';
-    if (Math.abs(n) < 1e-6) return '平手 (0)';
+    if (n === null || Math.abs(n) < 1e-6) return '平手 (0)';
     const absV = Math.round(Math.abs(n) * 4) / 4;
     const lbl = HANDICAP_LABELS[absV] || `${absV}球`;
     const prefix = n > 0 ? '主讓' : '受讓';
@@ -70,7 +74,7 @@
     const od = num(d);
     const oa = num(a);
     if (!oh || !od || !oa || Math.min(oh, od, oa) <= 1.0) {
-      return { pHome: 0.43, pDraw: 0.27, pAway: 0.30, payout: 0.92, valid: false };
+      return { pHome: 0.43, pDraw: 0.27, pAway: 0.30, payout: 92.0, valid: false };
     }
     const ih = 1 / oh;
     const id = 1 / od;
@@ -109,11 +113,11 @@
   }
 
   function poissonPmf(k, lambda) {
-    const lam = clamp(lambda, 0.12, 5.2);
+    const lam = clamp(lambda, 0.1, 5.2);
     return (Math.pow(lam, k) * Math.exp(-lam)) / factorial(k);
   }
 
-  function topScorelines(lamHome, lamAway, minHome = 0, minAway = 0, topN = 4) {
+  function topScorelines(lamHome, lamAway, minHome = 0, minAway = 0, topN = 3) {
     const scores = [];
     let totalProb = 0;
     for (let h = minHome; h <= minHome + 5; h++) {
@@ -152,8 +156,42 @@
   }
 
   /**
-   * Extract consensus & divergence metrics across the 13 mainstream bookmakers
-   * for BOTH stage='open' (初盤/初水) and stage='live' (即盤/即時水位).
+   * Convert a single bookmaker's AH shift into a signed home-support score:
+   * > 0 => bookmaker moved in favor of Home (line up or home water dropped)
+   * < 0 => bookmaker moved in favor of Away (line down or away water dropped)
+   */
+  function ahBookShift(ah) {
+    if (!ah) return null;
+    const oL = num(ah.openLine);
+    const lL = num(ah.liveLine);
+    const oH = num(ah.openHome);
+    const lH = num(ah.liveHome);
+    if (oL === null && lL === null && oH === null && lH === null) return null;
+    const lineDelta = oL !== null && lL !== null ? lL - oL : 0;
+    const waterDelta = oH !== null && lH !== null ? oH - lH : 0; // positive when home water drops
+    return lineDelta * 0.95 + waterDelta;
+  }
+
+  /**
+   * Convert a single bookmaker's O/U shift into a signed over-support score:
+   * > 0 => bookmaker moved in favor of Over (line up or over water dropped)
+   * < 0 => bookmaker moved in favor of Under (line down or over water rose)
+   */
+  function ouBookShift(ou) {
+    if (!ou) return null;
+    const oL = num(ou.openLine);
+    const lL = num(ou.liveLine);
+    const oO = num(ou.openOver);
+    const lO = num(ou.liveOver);
+    if (oL === null && lL === null && oO === null && lO === null) return null;
+    const lineDelta = oL !== null && lL !== null ? lL - oL : 0;
+    const waterDelta = oO !== null && lO !== null ? oO - lO : 0; // positive when over water drops
+    return lineDelta * 0.9 + waterDelta;
+  }
+
+  /**
+   * Summarize all 13 mainstream bookmakers across 3 camps (Sharp, Asian Major, Retail/Euro)
+   * for Full-Time AH, Full-Time O/U, 1X2, AND First-Half O/U (半場大細).
    */
   function summarizeBookmakers13(bookmakers13, matchOdds) {
     const rows = Array.isArray(bookmakers13) ? bookmakers13 : [];
@@ -171,13 +209,30 @@
     const liveOuOverW = [];
     const liveOuUnderW = [];
 
+    const openHtOuLines = [];
+    const liveHtOuLines = [];
+    const openHtOverW = [];
+    const openHtUnderW = [];
+    const liveHtOverW = [];
+    const liveHtUnderW = [];
+    let htOverDropCount = 0;
+    let htUnderDropCount = 0;
+
     const openEuProbs = [];
     const liveEuProbs = [];
+    const sharpEuLiveProbs = [];
+    const retailEuLiveProbs = [];
+
+    const camps = {
+      sharp: { ahShifts: [], ouShifts: [], liveHomeW: [], liveOverW: [], liveLines: [], ouLines: [], names: [] },
+      asian: { ahShifts: [], ouShifts: [], liveHomeW: [], liveOverW: [], liveLines: [], ouLines: [], names: [] },
+      retail: { ahShifts: [], ouShifts: [], liveHomeW: [], liveOverW: [], liveLines: [], ouLines: [], names: [] },
+    };
 
     let homeWaterDropCount = 0;
     let awayWaterDropCount = 0;
-    let lineUpCount = 0;   // 主讓加深 (e.g. 0.25 -> 0.5 or -0.5 -> -0.25)
-    let lineDownCount = 0; // 主讓退盤 (e.g. 0.5 -> 0.25)
+    let lineUpCount = 0;
+    let lineDownCount = 0;
     let overDropCount = 0;
     let underDropCount = 0;
     let ouLineUpCount = 0;
@@ -188,11 +243,18 @@
     for (const r of rows) {
       if (!r || !r.key) continue;
       byKey[r.key] = r;
+      const campKey = SHARP_KEYS.has(r.key) ? 'sharp' : RETAIL_EURO_KEYS.has(r.key) ? 'retail' : 'asian';
+      const camp = camps[campKey];
+
       const hasAny =
         (r.ah && (num(r.ah.openHome) !== null || num(r.ah.liveHome) !== null)) ||
         (r.eu && (Array.isArray(r.eu.open) || Array.isArray(r.eu.live))) ||
-        (r.ou && (num(r.ou.openOver) !== null || num(r.ou.liveOver) !== null));
-      if (hasAny) activeCount++;
+        (r.ou && (num(r.ou.openOver) !== null || num(r.ou.liveOver) !== null)) ||
+        (r.htOu && (num(r.htOu.openOver) !== null || num(r.htOu.liveOver) !== null));
+      if (hasAny) {
+        activeCount++;
+        camp.names.push(r.nameHk || r.key);
+      }
 
       if (r.ah) {
         const oL = num(r.ah.openLine);
@@ -202,11 +264,20 @@
         const lH = num(r.ah.liveHome);
         const lA = num(r.ah.liveAway);
         if (oL !== null) openAhLines.push(oL);
-        if (lL !== null) liveAhLines.push(lL);
+        if (lL !== null) {
+          liveAhLines.push(lL);
+          camp.liveLines.push(lL);
+        }
         if (oH !== null) openAhHomeW.push(oH);
         if (oA !== null) openAhAwayW.push(oA);
-        if (lH !== null) liveAhHomeW.push(lH);
+        if (lH !== null) {
+          liveAhHomeW.push(lH);
+          camp.liveHomeW.push(lH);
+        }
         if (lA !== null) liveAhAwayW.push(lA);
+
+        const sh = ahBookShift(r.ah);
+        if (sh !== null) camp.ahShifts.push(sh);
 
         if (oL !== null && lL !== null && Math.abs(lL - oL) >= 0.12) {
           if (lL > oL) lineUpCount++;
@@ -225,11 +296,20 @@
         const lO = num(r.ou.liveOver);
         const lU = num(r.ou.liveUnder);
         if (oL !== null) openOuLines.push(oL);
-        if (lL !== null) liveOuLines.push(lL);
+        if (lL !== null) {
+          liveOuLines.push(lL);
+          camp.ouLines.push(lL);
+        }
         if (oO !== null) openOuOverW.push(oO);
         if (oU !== null) openOuUnderW.push(oU);
-        if (lO !== null) liveOuOverW.push(lO);
+        if (lO !== null) {
+          liveOuOverW.push(lO);
+          camp.liveOverW.push(lO);
+        }
         if (lU !== null) liveOuUnderW.push(lU);
+
+        const osh = ouBookShift(r.ou);
+        if (osh !== null) camp.ouShifts.push(osh);
 
         if (oL !== null && lL !== null && Math.abs(lL - oL) >= 0.12) {
           if (lL > oL) ouLineUpCount++;
@@ -240,6 +320,25 @@
         }
       }
 
+      if (r.htOu) {
+        const oL = num(r.htOu.openLine);
+        const lL = num(r.htOu.liveLine);
+        const oO = num(r.htOu.openOver);
+        const oU = num(r.htOu.openUnder);
+        const lO = num(r.htOu.liveOver);
+        const lU = num(r.htOu.liveUnder);
+        if (oL !== null) openHtOuLines.push(oL);
+        if (lL !== null) liveHtOuLines.push(lL);
+        if (oO !== null) openHtOverW.push(oO);
+        if (oU !== null) openHtUnderW.push(oU);
+        if (lO !== null) liveHtOverW.push(lO);
+        if (lU !== null) liveHtUnderW.push(lU);
+        if (oO !== null && lO !== null && Math.abs(lO - oO) >= 0.015) {
+          if (lO < oO) htOverDropCount++;
+          else htUnderDropCount++;
+        }
+      }
+
       if (r.eu) {
         if (Array.isArray(r.eu.open) && r.eu.open.length >= 3) {
           const dv = devig1x2(r.eu.open[0], r.eu.open[1], r.eu.open[2]);
@@ -247,7 +346,12 @@
         }
         if (Array.isArray(r.eu.live) && r.eu.live.length >= 3) {
           const dv = devig1x2(r.eu.live[0], r.eu.live[1], r.eu.live[2]);
-          if (dv.valid) liveEuProbs.push({ key: r.key, weight: r.weight || 1, ...dv, odds: r.eu.live });
+          if (dv.valid) {
+            const item = { key: r.key, weight: r.weight || 1, ...dv, odds: r.eu.live };
+            liveEuProbs.push(item);
+            if (SHARP_KEYS.has(r.key)) sharpEuLiveProbs.push(item);
+            if (RETAIL_EURO_KEYS.has(r.key)) retailEuLiveProbs.push(item);
+          }
         }
       }
     }
@@ -255,6 +359,7 @@
     const fallbackAh = (matchOdds && matchOdds.ah) || {};
     const fallbackOu = (matchOdds && matchOdds.ou) || {};
     const fallbackEu = (matchOdds && matchOdds.eu) || {};
+    const fallbackHtOu = (matchOdds && matchOdds.htOu) || {};
 
     const openLine = median(openAhLines) ?? num(fallbackAh.openLine) ?? num(fallbackAh.liveLine) ?? 0;
     const liveLine = median(liveAhLines) ?? num(fallbackAh.liveLine) ?? openLine;
@@ -270,17 +375,25 @@
     const liveOverWater = avg(liveOuOverW) ?? num(fallbackOu.liveOver) ?? openOverWater;
     const liveUnderWater = avg(liveOuUnderW) ?? num(fallbackOu.liveUnder) ?? openUnderWater;
 
+    // First-Half Over/Under consensus (default derived smoothly from FT line when HT market not yet opened)
+    const defaultHtLine = liveOuLine >= 3.25 ? 1.25 : liveOuLine >= 2.5 ? 1.0 : 0.75;
+    const openHtOuLine = median(openHtOuLines) ?? num(fallbackHtOu.openLine) ?? defaultHtLine;
+    const liveHtOuLine = median(liveHtOuLines) ?? num(fallbackHtOu.liveLine) ?? openHtOuLine;
+    const openHtOverWater = avg(openHtOverW) ?? num(fallbackHtOu.openOver) ?? 0.88;
+    const openHtUnderWater = avg(openHtUnderW) ?? num(fallbackHtOu.openUnder) ?? 0.92;
+    const liveHtOverWater = avg(liveHtOverW) ?? num(fallbackHtOu.liveOver) ?? openHtOverWater;
+    const liveHtUnderWater = avg(liveHtUnderW) ?? num(fallbackHtOu.liveUnder) ?? openHtUnderWater;
+
     function weightedProbs(list, fbOdds) {
       if (!list.length) {
         if (Array.isArray(fbOdds) && fbOdds.length >= 3) {
-          return devig1x2(fbOdds[0], fbOdds[1], fbOdds[2]);
+          return { ...devig1x2(fbOdds[0], fbOdds[1], fbOdds[2]), homeDispersion: 0 };
         }
-        // Derive approximate 1X2 probabilities from Asian Handicap line & water
         const baseShift = clamp(openLine * 0.17 + (openAwayWater - openHomeWater) * 0.14, -0.32, 0.36);
         const pH = clamp(0.38 + baseShift, 0.10, 0.82);
         const pD = clamp(0.27 - Math.abs(baseShift) * 0.22, 0.11, 0.33);
         const pA = clamp(1 - pH - pD, 0.08, 0.78);
-        return { pHome: pH, pDraw: pD, pAway: pA, payout: 93.5, valid: true };
+        return { pHome: pH, pDraw: pD, pAway: pA, payout: 93.5, homeDispersion: 0, valid: true };
       }
       let wSum = 0;
       let pH = 0;
@@ -299,15 +412,21 @@
         pAway: pA / wSum,
         payout: Math.round((avg(list.map((x) => x.payout)) || 94) * 10) / 10,
         homeDispersion: Math.round(stdDev(list.map((x) => x.pHome)) * 1000) / 10,
+        valid: true,
       };
     }
 
     const openConsensus1x2 = weightedProbs(openEuProbs, fallbackEu.open);
     const liveConsensus1x2 = weightedProbs(liveEuProbs, fallbackEu.live || fallbackEu.open);
+    const sharpLive1x2 = sharpEuLiveProbs.length ? weightedProbs(sharpEuLiveProbs, null) : null;
+    const retailLive1x2 = retailEuLiveProbs.length ? weightedProbs(retailEuLiveProbs, null) : null;
 
     return {
       activeCount,
       byKey,
+      camps,
+      ahDispersion: Math.round(stdDev(liveAhHomeW) * 1000) / 1000,
+      ouDispersion: Math.round(stdDev(liveOuOverW) * 1000) / 1000,
       openLine: Math.round(openLine * 4) / 4,
       liveLine: Math.round(liveLine * 4) / 4,
       openHomeWater: Math.round(openHomeWater * 1000) / 1000,
@@ -320,6 +439,15 @@
       openUnderWater: Math.round(openUnderWater * 1000) / 1000,
       liveOverWater: Math.round(liveOverWater * 1000) / 1000,
       liveUnderWater: Math.round(liveUnderWater * 1000) / 1000,
+      htOuCount: liveHtOuLines.length,
+      openHtOuLine: Math.round(openHtOuLine * 4) / 4,
+      liveHtOuLine: Math.round(liveHtOuLine * 4) / 4,
+      openHtOverWater: Math.round(openHtOverWater * 1000) / 1000,
+      openHtUnderWater: Math.round(openHtUnderWater * 1000) / 1000,
+      liveHtOverWater: Math.round(liveHtOverWater * 1000) / 1000,
+      liveHtUnderWater: Math.round(liveHtUnderWater * 1000) / 1000,
+      htOverDropCount,
+      htUnderDropCount,
       homeWaterDropCount,
       awayWaterDropCount,
       lineUpCount,
@@ -330,12 +458,13 @@
       ouLineDownCount,
       openConsensus1x2,
       liveConsensus1x2,
+      sharpLive1x2,
+      retailLive1x2,
     };
   }
 
   /**
-   * Compute fundamental handicap strength from rankings, recent 10 form, H2H panlu,
-   * lineup market values, and injury/suspension counts.
+   * Deep Fundamental Evaluation (Rankings, Recent 10 Form/Panlu, H2H, HT Goals, Squad Value, Injuries)
    */
   function evaluateFundamentals(match, detail) {
     const panlu = (detail && detail.panlu) || {};
@@ -346,82 +475,99 @@
     const aSum = panlu.awaySummary || {};
     const h2h = Array.isArray(panlu.h2h) ? panlu.h2h : [];
 
-    let fairHandicap = 0.20; // Baseline home-field advantage (~平/半高水)
+    let fairHandicap = 0.22;
     const notes = [];
 
-    // 1. League table ranking signal
     const hRank = num(match.homeRank);
     const aRank = num(match.awayRank);
     if (hRank && aRank && hRank > 0 && aRank > 0) {
-      const rankGap = clamp((aRank - hRank) / 16, -1.1, 1.1);
-      fairHandicap += rankGap * 0.55;
+      const rankGap = clamp((aRank - hRank) / 15, -1.15, 1.15);
+      fairHandicap += rankGap * 0.52;
       if (Math.abs(aRank - hRank) >= 5) {
         notes.push(
           hRank < aRank
-            ? `聯賽排名主隊（#${hRank}）明顯領先客隊（#${aRank}），基本面具備讓球底氣`
-            : `客隊聯賽排名（#${aRank}）高於主隊（#${hRank}），實力定位反客為主`
+            ? `聯賽排名主隊（#${hRank}）領先客隊（#${aRank}），實力定位具讓球底氣`
+            : `客隊排名（#${aRank}）高於主隊（#${hRank}），基本面反客為主`
         );
       }
     }
 
-    // 2. Recent 10 form & Asian Handicap cover rate
     let homeFormEdge = 0;
     let overTendency = 0;
+    let avgMatchGoalsEst = null;
+    let avgHtGoalsEst = null;
+    let htOver05RateEst = null;
+
     if (hSum.count && aSum.count) {
       const netGoalDiff = (hSum.avgGf - hSum.avgGa) - (aSum.avgGf - aSum.avgGa);
-      homeFormEdge = clamp(netGoalDiff * 0.24, -0.75, 0.75);
+      homeFormEdge = clamp(netGoalDiff * 0.26, -0.78, 0.78);
       fairHandicap += homeFormEdge;
 
       const coverDiff = ((hSum.coverRate || 50) - (aSum.coverRate || 50)) / 100;
-      fairHandicap += coverDiff * 0.22;
+      fairHandicap += coverDiff * 0.25;
 
       const avgOverRate = ((hSum.overRate || 50) + (aSum.overRate || 50)) / 2;
       overTendency += (avgOverRate - 50) / 100;
+      avgMatchGoalsEst = Math.round(((hSum.avgGf + hSum.avgGa + aSum.avgGf + aSum.avgGa) / 2) * 100) / 100;
+
+      if (num(hSum.avgHtGoals) !== null && num(aSum.avgHtGoals) !== null) {
+        avgHtGoalsEst = Math.round(((hSum.avgHtGoals + aSum.avgHtGoals) / 2) * 100) / 100;
+      }
+      if (num(hSum.htOver05Rate) !== null && num(aSum.htOver05Rate) !== null) {
+        htOver05RateEst = Math.round((hSum.htOver05Rate + aSum.htOver05Rate) / 2);
+      }
 
       notes.push(
-        `近況盤路：${match.homeHk}近${hSum.count}場贏盤率 ${hSum.coverRate}%（場均入${hSum.avgGf}/失${hSum.avgGa}），${match.awayHk}贏盤率 ${aSum.coverRate}%（場均入${aSum.avgGf}/失${aSum.avgGa}）`
+        `近況盤路：${match.homeHk}贏盤率 ${hSum.coverRate}%（入${hSum.avgGf}/失${hSum.avgGa}）vs ${match.awayHk}贏盤率 ${aSum.coverRate}%（入${aSum.avgGf}/失${aSum.avgGa}）`
       );
     }
 
-    // 3. H2H psychological & panlu edge
     let h2hEdge = 0;
+    let h2hOverPct = null;
     if (h2h.length >= 2) {
       let hWins = 0;
       let aWins = 0;
       let overCnt = 0;
+      let htGoalCnt = 0;
       for (const row of h2h.slice(0, 6)) {
         const isMatchHomeAtHome = row.home === match.homeHk;
         const mHomeGoals = isMatchHomeAtHome ? row.hs : row.gs;
         const mAwayGoals = isMatchHomeAtHome ? row.gs : row.hs;
         if (mHomeGoals > mAwayGoals) hWins++;
         else if (mAwayGoals > mHomeGoals) aWins++;
-        if ((row.hs + row.gs) >= 3) overCnt++;
+        if (row.hs + row.gs >= 3) overCnt++;
+        if (num(row.htTotalGoals) >= 1) htGoalCnt++;
       }
       const sampleN = Math.min(h2h.length, 6);
-      h2hEdge = ((hWins - aWins) / sampleN) * 0.25;
+      h2hEdge = ((hWins - aWins) / sampleN) * 0.28;
       fairHandicap += h2hEdge;
-      overTendency += (overCnt / sampleN - 0.5) * 0.35;
-      notes.push(`往績交鋒：近 ${sampleN} 次碰頭 ${match.homeHk} 錄得 ${hWins}勝 ${sampleN - hWins - aWins}和 ${aWins}負（大球 ${overCnt}/${sampleN} 場）`);
+      h2hOverPct = Math.round((overCnt * 100) / sampleN);
+      overTendency += (overCnt / sampleN - 0.5) * 0.38;
+      if (htOver05RateEst === null) {
+        htOver05RateEst = Math.round((htGoalCnt * 100) / sampleN);
+      } else {
+        htOver05RateEst = Math.round(htOver05RateEst * 0.7 + ((htGoalCnt * 100) / sampleN) * 0.3);
+      }
+      notes.push(`往績交鋒：近 ${sampleN} 仗 ${match.homeHk} ${hWins}勝${sampleN - hWins - aWins}和${aWins}負（大球 ${h2hOverPct}%）`);
     }
 
-    // 4. Squad starting XI market value & injury/suspension penalty
     const hVal = num(lineup.homeValueWanEur) || 0;
     const aVal = num(lineup.awayValueWanEur) || 0;
     let squadEdge = 0;
     if (hVal > 0 && aVal > 0) {
       const ratio = Math.log((hVal + 200) / (aVal + 200));
-      squadEdge = clamp(ratio * 0.28, -0.65, 0.65);
+      squadEdge = clamp(ratio * 0.30, -0.68, 0.68);
       fairHandicap += squadEdge;
-      notes.push(`陣容身價：主隊正選總值約 ${(hVal / 100).toFixed(1)}M 歐元 vs 客隊 ${(aVal / 100).toFixed(1)}M 歐元`);
+      notes.push(`陣容身價：主 ${(hVal / 100).toFixed(1)}M€ vs 客 ${(aVal / 100).toFixed(1)}M€`);
     }
 
     const hInj = Array.isArray(injuries.home) ? injuries.home.length : 0;
     const aInj = Array.isArray(injuries.away) ? injuries.away.length : 0;
     let injuryShift = 0;
     if (hInj > 0 || aInj > 0) {
-      injuryShift = clamp((aInj - hInj) * 0.06, -0.25, 0.25);
+      injuryShift = clamp((aInj - hInj) * 0.065, -0.26, 0.26);
       fairHandicap += injuryShift;
-      notes.push(`傷停情報：主隊傷停 ${hInj} 人 vs 客隊傷停 ${aInj} 人`);
+      notes.push(`傷停情報：主隊 ${hInj} 人 vs 客隊 ${aInj} 人`);
     }
 
     return {
@@ -430,6 +576,10 @@
       rawFairHandicap: fairHandicap,
       homeFormEdge,
       h2hEdge,
+      h2hOverPct,
+      avgMatchGoalsEst,
+      avgHtGoalsEst,
+      htOver05RateEst,
       squadEdge,
       injuryShift,
       overTendency,
@@ -440,46 +590,300 @@
   }
 
   /**
-   * Dual-Persona Dual-Stage Analysis Engine:
-   * Persona: 專業足彩長勝將軍 × 首席足彩操盤手
-   * Returns:
-   *  - initialPrediction (初預測：基於13家初盤初水 + 賽前基本面定調)
-   *  - instantPrediction (即時預測：基於13家即時水位異動 + 臨場陣容傷停 + 即場滾球壓制力)
+   * 13-Bookmaker Trader Surveillance & Reverse-Manipulation Radar
+   * (操盤手暗戰解讀：持續監控同行 13 家水位異動 + 偵測「反向操作／誘盤」真實意圖)
+   */
+  function analyzeTraderSurveillance(match, bk, fund) {
+    const homeName = match.homeHk || '主隊';
+    const awayName = match.awayHk || '客隊';
+
+    const sharpAh = avg(bk.camps.sharp.ahShifts) ?? 0;
+    const asianAh = avg(bk.camps.asian.ahShifts) ?? 0;
+    const retailAh = avg(bk.camps.retail.ahShifts) ?? 0;
+
+    const sharpOu = avg(bk.camps.sharp.ouShifts) ?? 0;
+    const asianOu = avg(bk.camps.asian.ouShifts) ?? 0;
+    const retailOu = avg(bk.camps.retail.ouShifts) ?? 0;
+
+    const sharpOverW = avg(bk.camps.sharp.liveOverW);
+    const retailOverW = avg(bk.camps.retail.liveOverW);
+    const sharpHomeW = avg(bk.camps.sharp.liveHomeW);
+    const retailHomeW = avg(bk.camps.retail.liveHomeW);
+
+    // 1. Detect O/U Reverse Manipulation (e.g. 睇好大波卻故意釋出睇好細波信號!)
+    let ouTrapDetected = false;
+    let ouTrapType = 'NONE';
+    let ouSurfaceSignal = '大小球各莊同向調整';
+    let ouTrueIntent = '多方水位一致，無明顯反向誘盤';
+    let ouCorrection = 0; // >0 boosts Over, <0 boosts Under
+
+    const highGoalFund =
+      (fund.avgMatchGoalsEst !== null && fund.avgMatchGoalsEst >= bk.liveOuLine + 0.25) ||
+      (fund.h2hOverPct !== null && fund.h2hOverPct >= 62);
+    const lowGoalFund =
+      (fund.avgMatchGoalsEst !== null && fund.avgMatchGoalsEst <= bk.liveOuLine - 0.35) ||
+      (fund.h2hOverPct !== null && fund.h2hOverPct <= 35);
+
+    // Case A: Retail/Euro pushes Over water UP (releasing "Under looks safe" fake signal),
+    // while Sharp (Pinnacle/HKJC/Macauslot) or Asian Majors suppress Over water or hold firm + strong goal fundamentals
+    if (
+      (retailOu <= -0.025 && (sharpOu >= 0.015 || asianOu >= 0.02 || (sharpOverW !== null && sharpOverW <= 0.89))) ||
+      (bk.underDropCount >= 3 && sharpOverW !== null && retailOverW !== null && sharpOverW <= retailOverW - 0.045) ||
+      (bk.liveOverWater >= 0.96 && bk.liveOuLine >= bk.openOuLine && highGoalFund && sharpOu >= -0.01)
+    ) {
+      ouTrapDetected = true;
+      ouTrapType = 'FAKE_UNDER_TRUE_OVER';
+      ouSurfaceSignal = `散戶／部分外圍故意升大球水（營造「細波穩陣」假象）`;
+      ouTrueIntent = `平博／馬會／澳彩等聰明錢莊拒絕跟隨升大水${sharpOverW ? `（核心大水守於 ${sharpOverW.toFixed(2)}）` : ''}，屬典型「反向誘細、真實睇好大波」操盤手法！`;
+      ouCorrection = +0.42;
+    } else if (
+      // Case B: Retail/Euro slashes Over water to lure public onto Over, while Sharp/HKJC quietly raises Over water / lowers Under water
+      (retailOu >= 0.025 && (sharpOu <= -0.015 || asianOu <= -0.02)) ||
+      (bk.overDropCount >= 3 && sharpOverW !== null && retailOverW !== null && sharpOverW >= retailOverW + 0.045) ||
+      (bk.liveOverWater <= 0.85 && bk.liveOuLine < bk.openOuLine && lowGoalFund)
+    ) {
+      ouTrapDetected = true;
+      ouTrapType = 'FAKE_OVER_TRUE_UNDER';
+      ouSurfaceSignal = `散戶莊刻意壓低大球水（製造「必開大波」熱度）`;
+      ouTrueIntent = `精準風控莊（平博／澳彩／馬會）暗中收緊細球賠付${sharpOverW ? `（核心大水偏高報 ${sharpOverW.toFixed(2)}）` : ''}，屬「反向誘大、真實睇好細波」陷阱！`;
+      ouCorrection = -0.42;
+    } else if (bk.overDropCount >= 4 && sharpOu >= 0) {
+      ouSurfaceSignal = `${bk.overDropCount} 家外圍同步降大球水`;
+      ouTrueIntent = `聰明錢與亞洲主莊同向降大水，屬於真資金入大波共振。`;
+    } else if (bk.underDropCount >= 4 && sharpOu <= 0) {
+      ouSurfaceSignal = `${bk.underDropCount} 家外圍同步降細球水`;
+      ouTrueIntent = `各派莊家一致壓細球水，屬正路防守小球格局。`;
+    }
+
+    // 2. Detect Asian Handicap Reverse Manipulation (阻上誘下 vs 造熱上盤誘買)
+    let ahTrapDetected = false;
+    let ahTrapType = 'NONE';
+    let ahSurfaceSignal = '讓球盤三派莊家步調一致';
+    let ahTrueIntent = '聰明錢與亞洲大莊方向吻合，可順勢跟隨真資金流向';
+    let ahCorrection = 0; // >0 boosts Home, <0 boosts Away
+
+    const euSharpEdgeHome =
+      bk.sharpLive1x2 && bk.retailLive1x2
+        ? bk.sharpLive1x2.pHome - bk.retailLive1x2.pHome
+        : 0;
+
+    if (
+      (retailAh <= -0.03 && (sharpAh >= 0.02 || asianAh >= 0.03 || euSharpEdgeHome >= 0.016)) ||
+      (sharpHomeW !== null && retailHomeW !== null && sharpHomeW <= retailHomeW - 0.05)
+    ) {
+      ahTrapDetected = true;
+      ahTrapType = 'FAKE_AWAY_TRUE_HOME';
+      ahSurfaceSignal = `散戶盤面抬高${homeName}水位（故意製造上盤不穩、誘資金流向${awayName}）`;
+      ahTrueIntent = `平博／馬會／澳彩逆勢死守${homeName}低水防線（聰明錢主勝隱含率高於散戶），屬「阻上誘下、真實力挺${homeName}」！`;
+      ahCorrection = +0.36;
+    } else if (
+      (retailAh >= 0.03 && (sharpAh <= -0.02 || asianAh <= -0.03 || euSharpEdgeHome <= -0.016)) ||
+      (sharpHomeW !== null && retailHomeW !== null && sharpHomeW >= retailHomeW + 0.05)
+    ) {
+      ahTrapDetected = true;
+      ahTrapType = 'FAKE_HOME_TRUE_AWAY';
+      ahSurfaceSignal = `散戶盤面造熱${homeName}（刻意壓主水吸引熱門注碼）`;
+      ahTrueIntent = `精準聰明錢莊不降反升主水並暗中防範${awayName}受讓，屬「造熱誘上、真實防冷${awayName}」反向操盤！`;
+      ahCorrection = -0.36;
+    }
+
+    const hasReverseTrap = ouTrapDetected || ahTrapDetected;
+    const trapHeadline = ouTrapDetected && ahTrapDetected
+      ? '雙線反向操盤警號（讓球＋大細皆現誘盤）'
+      : ouTrapDetected
+      ? (ouTrapType === 'FAKE_UNDER_TRUE_OVER' ? '⚠️ 大小球反向誘細 · 真實睇好大波' : '⚠️ 大小球反向誘大 · 真實睇好細波')
+      : ahTrapDetected
+      ? (ahTrapType === 'FAKE_AWAY_TRUE_HOME' ? `⚠️ 讓球阻上誘下 · 真實撐${homeName}` : `⚠️ 讓球造熱誘上 · 真實防${awayName}`)
+      : '✅ 三派操盤手同向共振 · 無反向陷阱';
+
+    const formatCampAction = (ahVal, ouVal) => {
+      const ahTxt =
+        ahVal >= 0.025 ? `傾向${homeName}（壓主水/升盤）`
+          : ahVal <= -0.025 ? `傾向${awayName}（壓客水/退盤）`
+          : '讓球持平觀望';
+      const ouTxt =
+        ouVal >= 0.025 ? '壓大球水'
+          : ouVal <= -0.025 ? '壓細球水'
+          : '大細平穩';
+      return `${ahTxt} · ${ouTxt}`;
+    };
+
+    const campReadings = [
+      {
+        camp: '聰明錢與官方派',
+        books: '平博 · 香港馬會 · 澳彩',
+        count: bk.camps.sharp.names.length,
+        action: formatCampAction(sharpAh, sharpOu),
+        tone: Math.abs(sharpAh) >= 0.025 || Math.abs(sharpOu) >= 0.025 ? 'active' : 'neutral',
+      },
+      {
+        camp: '亞洲大額主莊派',
+        books: '皇冠 · 利記 · 明陞 · 壹貳博',
+        count: bk.camps.asian.names.length,
+        action: formatCampAction(asianAh, asianOu),
+        tone: Math.abs(asianAh) >= 0.025 || Math.abs(asianOu) >= 0.025 ? 'active' : 'neutral',
+      },
+      {
+        camp: '歐系散戶熱度派',
+        books: 'Bet365 · 立博 · 威廉 · 韋德',
+        count: bk.camps.retail.names.length,
+        action: formatCampAction(retailAh, retailOu),
+        tone: hasReverseTrap ? 'trap' : 'neutral',
+      },
+    ];
+
+    const verdictSummary = hasReverseTrap
+      ? `【操盤手暗戰拆局】${ahTrapDetected ? ahTrueIntent : ''} ${ouTrapDetected ? ouTrueIntent : ''}`.trim()
+      : `【操盤手同行解讀】已持續比對 ${bk.activeCount} 家主流莊家初→即水位：聰明錢派與亞洲大額主莊方向一致，未見刻意反向誘盤痕跡，建議按真實資金流向執行。`;
+
+    return {
+      hasReverseTrap,
+      trapHeadline,
+      ahTrapDetected,
+      ahTrapType,
+      ahSurfaceSignal,
+      ahTrueIntent,
+      ahCorrection,
+      ouTrapDetected,
+      ouTrapType,
+      ouSurfaceSignal,
+      ouTrueIntent,
+      ouCorrection,
+      campReadings,
+      verdictSummary,
+    };
+  }
+
+  /**
+   * Dedicated First-Half Over/Under Analysis (半大 / 半場入球大細分析)
+   */
+  function analyzeHalfTimeOver(match, bk, fund, totalXg, surveillance) {
+    const isLive = match.status && match.status.group === 'live';
+    const isFirstHalf = isLive && match.status.code === 1;
+    const isSecondHalf = isLive && (match.status.code === 2 || match.status.code === 3);
+
+    const htLine = bk.liveHtOuLine;
+    const htOpenLine = bk.openHtOuLine;
+    const htOpenOver = bk.openHtOverWater;
+    const htOpenUnder = bk.openHtUnderWater;
+    const htLiveOver = bk.liveHtOverWater;
+    const htLiveUnder = bk.liveHtUnderWater;
+
+    // Derive expected 1st-half goals (typically ~45% of FT xG, adjusted by real HT panlu & HT market line)
+    const baseHtXg = totalXg * 0.455;
+    const histHtXg = fund.avgHtGoalsEst !== null ? fund.avgHtGoalsEst : baseHtXg;
+    const marketHtXg = htLine + (htLiveUnder - htLiveOver) * 0.35;
+    const htXg = clamp(baseHtXg * 0.38 + marketHtXg * 0.42 + histHtXg * 0.20, 0.55, 2.25);
+
+    const pZero = Math.exp(-htXg);
+    const pOne = htXg * Math.exp(-htXg);
+    const pOver05 = Math.round((1 - pZero) * 1000) / 10;
+    const pOver15 = Math.round((1 - pZero - pOne) * 1000) / 10;
+
+    let htScore = (htLiveUnder - htLiveOver) * 2.1 + (htLine - htOpenLine) * 1.4;
+    htScore += (bk.htOverDropCount - bk.htUnderDropCount) * 0.08;
+    htScore += (htXg - htLine) * 0.85;
+    if (fund.htOver05RateEst !== null) {
+      htScore += ((fund.htOver05RateEst - 65) / 100) * 0.75;
+    }
+    if (surveillance.ouTrapType === 'FAKE_UNDER_TRUE_OVER') htScore += 0.28;
+    if (surveillance.ouTrapType === 'FAKE_OVER_TRUE_UNDER') htScore -= 0.28;
+
+    const pickHtOver = htScore >= 0.05;
+    const htConfidence = Math.round(clamp(59 + Math.abs(htScore) * 34 + (bk.htOuCount >= 6 ? 5 : 0), 58, 91));
+    const isStrongHtOver = pickHtOver && htConfidence >= 72 && !isSecondHalf;
+
+    // Split HT xG between Home and Away for HT scoreline probabilities
+    const homeShare = clamp(0.5 + bk.liveLine * 0.14, 0.28, 0.74);
+    const htScores = topScorelines(htXg * homeShare, htXg * (1 - homeShare), 0, 0, 3);
+
+    let verdict = '';
+    let liveWindowTip = '';
+    if (isSecondHalf) {
+      verdict = `上半場已完（半場 ${match.htScore || '已結算'}）`;
+      liveWindowTip = '賽事已進入中場／下半場，半大窗口已結束，請轉看全場滾球大細狙擊。';
+    } else if (isFirstHalf) {
+      const curGoals = (num(match.homeScore) ?? 0) + (num(match.awayScore) ?? 0);
+      const min = parseInt(match.status.minute, 10) || 15;
+      if (curGoals === 0 && min >= 15 && min <= 34 && pickHtOver) {
+        verdict = `滾球半大 0.5 球（黃金窗口）`;
+        liveWindowTip = `上半場 ${min}' 仍 0-0，半大 0.5 球水位已升至高回報區，配合預期半場入球 ${htXg.toFixed(2)}，屬半大狙擊良機！`;
+      } else {
+        verdict = `滾球半場${pickHtOver ? '追大' : '守細'} (${fmtOuHk(htLine)})`;
+        liveWindowTip = `上半場進行至 ${min}'（現比數 ${match.homeScore ?? 0}-${match.awayScore ?? 0}），半場模型期望入球 ${htXg.toFixed(2)} 球。`;
+      }
+    } else {
+      verdict = pickHtOver
+        ? (htLine <= 0.75 ? `半大 0.5/1 球（穩健）` : `半大 ${fmtOuHk(htLine)}`)
+        : `半細 ${fmtOuHk(htLine)}`;
+      liveWindowTip = pickHtOver
+        ? `賽前 13 家半場大細報 ${fmtOuHk(htLine)}（大 ${htLiveOver.toFixed(2)} / 細 ${htLiveUnder.toFixed(2)}），上半場有波機率 ${pOver05}%（半場 2 球+ 機率 ${pOver15}%）。若開賽 15 分鐘仍 0-0 可待半大 0.5 高水補注。`
+        : `半場節奏偏慢（期望半場入球 ${htXg.toFixed(2)} 球），半場 0-0 機率達 ${(100 - pOver05).toFixed(1)}%，宜防半場悶戰。`;
+    }
+
+    return {
+      verdict,
+      pickSide: pickHtOver ? 'over' : 'under',
+      isStrongHtOver,
+      confidence: htConfidence,
+      htOpenLine,
+      htLiveLine: htLine,
+      htOpenLineHk: fmtOuHk(htOpenLine),
+      htLineHk: fmtOuHk(htLine),
+      htOpenWaters: [htOpenOver, htOpenUnder],
+      htLiveWaters: [htLiveOver, htLiveUnder],
+      htOverDropCount: bk.htOverDropCount,
+      htUnderDropCount: bk.htUnderDropCount,
+      htXg: Number(htXg.toFixed(2)),
+      pOver05,
+      pOver15,
+      histHtOver05Rate: fund.htOver05RateEst,
+      htTopScores: htScores,
+      summary: liveWindowTip,
+    };
+  }
+
+  /**
+   * Upgraded v2.0 Dual-Stage Cross-Verified Analysis Engine
+   * (長勝將軍 v2 六維交叉驗證 × 首席操盤手暗戰雷達 × 半大分析)
    */
   function analyzeMatch(match, detail = null) {
     const bk = summarizeBookmakers13(match.bookmakers13, match.odds);
     const fund = evaluateFundamentals(match, detail);
+    const surveillance = analyzeTraderSurveillance(match, bk, fund);
     const homeName = match.homeHk || '主隊';
     const awayName = match.awayHk || '客隊';
 
     // =========================================================================
-    // STAGE 1: 【初預測】(Initial Prediction — Opening Odds & Fundamental Pricing)
+    // STAGE 1: 【初預測】(Initial Prediction — Opening Cross-Verification)
     // =========================================================================
     const openLine = bk.openLine;
-    const openWaterAdvantageHome = bk.openAwayWater - bk.openHomeWater; // >0 means home has lower water (favored by traders)
-    const crownBk = bk.byKey.crown;
+    const openWaterAdvantageHome = bk.openAwayWater - bk.openHomeWater;
     const macauBk = bk.byKey.macauslot;
     const hkjcBk = bk.byKey.hkjc;
     const pinBk = bk.byKey.pinnacle;
 
-    // Compare bookmaker opening line against fundamental fair line (if deep intel available) or 1X2 implied line
-    const euImpliedLine = Math.round(((bk.openConsensus1x2.pHome - bk.openConsensus1x2.pAway) * 1.85) * 4) / 4;
+    // Cross-market check: De-vigged 1X2 implied fair handicap vs actual AH opening line
+    const euOpenImpliedLine = Math.round(((bk.openConsensus1x2.pHome - bk.openConsensus1x2.pAway) * 1.92) * 4) / 4;
     const anchorFairLine = fund.hasDeepIntel
-      ? (fund.rawFairHandicap * 0.55 + euImpliedLine * 0.45)
-      : euImpliedLine;
-    const openingDepthDelta = openLine - anchorFairLine; // >0.18: 深開力挺主隊; <-0.18: 淺開看淡主隊/力挺客隊
+      ? fund.rawFairHandicap * 0.45 + euOpenImpliedLine * 0.55
+      : euOpenImpliedLine;
+    const openingDepthDelta = openLine - anchorFairLine;
 
-    let initHomeScore = openWaterAdvantageHome * 1.9 + clamp(openingDepthDelta, -0.5, 0.5) * 0.75;
+    // Multi-factor weighted initial score
+    let initHomeScore =
+      openWaterAdvantageHome * 1.55 +
+      clamp(euOpenImpliedLine - openLine, -0.45, 0.45) * 0.95 + // Positive if 1X2 supports Home stronger than AH line
+      clamp(openingDepthDelta, -0.4, 0.4) * 0.45;
 
-    // Macau & HKJC early attitude bonus
     let macauOpenNote = '';
     if (macauBk && macauBk.ah && num(macauBk.ah.openHome) !== null && num(macauBk.ah.openAway) !== null) {
       const mDiff = macauBk.ah.openAway - macauBk.ah.openHome;
-      initHomeScore += mDiff * 0.85;
+      initHomeScore += mDiff * 1.15;
       if (macauBk.ah.openHome <= 0.85) {
-        macauOpenNote = `澳彩初盤開出 ${fmtLineHk(macauBk.ah.openLine)} 配主隊 ${macauBk.ah.openHome.toFixed(2)} 超低水，早盤防範主勝意圖極強`;
+        macauOpenNote = `澳彩初盤 ${fmtLineHk(macauBk.ah.openLine)} 配主隊 ${macauBk.ah.openHome.toFixed(2)} 超低水，早盤防主意圖明確`;
       } else if (macauBk.ah.openAway <= 0.85) {
-        macauOpenNote = `澳彩初盤開出 ${fmtLineHk(macauBk.ah.openLine)} 配客隊 ${macauBk.ah.openAway.toFixed(2)} 低水，早盤明顯傾向下盤／客方`;
+        macauOpenNote = `澳彩初盤 ${fmtLineHk(macauBk.ah.openLine)} 配客隊 ${macauBk.ah.openAway.toFixed(2)} 低水，早盤保護下盤`;
       }
     }
 
@@ -489,66 +893,58 @@
       if (hkDv.valid) {
         const hkEdgeHome = hkDv.pHome - bk.openConsensus1x2.pHome;
         const hkEdgeAway = hkDv.pAway - bk.openConsensus1x2.pAway;
-        initHomeScore += (hkEdgeHome - hkEdgeAway) * 2.4;
-        if (hkEdgeHome > 0.018) {
-          hkjcOpenNote = `香港馬會初賠主勝（${hkjcBk.eu.open[0].toFixed(2)}）折算隱含勝率較外圍均值高出 +${(hkEdgeHome * 100).toFixed(1)}%，馬會風控早段重點防主`;
-        } else if (hkEdgeAway > 0.018) {
-          hkjcOpenNote = `香港馬會初賠客勝（${hkjcBk.eu.open[2].toFixed(2)}）壓得比外圍更低（防守偏差 +${(hkEdgeAway * 100).toFixed(1)}%），早盤暗藏冷意防客`;
+        initHomeScore += (hkEdgeHome - hkEdgeAway) * 2.8;
+        if (hkEdgeHome > 0.015) {
+          hkjcOpenNote = `馬會初賠主勝（${hkjcBk.eu.open[0].toFixed(2)}）防守勝率高於外圍 +${(hkEdgeHome * 100).toFixed(1)}%，足智彩早段重點防主`;
+        } else if (hkEdgeAway > 0.015) {
+          hkjcOpenNote = `馬會初賠客勝（${hkjcBk.eu.open[2].toFixed(2)}）防守偏差 +${(hkEdgeAway * 100).toFixed(1)}%，早盤暗中防客`;
         }
       }
     }
 
     if (fund.hasDeepIntel) {
-      initHomeScore += clamp(fund.homeFormEdge * 0.45 + fund.h2hEdge * 0.5 + fund.squadEdge * 0.35, -0.45, 0.45);
+      initHomeScore += clamp(fund.homeFormEdge * 0.55 + fund.h2hEdge * 0.55 + fund.squadEdge * 0.4, -0.5, 0.5);
     }
 
     const initPickHome = initHomeScore >= 0;
     const initPickTeam = initPickHome ? homeName : awayName;
     const initAhPick = fmtTeamPickLine(initPickTeam, initPickHome, openLine);
 
-    let initAttitudeTag = '正路均勢開盤';
-    if (openingDepthDelta >= 0.20 && bk.openHomeWater <= 0.94) {
-      initAttitudeTag = '強勢深開力挺上盤';
-    } else if (openingDepthDelta >= 0.20 && bk.openHomeWater > 0.98) {
-      initAttitudeTag = '深開高水阻上／防誘盤';
-    } else if (openingDepthDelta <= -0.20 && bk.openAwayWater <= 0.94) {
-      initAttitudeTag = '初盤淺開看淡主隊';
-    } else if (Math.abs(openWaterAdvantageHome) >= 0.10) {
-      initAttitudeTag = openWaterAdvantageHome > 0 ? '初水低水護航主方' : '初水低水護航客方';
+    let initAttitudeTag = '歐亞初盤均勢對位';
+    if (openingDepthDelta >= 0.22 && bk.openHomeWater <= 0.94) initAttitudeTag = '深開低水力挺上盤';
+    else if (openingDepthDelta >= 0.22 && bk.openHomeWater > 0.98) initAttitudeTag = '深開高水阻上防冷';
+    else if (openingDepthDelta <= -0.22 && bk.openAwayWater <= 0.94) initAttitudeTag = '淺開低水力護客方';
+    else if (Math.abs(openWaterAdvantageHome) >= 0.09) {
+      initAttitudeTag = openWaterAdvantageHome > 0 ? '早盤低水護航主隊' : '早盤低水護航客隊';
     }
 
-    // Initial O/U & Poisson xG
-    const initOuScore = (bk.openUnderWater - bk.openOverWater) * 1.8 + fund.overTendency * 0.8 + (bk.openOuLine >= 2.75 ? 0.12 : 0);
+    const initOuScore = (bk.openUnderWater - bk.openOverWater) * 1.85 + fund.overTendency * 0.9;
     const initPickOver = initOuScore >= 0;
     const initOuPick = `${initPickOver ? '大球' : '細球'} ${fmtOuHk(bk.openOuLine)}`;
 
     const openTotalXg = clamp(bk.openOuLine + (bk.openUnderWater - bk.openOverWater) * 0.45 + fund.overTendency * 0.25, 1.45, 4.4);
-    const openDiffXg = clamp(openLine * 0.72 + openWaterAdvantageHome * 0.45, -2.1, 2.1);
+    const openDiffXg = clamp(openLine * 0.72 + openWaterAdvantageHome * 0.42, -2.1, 2.1);
     const openLamHome = clamp((openTotalXg + openDiffXg) / 2, 0.35, 3.3);
     const openLamAway = clamp((openTotalXg - openDiffXg) / 2, 0.30, 3.1);
     const initScores = topScorelines(openLamHome, openLamAway, 0, 0, 3);
 
-    // Initial 1X2 HAD recommendation
-    let initHadPick = '主勝';
-    if (bk.openConsensus1x2.pHome >= bk.openConsensus1x2.pAway + 0.10) {
+    let initHadPick = '主勝 (H)';
+    if (bk.openConsensus1x2.pHome >= bk.openConsensus1x2.pAway + 0.11) {
       initHadPick = bk.openConsensus1x2.pDraw >= 0.29 && Math.abs(openLine) <= 0.25 ? '主勝 / 防和' : '主勝 (H)';
-    } else if (bk.openConsensus1x2.pAway >= bk.openConsensus1x2.pHome + 0.10) {
+    } else if (bk.openConsensus1x2.pAway >= bk.openConsensus1x2.pHome + 0.11) {
       initHadPick = bk.openConsensus1x2.pDraw >= 0.29 && Math.abs(openLine) <= 0.25 ? '客勝 / 防和' : '客勝 (A)';
     } else {
-      initHadPick = initPickHome ? '讓球主勝 / 和局 (D)' : '讓球客勝 / 和局 (D)';
+      initHadPick = initPickHome ? '讓球主勝 / 和局' : '讓球客勝 / 和局';
     }
 
-    const initConfidence = Math.round(clamp(58 + Math.abs(initHomeScore) * 42 + (bk.activeCount >= 8 ? 5 : 0), 56, 91));
+    // Coverage & dispersion discipline (prevents over-confident picks on 3-bookmaker obscure games)
+    const coverageBonus = bk.activeCount >= 10 ? 7 : bk.activeCount >= 6 ? 3 : -7;
+    const dispPenalty = bk.ahDispersion > 0.08 ? -6 : bk.ahDispersion < 0.035 ? 3 : 0;
+    const initConfidence = Math.round(clamp(56 + Math.abs(initHomeScore) * 36 + coverageBonus + dispPenalty, 52, 90));
     const initStars = initConfidence >= 84 ? 5 : initConfidence >= 76 ? 4 : initConfidence >= 67 ? 3 : 2;
 
-    const initBullets = [
-      `13家初盤共識開出【${fmtLineHk(openLine)}】（平均初水 主 ${bk.openHomeWater.toFixed(2)} / 客 ${bk.openAwayWater.toFixed(2)}），操盤定性屬「${initAttitudeTag}」。`,
-      macauOpenNote || hkjcOpenNote || `13家外圍初賠去水勝率：主勝 ${(bk.openConsensus1x2.pHome * 100).toFixed(1)}% · 和局 ${(bk.openConsensus1x2.pDraw * 100).toFixed(1)}% · 客勝 ${(bk.openConsensus1x2.pAway * 100).toFixed(1)}%。`,
-      fund.notes[0] || `初盤大小球定於 ${fmtOuHk(bk.openOuLine)}（大 ${bk.openOverWater.toFixed(2)} / 細 ${bk.openUnderWater.toFixed(2)}），泊松初盤預期入球 ${openLamHome.toFixed(2)} : ${openLamAway.toFixed(2)}。`,
-    ];
-
     const initialPrediction = {
-      stageLabel: '初預測 · 早盤操盤定調',
+      stageLabel: '初預測 · 早盤交叉定調',
       attitudeTag: initAttitudeTag,
       pickSide: initPickHome ? 'home' : 'away',
       pickTeam: initPickTeam,
@@ -567,16 +963,16 @@
         Math.round(bk.openConsensus1x2.pAway * 1000) / 10,
       ],
       topScores: initScores,
-      summary: `【長勝將軍初盤定調】早盤13家主流機構以 ${fmtLineHk(openLine)} 起盤，${
-        initPickHome
-          ? `${homeName}獲初盤水位及基本面雙重支撐，早盤首選 ${initAhPick}`
-          : `${awayName}於初盤受讓／低水端具備明顯保護，早盤首選 ${initAhPick}`
-      }，配搭 ${initOuPick}。`,
-      bullets: initBullets,
+      summary: `【長勝將軍初盤定調】13家早盤共識 ${fmtLineHk(openLine)}（歐賠折算理論盤 ${fmtLineHk(euOpenImpliedLine)}），早盤鎖定 ${initAhPick} 配 ${initOuPick}。`,
+      bullets: [
+        `早盤定性「${initAttitudeTag}」：平均初水 主 ${bk.openHomeWater.toFixed(2)} / 客 ${bk.openAwayWater.toFixed(2)}（覆蓋 ${bk.activeCount}/13 家主流莊）。`,
+        macauOpenNote || hkjcOpenNote || `13家初賠去水勝率：主 ${(bk.openConsensus1x2.pHome * 100).toFixed(1)}% · 和 ${(bk.openConsensus1x2.pDraw * 100).toFixed(1)}% · 客 ${(bk.openConsensus1x2.pAway * 100).toFixed(1)}%。`,
+        fund.notes[0] || `初盤大小球 ${fmtOuHk(bk.openOuLine)}（大 ${bk.openOverWater.toFixed(2)} / 細 ${bk.openUnderWater.toFixed(2)}），初盤泊松 xG ${openLamHome.toFixed(2)} : ${openLamAway.toFixed(2)}。`,
+      ],
     };
 
     // =========================================================================
-    // STAGE 2: 【即時預測】(Instant & In-Play Rolling Trader Verdict)
+    // STAGE 2: 【即時預測】(6-Dimension Cross-Verified Instant & Rolling Verdict)
     // =========================================================================
     const isLive = match.status && match.status.group === 'live';
     const isFinished = match.status && match.status.group === 'finished';
@@ -586,118 +982,132 @@
     const liveLine = isLive && num(ahObj.runLine) !== null ? num(ahObj.runLine) : bk.liveLine;
     const liveHomeWater = isLive && num(ahObj.runHome) !== null ? num(ahObj.runHome) : bk.liveHomeWater;
     const liveAwayWater = isLive && num(ahObj.runAway) !== null ? num(ahObj.runAway) : bk.liveAwayWater;
-
     const liveOuLine = isLive && num(ouObj.runLine) !== null ? num(ouObj.runLine) : bk.liveOuLine;
     const liveOverWater = isLive && num(ouObj.runOver) !== null ? num(ouObj.runOver) : bk.liveOverWater;
     const liveUnderWater = isLive && num(ouObj.runUnder) !== null ? num(ouObj.runUnder) : bk.liveUnderWater;
 
-    // Analyze 13-bookmaker Opening -> Instant drift (初→即操盤異動)
-    const lineDelta = bk.liveLine - bk.openLine; // >0 主讓升盤; <0 主讓退盤
-    const homeWaterDelta = bk.liveHomeWater - bk.openHomeWater; // <0 主降水(利好主); >0 主升水
+    const euLiveImpliedLine = Math.round(((bk.liveConsensus1x2.pHome - bk.liveConsensus1x2.pAway) * 1.92) * 4) / 4;
+    const crossMarketEdgeHome = clamp(euLiveImpliedLine - bk.liveLine, -0.5, 0.5);
+
+    const lineDelta = bk.liveLine - bk.openLine;
+    const homeWaterDelta = bk.liveHomeWater - bk.openHomeWater;
     const euHomeProbShift = bk.liveConsensus1x2.pHome - bk.openConsensus1x2.pHome;
 
-    let liveHomeScore = initHomeScore * 0.55;
-    liveHomeScore += (liveAwayWater - liveHomeWater) * 1.95;
-    liveHomeScore += clamp(lineDelta * 1.35, -0.75, 0.75);
-    liveHomeScore += clamp(-homeWaterDelta * 2.2, -0.55, 0.55);
-    liveHomeScore += clamp(euHomeProbShift * 3.2, -0.65, 0.65);
-    liveHomeScore += fund.injuryShift * 0.9;
+    // 6-Dimension Weighted Cross-Verification Score
+    const dim1Sharp = (avg(bk.camps.sharp.ahShifts) ?? 0) * 1.85 + (bk.sharpLive1x2 ? (bk.sharpLive1x2.pHome - bk.liveConsensus1x2.pHome) * 4.5 : 0);
+    const dim2CrossMarket = crossMarketEdgeHome * 0.95 + (liveAwayWater - liveHomeWater) * 1.45;
+    const dim3Drift = clamp(lineDelta * 1.15 - homeWaterDelta * 1.8 + euHomeProbShift * 2.8, -0.85, 0.85);
+    const dim4ReverseAdjust = surveillance.ahCorrection; // Automatically corrects against retail fake traps!
+    const dim5Fundamentals = fund.hasDeepIntel
+      ? clamp((fund.rawFairHandicap - bk.liveLine) * 0.35 + fund.homeFormEdge * 0.3 + fund.injuryShift * 0.8, -0.55, 0.55)
+      : 0;
 
-    // Sharp Money (Pinnacle + Crown + HKJC) vs Public (Bet365) divergence check
-    let sharpNote = '';
+    let liveHomeScore = initHomeScore * 0.35 + dim1Sharp + dim2CrossMarket + dim3Drift + dim4ReverseAdjust + dim5Fundamentals;
+
+    // Pinnacle & HKJC Sharp Confirmation
+    let sharpConfirmNote = '';
     if (pinBk && pinBk.ah && num(pinBk.ah.liveHome) !== null && num(pinBk.ah.openHome) !== null) {
       const pinDrop = pinBk.ah.liveHome - pinBk.ah.openHome;
-      const pinLineMove = (num(pinBk.ah.liveLine) ?? 0) - (num(pinBk.ah.openLine) ?? 0);
-      if (pinLineMove > 0 || pinDrop <= -0.05) {
+      const pinMove = (num(pinBk.ah.liveLine) ?? 0) - (num(pinBk.ah.openLine) ?? 0);
+      if (pinMove > 0 || pinDrop <= -0.04) {
         liveHomeScore += 0.24;
-        sharpNote = `平博（Pinnacle 聰明錢）即時主水由 ${pinBk.ah.openHome.toFixed(2)} 壓至 ${pinBk.ah.liveHome.toFixed(2)}，職業大額注碼流向${homeName}`;
-      } else if (pinLineMove < 0 || pinDrop >= 0.05) {
+        sharpConfirmNote = `平博聰明錢主水由 ${pinBk.ah.openHome.toFixed(2)} 壓低至 ${pinBk.ah.liveHome.toFixed(2)}，職業大資金力撐${homeName}`;
+      } else if (pinMove < 0 || pinDrop >= 0.04) {
         liveHomeScore -= 0.24;
-        sharpNote = `平博（Pinnacle 聰明錢）即時壓低客水至 ${(pinBk.ah.liveAway || 0.88).toFixed(2)}，聰明錢明顯吸納${awayName}方向`;
+        sharpConfirmNote = `平博聰明錢壓低客水至 ${(pinBk.ah.liveAway || 0.88).toFixed(2)}，職業注碼站隊${awayName}`;
       }
     }
 
-    if (!sharpNote && crownBk && crownBk.ah && num(crownBk.ah.liveHome) !== null && num(crownBk.ah.openHome) !== null) {
-      const crDrop = crownBk.ah.liveHome - crownBk.ah.openHome;
-      if (Math.abs(crDrop) >= 0.04 || crownBk.ah.liveLine !== crownBk.ah.openLine) {
-        sharpNote = `亞盤龍頭皇冠由初盤 ${fmtLineHk(crownBk.ah.openLine)}（${crownBk.ah.openHome.toFixed(2)}）調整至即盤 ${fmtLineHk(crownBk.ah.liveLine)}（${crownBk.ah.liveHome.toFixed(2)}）`;
-      }
-    }
-
-    // HKJC instant defensive drop check
     let hkjcLiveNote = '';
     if (hkjcBk && hkjcBk.eu && Array.isArray(hkjcBk.eu.open) && Array.isArray(hkjcBk.eu.live)) {
       const h0 = num(hkjcBk.eu.open[0]);
       const h1 = num(hkjcBk.eu.live[0]);
       const a0 = num(hkjcBk.eu.open[2]);
       const a1 = num(hkjcBk.eu.live[2]);
-      if (h0 && h1 && h1 <= h0 - 0.08) {
+      if (h0 && h1 && h1 <= h0 - 0.07) {
         liveHomeScore += 0.22;
-        hkjcLiveNote = `馬會即時主勝由 ${h0.toFixed(2)} 急跌至 ${h1.toFixed(2)}，足智彩臨場主動落閘防主`;
-      } else if (a0 && a1 && a1 <= a0 - 0.08) {
+        hkjcLiveNote = `香港馬會主勝由 ${h0.toFixed(2)} 急跌至 ${h1.toFixed(2)}，足智彩臨場主動防主`;
+      } else if (a0 && a1 && a1 <= a0 - 0.07) {
         liveHomeScore -= 0.22;
-        hkjcLiveNote = `馬會即時客勝由 ${a0.toFixed(2)} 下調至 ${a1.toFixed(2)}，足智彩臨場收緊客勝賠付`;
+        hkjcLiveNote = `香港馬會客勝由 ${a0.toFixed(2)} 降至 ${a1.toFixed(2)}，足智彩收緊客勝防冷`;
       }
     }
 
-    // Live In-Play Rolling Momentum (滾球即場壓制力與紅牌修正)
+    // Live Rolling In-Play Momentum
     let rollingNote = '';
     const liveStats = (detail && detail.liveStats) || match.liveStats || null;
     const curHomeGoals = num(match.homeScore) ?? 0;
     const curAwayGoals = num(match.awayScore) ?? 0;
     if (isLive) {
       const redDiff = (num(match.awayRed) || 0) - (num(match.homeRed) || 0);
-      if (redDiff !== 0) {
-        liveHomeScore += redDiff * 0.55;
-      }
+      if (redDiff !== 0) liveHomeScore += redDiff * 0.58;
       if (liveStats && (liveStats.homeDangerousAttacks || liveStats.homeShotsOnTarget)) {
         const daH = liveStats.homeDangerousAttacks || 0;
         const daA = liveStats.awayDangerousAttacks || 0;
         const sotH = liveStats.homeShotsOnTarget || 0;
         const sotA = liveStats.awayShotsOnTarget || 0;
-        const pressure = clamp(((daH - daA) / Math.max(daH + daA, 20)) * 0.45 + (sotH - sotA) * 0.06, -0.45, 0.45);
+        const pressure = clamp(((daH - daA) / Math.max(daH + daA, 20)) * 0.48 + (sotH - sotA) * 0.07, -0.48, 0.48);
         liveHomeScore += pressure;
-        rollingNote = `滾球壓制力（${match.status.minute || match.status.label} · 比數 ${curHomeGoals}-${curAwayGoals}）：危險進攻 ${daH}:${daA}、射中目標 ${sotH}:${sotA}、角球 ${match.homeCorner ?? 0}:${match.awayCorner ?? 0}`;
+        rollingNote = `滾球壓制力（${match.status.minute || match.status.label} · ${curHomeGoals}-${curAwayGoals}）：危攻 ${daH}:${daA}、射中 ${sotH}:${sotA}、角球 ${match.homeCorner ?? 0}:${match.awayCorner ?? 0}`;
       } else {
-        rollingNote = `滾球直擊（${match.status.minute || match.status.label} · 即時比數 ${curHomeGoals}-${curAwayGoals}）：滾球盤口即時報 ${fmtLineHk(liveLine)}（主 ${liveHomeWater.toFixed(2)} / 客 ${liveAwayWater.toFixed(2)}）`;
+        rollingNote = `滾球直擊（${match.status.minute || match.status.label} · ${curHomeGoals}-${curAwayGoals}）：滾球盤報 ${fmtLineHk(liveLine)}（${liveHomeWater.toFixed(2)} / ${liveAwayWater.toFixed(2)}）`;
       }
     }
 
-    // Trader Manipulation / Drift Pattern Classification (操盤手變水定性)
-    let traderSignalTag = '水位平穩正路受注';
-    if (isLive) {
-      traderSignalTag = liveHomeWater < liveAwayWater - 0.06 ? '滾球低水主攻壓制' : liveAwayWater < liveHomeWater - 0.06 ? '滾球客方反擊受捧' : '滾球盤口均勢拉鋸';
-    } else if (lineDelta >= 0.25 && bk.liveHomeWater <= 0.96) {
-      traderSignalTag = '升盤降水 · 真資金正向力挺';
-    } else if (lineDelta >= 0.25 && bk.liveHomeWater >= 1.02) {
-      traderSignalTag = '升盤高水 · 強隊阻上防平／贏粒輸半';
-    } else if (lineDelta <= -0.25 && bk.liveAwayWater <= 0.94) {
-      traderSignalTag = '退盤降客水 · 莊家真實看淡上盤';
-    } else if (lineDelta <= -0.25 && bk.liveHomeWater <= 0.84) {
-      traderSignalTag = '退盤超低水 · 刻意散熱誘下護主';
-    } else if (bk.homeWaterDropCount >= 5 && bk.homeWaterDropCount > bk.awayWaterDropCount + 2) {
-      traderSignalTag = `${bk.homeWaterDropCount}家主流齊降主水 · 歐亞同向共振`;
-    } else if (bk.awayWaterDropCount >= 5 && bk.awayWaterDropCount > bk.homeWaterDropCount + 2) {
-      traderSignalTag = `${bk.awayWaterDropCount}家主流齊降客水 · 下盤資金湧入`;
+    // Check how many dimensions agree on the final direction (交叉驗證一致性計數: 0–6)
+    const livePickHome = liveHomeScore >= 0;
+    const sgn = livePickHome ? 1 : -1;
+    const crossChecks = [
+      { label: '聰明錢基準', pass: dim1Sharp * sgn >= -0.01 },
+      { label: '歐亞跨市場一致', pass: dim2CrossMarket * sgn >= 0 },
+      { label: '13家水位同向', pass: dim3Drift * sgn >= -0.02 },
+      { label: '避開反向誘盤', pass: !surveillance.ahTrapDetected || surveillance.ahCorrection * sgn > 0 },
+      { label: '基本面盤路支撐', pass: !fund.hasDeepIntel || dim5Fundamentals * sgn >= -0.04 },
+      { label: '主流覆蓋與低分歧', pass: bk.activeCount >= 7 && bk.ahDispersion <= 0.075 },
+    ];
+    const agreeCount = crossChecks.filter((c) => c.pass).length;
+
+    // Disciplined Confidence & S/A/B/C Tiering (prevents low-quality bets from diluting win rate!)
+    const rawConf =
+      52 +
+      Math.min(Math.abs(liveHomeScore) * 26, 22) +
+      (agreeCount - 3) * 4.5 +
+      (bk.activeCount >= 10 ? 5 : bk.activeCount >= 6 ? 2 : -6) +
+      (surveillance.ahTrapDetected ? 3 : 0) -
+      (bk.ahDispersion > 0.085 ? 6 : 0);
+    const liveConfidence = Math.round(clamp(rawConf, 53, 94));
+
+    let tier = 'C';
+    let tierLabel = 'C級 · 觀察場次';
+    if (liveConfidence >= 83 && agreeCount >= 5 && bk.activeCount >= 8) {
+      tier = 'S';
+      tierLabel = 'S級 · 長勝重心膽';
+    } else if (liveConfidence >= 75 && agreeCount >= 4 && bk.activeCount >= 6) {
+      tier = 'A';
+      tierLabel = 'A級 · 高勝率精選';
+    } else if (liveConfidence >= 67) {
+      tier = 'B';
+      tierLabel = 'B級 · 價值次選';
     }
 
-    const livePickHome = liveHomeScore >= 0;
+    const liveStars = tier === 'S' ? 5 : tier === 'A' ? 4 : tier === 'B' ? 3 : 2;
     const livePickTeam = livePickHome ? homeName : awayName;
     const liveAhPick = isLive
       ? `滾球 ${fmtTeamPickLine(livePickTeam, livePickHome, liveLine)} @${(livePickHome ? liveHomeWater : liveAwayWater).toFixed(2)}`
       : `${fmtTeamPickLine(livePickTeam, livePickHome, liveLine)} @${(livePickHome ? liveHomeWater : liveAwayWater).toFixed(2)}`;
 
-    // Instant / Rolling Over-Under verdict
+    // Upgraded O/U Verdict WITH Reverse-Trap Correction (如果莊家反向誘細，自動修正推大波!)
     let liveOuScore =
-      (liveUnderWater - liveOverWater) * 2.0 +
-      (bk.liveOuLine - bk.openOuLine) * 1.4 +
-      (bk.overDropCount - bk.underDropCount) * 0.08 +
-      fund.overTendency * 0.65;
-    if (isLive && liveStats) {
-      const totalSot = (liveStats.homeShotsOnTarget || 0) + (liveStats.awayShotsOnTarget || 0);
-      if (totalSot >= 6) liveOuScore += 0.28;
+      (liveUnderWater - liveOverWater) * 1.75 +
+      (bk.liveOuLine - bk.openOuLine) * 1.25 +
+      (bk.overDropCount - bk.underDropCount) * 0.07 +
+      fund.overTendency * 0.75 +
+      surveillance.ouCorrection * 1.45;
+    if (isLive && liveStats && (liveStats.homeShotsOnTarget || 0) + (liveStats.awayShotsOnTarget || 0) >= 6) {
+      liveOuScore += 0.3;
     }
     const livePickOver = liveOuScore >= 0;
+    const liveOuConfidence = Math.round(clamp(58 + Math.abs(liveOuScore) * 30 + (surveillance.ouTrapDetected ? 5 : 0), 56, 92));
     const liveOuPick = `${isLive ? '滾球' : '即時'}${livePickOver ? '大球' : '細球'} ${fmtOuHk(liveOuLine)} @${(livePickOver ? liveOverWater : liveUnderWater).toFixed(2)}`;
 
     // Instant Expected Goals & Top Scorelines
@@ -706,8 +1116,10 @@
       : 1.0;
     const liveTotalRemXg = isLive
       ? clamp(Math.max(0.45, liveOuLine - (curHomeGoals + curAwayGoals)) + (liveUnderWater - liveOverWater) * 0.3, 0.35, 3.2)
-      : clamp(liveOuLine + (liveUnderWater - liveOverWater) * 0.48 + fund.overTendency * 0.22, 1.45, 4.5);
-    const liveDiffRemXg = clamp((liveLine - (isLive ? curHomeGoals - curAwayGoals : 0)) * 0.68 + (liveAwayWater - liveHomeWater) * 0.42, -2.0, 2.0) * (isLive ? Math.sqrt(remRatio) : 1);
+      : clamp(liveOuLine + (liveUnderWater - liveOverWater) * 0.42 + fund.overTendency * 0.25 + surveillance.ouCorrection * 0.35, 1.45, 4.5);
+    const liveDiffRemXg =
+      clamp((liveLine - (isLive ? curHomeGoals - curAwayGoals : 0)) * 0.68 + (liveAwayWater - liveHomeWater) * 0.4, -2.0, 2.0) *
+      (isLive ? Math.sqrt(remRatio) : 1);
     const remLamH = clamp((liveTotalRemXg + liveDiffRemXg) / 2, 0.18, 3.2);
     const remLamA = clamp((liveTotalRemXg - liveDiffRemXg) / 2, 0.18, 3.0);
 
@@ -716,50 +1128,49 @@
       : topScorelines(remLamH, remLamA, 0, 0, 3);
 
     let liveHadPick = '主勝 (H)';
-    if (bk.liveConsensus1x2.pHome >= bk.liveConsensus1x2.pAway + 0.10) {
+    if (bk.liveConsensus1x2.pHome >= bk.liveConsensus1x2.pAway + 0.11) {
       liveHadPick = bk.liveConsensus1x2.pDraw >= 0.29 && Math.abs(liveLine) <= 0.25 ? '主勝 / 防和' : '主勝 (H)';
-    } else if (bk.liveConsensus1x2.pAway >= bk.liveConsensus1x2.pHome + 0.10) {
+    } else if (bk.liveConsensus1x2.pAway >= bk.liveConsensus1x2.pHome + 0.11) {
       liveHadPick = bk.liveConsensus1x2.pDraw >= 0.29 && Math.abs(liveLine) <= 0.25 ? '客勝 / 防和' : '客勝 (A)';
     } else {
-      liveHadPick = livePickHome ? '讓球主勝 / 和局 (D)' : '讓球客勝 / 和局 (D)';
+      liveHadPick = livePickHome ? '讓球主勝 / 和局' : '讓球客勝 / 和局';
+    }
+
+    let traderSignalTag = surveillance.hasReverseTrap ? surveillance.trapHeadline : '三派水位平穩正路受注';
+    if (!surveillance.hasReverseTrap) {
+      if (isLive) {
+        traderSignalTag = liveHomeWater < liveAwayWater - 0.06 ? '滾球低水主攻壓制' : liveAwayWater < liveHomeWater - 0.06 ? '滾球客方反擊受捧' : '滾球盤口均勢拉鋸';
+      } else if (lineDelta >= 0.25 && bk.liveHomeWater <= 0.96) {
+        traderSignalTag = '升盤降水 · 真資金正向力挺';
+      } else if (lineDelta <= -0.25 && bk.liveAwayWater <= 0.94) {
+        traderSignalTag = '退盤降客水 · 莊家真實看淡上盤';
+      } else if (bk.homeWaterDropCount >= 5 && bk.homeWaterDropCount > bk.awayWaterDropCount + 2) {
+        traderSignalTag = `${bk.homeWaterDropCount}家主流齊降主水 · 歐亞共振`;
+      } else if (bk.awayWaterDropCount >= 5 && bk.awayWaterDropCount > bk.homeWaterDropCount + 2) {
+        traderSignalTag = `${bk.awayWaterDropCount}家主流齊降客水 · 下盤受捧`;
+      }
     }
 
     const sameDirection = initPickHome === livePickHome;
     let alignmentStatus = '維持初盤方向';
     let alignmentTone = 'steady';
-    if (sameDirection && Math.abs(liveHomeScore) > Math.abs(initHomeScore) + 0.08) {
-      alignmentStatus = '初即共振 · 重心強化';
+    if (sameDirection && (tier === 'S' || agreeCount >= 5)) {
+      alignmentStatus = '初即六維共振 · 重心強化';
       alignmentTone = 'boost';
     } else if (!sameDirection) {
-      alignmentStatus = '臨場變水異動 · 操盤轉向警號';
+      alignmentStatus = surveillance.hasReverseTrap ? '識破反向誘盤 · 操盤轉向修正' : '臨場變水異動 · 操盤轉向警號';
       alignmentTone = 'flip';
     }
 
-    const liveConfidence = Math.round(
-      clamp(
-        60 +
-          Math.abs(liveHomeScore) * 44 +
-          (sameDirection ? 4 : -2) +
-          (bk.activeCount >= 10 ? 4 : 0),
-        57,
-        94
-      )
-    );
-    const liveStars = liveConfidence >= 86 ? 5 : liveConfidence >= 78 ? 4 : liveConfidence >= 69 ? 3 : 2;
-
-    const driftCountText = `13家外圍統計：${bk.homeWaterDropCount}家降主水 / ${bk.awayWaterDropCount}家降客水` +
-      (bk.lineUpCount || bk.lineDownCount ? `（${bk.lineUpCount}家升盤 · ${bk.lineDownCount}家退盤）` : '');
-
-    const liveBullets = [
-      `${driftCountText}；即盤報【${fmtLineHk(liveLine)}】（主 ${liveHomeWater.toFixed(2)} / 客 ${liveAwayWater.toFixed(2)}），定性為「${traderSignalTag}」。`,
-      rollingNote || sharpNote || hkjcLiveNote || `即時去水真實勝率：主 ${(bk.liveConsensus1x2.pHome * 100).toFixed(1)}% · 和 ${(bk.liveConsensus1x2.pDraw * 100).toFixed(1)}% · 客 ${(bk.liveConsensus1x2.pAway * 100).toFixed(1)}%。`,
-      (rollingNote && (sharpNote || hkjcLiveNote))
-        ? (sharpNote || hkjcLiveNote)
-        : `即時大小球報 ${fmtOuHk(liveOuLine)}（大 ${liveOverWater.toFixed(2)} / 細 ${liveUnderWater.toFixed(2)}），${bk.overDropCount}家降大水 / ${bk.underDropCount}家降細水，首選波膽 ${liveScores.map((s) => s.score).join(' / ')}。`,
-    ];
+    // Dedicated First-Half Over/Under (半大分析)
+    const halfTimeAnalysis = analyzeHalfTimeOver(match, bk, fund, isLive ? (curHomeGoals + curAwayGoals + liveTotalRemXg) : liveTotalRemXg, surveillance);
 
     const instantPrediction = {
-      stageLabel: isLive ? '即時預測 · 滾球操盤狙擊' : isFinished ? '終盤預測 · 臨場收盤定案' : '即時預測 · 臨場變水裁決',
+      stageLabel: isLive ? '即時預測 · 滾球操盤狙擊' : isFinished ? '終盤預測 · 收盤六維定案' : '即時預測 · 六維交叉裁決',
+      tier,
+      tierLabel,
+      agreeCount,
+      crossChecks,
       traderSignalTag,
       alignmentStatus,
       alignmentTone,
@@ -767,6 +1178,8 @@
       pickTeam: livePickTeam,
       ahPick: liveAhPick,
       ouPick: liveOuPick,
+      ouPickSide: livePickOver ? 'over' : 'under',
+      ouConfidence: liveOuConfidence,
       hadPick: liveHadPick,
       confidence: liveConfidence,
       stars: liveStars,
@@ -793,15 +1206,19 @@
         underDropCount: bk.underDropCount,
       },
       summary: sameDirection
-        ? `【操盤手即時裁決】${alignmentStatus}！綜合 13 家即時水位異動與臨場資訊，資金持續護航 ${livePickTeam}，實戰鎖定 ${liveAhPick} 及 ${liveOuPick}。`
-        : `【操盤手轉向警號】初盤原傾向 ${initPickTeam}，但臨場/即時盤口出現「${traderSignalTag}」，操盤手建議果斷跟隨真金白銀流向轉捧 ${liveAhPick}！`,
-      bullets: liveBullets,
+        ? `【長勝將軍 v2 裁決 · ${tierLabel}】六維交叉驗證通過 ${agreeCount}/6 項，資金與聰明錢同步護航 ${livePickTeam}，實戰鎖定 ${liveAhPick} ｜ ${liveOuPick}。`
+        : `【操盤手修正裁決 · ${tierLabel}】${surveillance.hasReverseTrap ? '雷達偵測同行反向操作，' : ''}結合 13 家即時水位與聰明錢流向，果斷修正主攻 ${liveAhPick} ｜ ${liveOuPick}！`,
+      bullets: [
+        `13家即時變水統計：${bk.homeWaterDropCount}家降主水 / ${bk.awayWaterDropCount}家降客水（歐亞理論盤 ${fmtLineHk(euLiveImpliedLine)} vs 實盤 ${fmtLineHk(liveLine)}）。`,
+        rollingNote || sharpConfirmNote || hkjcLiveNote || surveillance.verdictSummary,
+        `大小球裁決：${liveOuPick}（${bk.overDropCount}家降大水 / ${bk.underDropCount}家降細水${surveillance.ouTrapDetected ? ' · 已套用反向誘盤修正' : ''}）；首選波膽 ${liveScores.map((s) => s.score).join(' / ')}。`,
+      ],
     };
 
     return {
       persona: {
-        name: '龍帥 · 長勝操盤手',
-        title: '足彩長勝將軍 × 首席足彩操盤手',
+        name: '龍帥 · 長勝操盤手 v2',
+        title: '足彩長勝將軍 × 13家操盤手暗戰解讀',
       },
       bookmakerSummary: {
         activeCount: bk.activeCount,
@@ -809,88 +1226,206 @@
         liveLineHk: fmtLineHk(liveLine),
         openOuHk: fmtOuHk(bk.openOuLine),
         liveOuHk: fmtOuHk(liveOuLine),
+        htOuHk: fmtOuHk(bk.liveHtOuLine),
       },
       fundamentals: fund,
+      traderSurveillance: surveillance,
+      halfTimeAnalysis,
       initialPrediction,
       instantPrediction,
     };
   }
 
   /**
-   * Interactive Cantonese Trader Co-Pilot Q&A for a selected match or slate.
+   * Generate 3 Curated Daily Parlays (每日精選 3 條過關)
+   * Ticket 1: 穩膽 2 串 1 (High Win-Rate Safe Double)
+   * Ticket 2: 實戰 3 串 1 (AH + 半大 + 大細 Hybrid Treble)
+   * Ticket 3: 狙擊 2 串 1 (Reverse-Trap / Sharp-Money Value Double)
    */
-  function askTraderAgent(match, detail, question = '') {
-    const report = match.agentReport || analyzeMatch(match, detail);
-    const initP = report.initialPrediction;
-    const instP = report.instantPrediction;
-    const q = String(question || '').trim().toLowerCase();
-    const bks = Array.isArray(match.bookmakers13) ? match.bookmakers13 : [];
-    const byKey = {};
-    for (const b of bks) byKey[b.key] = b;
+  function buildDailyParlays(matches) {
+    const pool = (Array.isArray(matches) ? matches : []).filter(
+      (m) => m && m.status && m.status.group !== 'finished' && m.agentReport && m.agentReport.instantPrediction
+    );
+    if (!pool.length) return [];
 
-    const hkjc = byKey.hkjc;
-    const crown = byKey.crown;
-    const pin = byKey.pinnacle;
-    const macau = byKey.macauslot;
-    const b365 = byKey.bet365;
+    // Prefer upcoming matches first for parlays, then live matches if upcoming pool is tiny
+    const upcoming = pool.filter((m) => m.status.group === 'upcoming');
+    const sourcePool = upcoming.length >= 4 ? upcoming : pool;
 
-    if (q.includes('馬會') || q.includes('hkjc') || q.includes('背離') || q.includes('莊家') || q.includes('13')) {
-      const parts = [`【13家外圍 × 香港馬會盤口拆局 — ${match.homeHk} vs ${match.awayHk}】`];
-      if (hkjc && (hkjc.ah || hkjc.eu)) {
-        const hkEu = hkjc.eu && hkjc.eu.live ? `主客和即賠 ${hkjc.eu.live.join(' / ')}（初賠 ${(hkjc.eu.open || hkjc.eu.live).join(' / ')}）` : '';
-        const hkAh = hkjc.ah && num(hkjc.ah.liveHome) !== null ? `讓球盤 ${fmtLineHk(hkjc.ah.liveLine)} 水位 ${hkjc.ah.liveHome}/${hkjc.ah.liveAway}` : '';
-        parts.push(`• 香港馬會：${[hkEu, hkAh].filter(Boolean).join('；')}。`);
-      } else {
-        parts.push(`• 本場屬外圍獨立開盤場次（馬會未開售主客和），主力參考皇冠、平博及澳彩定價。`);
+    const toDecimalOdds = (hkWater) => {
+      const w = num(hkWater);
+      if (w === null || w <= 0.2) return 1.88;
+      return Math.round((1 + w) * 100) / 100;
+    };
+
+    // Rank for Safe Double (Prefer S/A tier, HKJC open, high agreeCount, no reverse confusion, >=7 bookmakers)
+    const safeRanked = [...sourcePool].sort((a, b) => {
+      const ia = a.agentReport.instantPrediction;
+      const ib = b.agentReport.instantPrediction;
+      const scoreA =
+        ia.confidence +
+        (ia.agreeCount || 0) * 3.5 +
+        (a.isHkjc ? 6 : 0) +
+        (ia.alignmentTone === 'boost' ? 5 : 0) +
+        ((a.activeBookmakerCount || 0) >= 9 ? 4 : 0);
+      const scoreB =
+        ib.confidence +
+        (ib.agreeCount || 0) * 3.5 +
+        (b.isHkjc ? 6 : 0) +
+        (ib.alignmentTone === 'boost' ? 5 : 0) +
+        ((b.activeBookmakerCount || 0) >= 9 ? 4 : 0);
+      return scoreB - scoreA;
+    });
+
+    const makeAhLeg = (m) => {
+      const inst = m.agentReport.instantPrediction;
+      const water = inst.pickSide === 'home' ? inst.liveWaters[0] : inst.liveWaters[1];
+      return {
+        matchId: m.id,
+        league: m.leagueHk,
+        hkjcCode: m.hkjcCode || '',
+        matchLabel: `${m.homeHk} vs ${m.awayHk}`,
+        kickoff: `${m.dateMd || ''} ${m.kickoff || ''}`.trim(),
+        marketTag: '讓球重心',
+        pick: inst.ahPick,
+        odds: toDecimalOdds(water),
+        confidence: inst.confidence,
+        tier: inst.tier,
+        reason: `${inst.tierLabel}（${inst.agreeCount}/6 維共振）· ${inst.traderSignalTag}`,
+      };
+    };
+
+    const makeHtLeg = (m) => {
+      const ht = m.agentReport.halfTimeAnalysis;
+      const water = ht.pickSide === 'over' ? ht.htLiveWaters[0] : ht.htLiveWaters[1];
+      return {
+        matchId: m.id,
+        league: m.leagueHk,
+        hkjcCode: m.hkjcCode || '',
+        matchLabel: `${m.homeHk} vs ${m.awayHk}`,
+        kickoff: `${m.dateMd || ''} ${m.kickoff || ''}`.trim(),
+        marketTag: '半大精選',
+        pick: ht.verdict,
+        odds: toDecimalOdds(water),
+        confidence: ht.confidence,
+        tier: ht.confidence >= 78 ? 'A' : 'B',
+        reason: `半場期望入球 ${ht.htXg} 球 · 上半場有波機率 ${ht.pOver05}%`,
+      };
+    };
+
+    const makeOuLeg = (m) => {
+      const inst = m.agentReport.instantPrediction;
+      const surv = m.agentReport.traderSurveillance;
+      const ouObj = m.odds?.ou || {};
+      const water = inst.ouPickSide === 'over' ? ouObj.liveOver : ouObj.liveUnder;
+      return {
+        matchId: m.id,
+        league: m.leagueHk,
+        hkjcCode: m.hkjcCode || '',
+        matchLabel: `${m.homeHk} vs ${m.awayHk}`,
+        kickoff: `${m.dateMd || ''} ${m.kickoff || ''}`.trim(),
+        marketTag: surv?.ouTrapDetected ? '反誘盤大細' : '入球大細',
+        pick: inst.ouPick,
+        odds: toDecimalOdds(water),
+        confidence: inst.ouConfidence || 74,
+        tier: (inst.ouConfidence || 74) >= 78 ? 'A' : 'B',
+        reason: surv?.ouTrapDetected ? surv.trapHeadline : `13家大細水位共振（預期總入球 ${(inst.expectedGoals[0] + inst.expectedGoals[1]).toFixed(2)}）`,
+      };
+    };
+
+    const calcTotalOdds = (legs) =>
+      Math.round(legs.reduce((acc, l) => acc * (l.odds || 1.85), 1) * 100) / 100;
+
+    // 1. Parlay 1: 穩膽 2 串 1
+    const p1Matches = safeRanked.slice(0, 2);
+    const p1Legs = p1Matches.map(makeAhLeg);
+
+    // 2. Parlay 2: 實戰混合 3 串 1 (1 AH + 1 半大 + 1 大細, distinct matches where possible)
+    const usedP2 = new Set();
+    const p2Leg1Match = safeRanked.find((m) => !p1Matches.includes(m)) || safeRanked[0];
+    if (p2Leg1Match) usedP2.add(p2Leg1Match.id);
+
+    const htRanked = [...sourcePool].sort(
+      (a, b) => (b.agentReport.halfTimeAnalysis?.confidence || 0) - (a.agentReport.halfTimeAnalysis?.confidence || 0)
+    );
+    const p2Leg2Match = htRanked.find((m) => !usedP2.has(m.id)) || htRanked[0];
+    if (p2Leg2Match) usedP2.add(p2Leg2Match.id);
+
+    const ouRanked = [...sourcePool].sort(
+      (a, b) => (b.agentReport.instantPrediction?.ouConfidence || 0) - (a.agentReport.instantPrediction?.ouConfidence || 0)
+    );
+    const p2Leg3Match = ouRanked.find((m) => !usedP2.has(m.id)) || ouRanked[0];
+
+    const p2Legs = [
+      p2Leg1Match ? makeAhLeg(p2Leg1Match) : null,
+      p2Leg2Match ? makeHtLeg(p2Leg2Match) : null,
+      p2Leg3Match ? makeOuLeg(p2Leg3Match) : null,
+    ].filter(Boolean);
+
+    // 3. Parlay 3: 操盤手反誘盤狙擊 2 串 1 (Prioritize detected Reverse-Trap or Sharp Divergence matches)
+    const trapRanked = [...sourcePool].sort((a, b) => {
+      const ta = a.agentReport.traderSurveillance?.hasReverseTrap ? 1 : 0;
+      const tb = b.agentReport.traderSurveillance?.hasReverseTrap ? 1 : 0;
+      if (ta !== tb) return tb - ta;
+      return (b.agentReport.instantPrediction?.confidence || 0) - (a.agentReport.instantPrediction?.confidence || 0);
+    });
+    const p3Matches = [];
+    for (const m of trapRanked) {
+      if (p3Matches.length < 2 && !p1Matches.some((x) => x.id === m.id)) {
+        p3Matches.push(m);
       }
-      if (crown && crown.ah && num(crown.ah.liveHome) !== null) {
-        parts.push(`• 皇冠（亞盤龍頭）：初盤 ${fmtLineHk(crown.ah.openLine)}（${crown.ah.openHome}/${crown.ah.openAway}）→ 即盤 ${fmtLineHk(crown.ah.liveLine)}（${crown.ah.liveHome}/${crown.ah.liveAway}）。`);
-      }
-      if (pin && pin.ah && num(pin.ah.liveHome) !== null) {
-        parts.push(`• 平博（聰明錢基準）：初盤 ${fmtLineHk(pin.ah.openLine)}（${pin.ah.openHome}/${pin.ah.openAway}）→ 即盤 ${fmtLineHk(pin.ah.liveLine)}（${pin.ah.liveHome}/${pin.ah.liveAway}）。`);
-      }
-      if (macau && macau.ah && num(macau.ah.liveHome) !== null) {
-        parts.push(`• 澳彩 & Bet365：澳彩即盤 ${fmtLineHk(macau.ah.liveLine)}（${macau.ah.liveHome}/${macau.ah.liveAway}）${b365 && b365.ah && num(b365.ah.liveHome) !== null ? `；Bet365 即盤 ${fmtLineHk(b365.ah.liveLine)}（${b365.ah.liveHome}/${b365.ah.liveAway}）` : ''}。`);
-      }
-      parts.push(`• 操盤手結論：目前共 ${instP.driftStats.homeWaterDropCount} 家降主水、${instP.driftStats.awayWaterDropCount} 家降客水，屬「${instP.traderSignalTag}」，實戰建議：${instP.ahPick}（信心 ${instP.confidence}%）。`);
-      return parts.join('\n');
     }
-
-    if (q.includes('滾球') || q.includes('大細') || q.includes('大小') || q.includes('追大') || q.includes('下半場')) {
-      const isLive = match.status && match.status.group === 'live';
-      return [
-        `【滾球及入球大細操盤策略 — ${match.homeHk} vs ${match.awayHk}】`,
-        `• 賽事狀態：${match.status ? match.status.label : '未開賽'}${match.status && match.status.minute ? ` (${match.status.minute}')` : ''}${match.homeScore !== null && match.homeScore !== undefined ? `，當前比數 ${match.homeScore}-${match.awayScore}` : ''}。`,
-        `• 初盤大小線：${report.bookmakerSummary.openOuHk} → 即時／滾球大小線：${report.bookmakerSummary.liveOuHk}（${instP.driftStats.overDropCount}家降大球水 / ${instP.driftStats.underDropCount}家降細球水）。`,
-        `• 泊松期望總入球：${(instP.expectedGoals[0] + instP.expectedGoals[1]).toFixed(2)} 球（主 ${instP.expectedGoals[0]} : 客 ${instP.expectedGoals[1]}）。`,
-        isLive
-          ? `• 滾球實戰建議：即場優先關注【${instP.ouPick}】；若隨後 12 分鐘比數未變且滾球大小線退半格而大水維持 <0.92，屬黃金追大窗口！`
-          : `• 賽前＋滾球聯動部署：賽前初選【${initP.ouPick}】，即時修正為【${instP.ouPick}】；若開賽前 20 分鐘悶和 0-0 且危險進攻合計 >18 次，可待滾球退至低一格盤口切入！`,
-      ].join('\n');
+    while (p3Matches.length < 2 && trapRanked[p3Matches.length]) {
+      const cand = trapRanked.find((m) => !p3Matches.includes(m));
+      if (!cand) break;
+      p3Matches.push(cand);
     }
+    const p3Legs = p3Matches.map((m) =>
+      m.agentReport.traderSurveillance?.ouTrapDetected ? makeOuLeg(m) : makeAhLeg(m)
+    );
 
-    if (q.includes('波膽') || q.includes('比數') || q.includes('半全場')) {
-      return [
-        `【長勝將軍泊松波膽與勝負結構 — ${match.homeHk} vs ${match.awayHk}】`,
-        `• 初預測首選波膽：${initP.topScores.map((s) => `${s.score} (${s.prob}%)`).join(' · ')}`,
-        `• 即時預測修正波膽：${instP.topScores.map((s) => `${s.score} (${s.prob}%)`).join(' · ')}`,
-        `• 1X2 真實勝率分佈：主勝 ${instP.probs1x2[0]}% ｜ 和局 ${instP.probs1x2[1]}% ｜ 客勝 ${instP.probs1x2[2]}%`,
-        `• 主客和及波膽組合建議：主推【${instP.hadPick}】，冷熱兼顧可取 ${instP.topScores[0]?.score || '1-0'} 作重心膽，副選 ${instP.topScores[1]?.score || '2-1'} 防護。`,
-      ].join('\n');
-    }
+    const parlays = [
+      {
+        id: 'parlay-1',
+        index: 1,
+        badge: '過關 ① · 穩膽 2串1',
+        title: '長勝雙膽防守組合',
+        strategy: '嚴選六維交叉驗證最高分、13家莊家低分歧共振場次，追求最高命中率',
+        tone: 'safe',
+        totalOdds: calcTotalOdds(p1Legs),
+        avgConfidence: p1Legs.length ? Math.round(avg(p1Legs.map((l) => l.confidence))) : 0,
+        legs: p1Legs,
+      },
+      {
+        id: 'parlay-2',
+        index: 2,
+        badge: '過關 ② · 實戰 3串1',
+        title: '讓球 × 半大 × 大細混合過關',
+        strategy: '跨市場分散風險：精選讓球重心配搭最強「半大」及「全場大細」博取穩健倍數',
+        tone: 'balanced',
+        totalOdds: calcTotalOdds(p2Legs),
+        avgConfidence: p2Legs.length ? Math.round(avg(p2Legs.map((l) => l.confidence))) : 0,
+        legs: p2Legs,
+      },
+      {
+        id: 'parlay-3',
+        index: 3,
+        badge: '過關 ③ · 狙擊 2串1',
+        title: '操盤手反誘盤高值博組合',
+        strategy: '專門狙擊「散戶莊反向誘盤 × 聰明錢暗中護盤」高價值冷熱錯位場次',
+        tone: 'sniper',
+        totalOdds: calcTotalOdds(p3Legs),
+        avgConfidence: p3Legs.length ? Math.round(avg(p3Legs.map((l) => l.confidence))) : 0,
+        legs: p3Legs,
+      },
+    ];
 
-    // Default comprehensive dual-stage comparison answer
-    return [
-      `【長勝將軍 × 操盤手雙階段總結 — ${match.homeHk} vs ${match.awayHk}】`,
-      `1️⃣ 初預測（早盤定調 · 信心 ${initP.confidence}%）：${initP.ahPick} ｜ ${initP.ouPick} ｜ 馬會初選 ${initP.hadPick}（定性：${initP.attitudeTag}）`,
-      `2️⃣ 即時預測（變水裁決 · 信心 ${instP.confidence}%）：${instP.ahPick} ｜ ${instP.ouPick} ｜ 即時重心 ${instP.hadPick}（定性：${instP.traderSignalTag}）`,
-      `⚖️ 初即對照：【${instP.alignmentStatus}】— ${instP.summary}`,
-    ].join('\n');
+    return parlays.filter((p) => p.legs.length > 0);
   }
 
   return {
     analyzeMatch,
-    askTraderAgent,
+    buildDailyParlays,
     summarizeBookmakers13,
     devig1x2,
     fmtLineHk,

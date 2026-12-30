@@ -15,7 +15,7 @@ const {
   settleAsianHandicap,
   settleOverUnder,
 } = require('./bookmakers');
-const { analyzeMatch } = require('./agent');
+const { analyzeMatch, buildDailyParlays } = require('./agent');
 
 const DESKTOP_HEADERS = {
   'User-Agent':
@@ -580,19 +580,24 @@ class FootballCollector {
     return info;
   }
 
-  // 5. Exact 13-Bookmaker Asian Handicap (oddskind=0) & Over/Under (oddskind=1) Initial + Instant Water JSON
+  // 5. Exact 13-Bookmaker Asian Handicap (oddskind=0), Over/Under (oddskind=1) & First-Half O/U (isHalf=1) Initial + Instant Water JSON
   async fetchHandicap13ForMatch(mid) {
     const ahByKey = {};
     const ouByKey = {};
+    const htOuByKey = {};
     let hasHkjc48 = false;
 
-    const [ahRes, ouRes] = await Promise.allSettled([
+    const [ahRes, ouRes, htOuRes] = await Promise.allSettled([
       fetchText(
         `https://m.titan007.com/HandicapDataInterface.ashx?scheid=${mid}&type=1&oddskind=0&isHalf=0`,
         { headers: MOBILE_HEADERS, timeoutMs: 5500 }
       ),
       fetchText(
         `https://m.titan007.com/HandicapDataInterface.ashx?scheid=${mid}&type=1&oddskind=1&isHalf=0`,
+        { headers: MOBILE_HEADERS, timeoutMs: 5500 }
+      ),
+      fetchText(
+        `https://m.titan007.com/HandicapDataInterface.ashx?scheid=${mid}&type=1&oddskind=1&isHalf=1`,
         { headers: MOBILE_HEADERS, timeoutMs: 5500 }
       ),
     ]);
@@ -651,7 +656,34 @@ class FootballCollector {
       }
     }
 
-    const entry = { ts: Date.now(), ahByKey, ouByKey, hasHkjc48 };
+    if (htOuRes.status === 'fulfilled' && htOuRes.value) {
+      try {
+        const obj = JSON.parse(htOuRes.value);
+        for (const comp of obj.companies || []) {
+          const cid = safeInt(comp.companyId, -1);
+          if (cid === 48) hasHkjc48 = true;
+          const bKey = AH_ID_TO_BOOK_KEY.get(cid);
+          if (!bKey || htOuByKey[bKey]) continue;
+          const d0 = (comp.details || [])[0];
+          if (!d0) continue;
+          htOuByKey[bKey] = {
+            cid,
+            oddsId: d0.oddsId,
+            openOver: safeFloat(d0.firstHomeOdds),
+            openLine: safeFloat(d0.firstDrawOdds),
+            openUnder: safeFloat(d0.firstAwayOdds),
+            liveOver: safeFloat(d0.homeOdds) ?? safeFloat(d0.firstHomeOdds),
+            liveLine: safeFloat(d0.drawOdds) ?? safeFloat(d0.firstDrawOdds),
+            liveUnder: safeFloat(d0.awayOdds) ?? safeFloat(d0.firstAwayOdds),
+            isClosed: Boolean(d0.isStopLive),
+          };
+        }
+      } catch (_e) {
+        // ignore JSON parse errors
+      }
+    }
+
+    const entry = { ts: Date.now(), ahByKey, ouByKey, htOuByKey, hasHkjc48 };
     this.handicap13Cache.set(mid, entry);
     return entry;
   }
@@ -659,7 +691,7 @@ class FootballCollector {
   // Assemble the unified 13-bookmaker matrix for a single match
   buildBookmakers13Matrix(mid, sbEntry, xmlMaps) {
     const euInfo = this.eu1x2Cache.get(mid) || { booksByKey: {} };
-    const h13 = this.handicap13Cache.get(mid) || { ahByKey: {}, ouByKey: {} };
+    const h13 = this.handicap13Cache.get(mid) || { ahByKey: {}, ouByKey: {}, htOuByKey: {} };
 
     return MAINSTREAM_13_BOOKMAKERS.map((bk) => {
       const xmlPrimary = (xmlMaps.get(bk.key) || new Map()).get(mid);
@@ -773,6 +805,31 @@ class FootballCollector {
         };
       }
 
+      let htOu = h13.htOuByKey && h13.htOuByKey[bk.key] ? { ...h13.htOuByKey[bk.key] } : null;
+      if (!htOu && bk.key === 'crown' && sbEntry && sbEntry.htOu && sbEntry.htOu.liveLine !== null) {
+        htOu = {
+          openOver: sbEntry.htOu.liveOver,
+          openLine: sbEntry.htOu.openLine ?? sbEntry.htOu.liveLine,
+          openUnder: sbEntry.htOu.liveUnder,
+          liveOver: sbEntry.htOu.liveOver,
+          liveLine: sbEntry.htOu.liveLine,
+          liveUnder: sbEntry.htOu.liveUnder,
+          isClosed: false,
+        };
+      }
+      if (htOu) {
+        htOu.openLineHk = formatOuHk(htOu.openLine);
+        htOu.liveLineHk = formatOuHk(htOu.liveLine);
+        htOu.overTrend =
+          htOu.openOver !== null && htOu.liveOver !== null
+            ? htOu.liveOver < htOu.openOver - 0.005
+              ? 'down'
+              : htOu.liveOver > htOu.openOver + 0.005
+              ? 'up'
+              : 'flat'
+            : 'flat';
+      }
+
       return {
         key: bk.key,
         rank: bk.rank,
@@ -782,10 +839,11 @@ class FootballCollector {
         tier: bk.tier,
         roleDesc: bk.roleDesc,
         weight: bk.weight,
-        hasData: Boolean(ah || ou || eu),
+        hasData: Boolean(ah || ou || eu || htOu),
         ah,
         ou,
         eu,
+        htOu,
       };
     });
   }
@@ -951,6 +1009,27 @@ class FootballCollector {
               live: refEuBook?.eu?.live ?? null,
               run: null,
             },
+        htOu: (() => {
+          const refHt =
+            bookmakers13.find((b) => b.key === 'crown' && b.htOu) ||
+            bookmakers13.find((b) => b.key === 'macauslot' && b.htOu) ||
+            bookmakers13.find((b) => b.htOu) ||
+            null;
+          if (refHt && refHt.htOu) return refHt.htOu;
+          if (sb && sb.htOu && sb.htOu.liveLine !== null) {
+            return {
+              openOver: sb.htOu.liveOver,
+              openLine: sb.htOu.openLine ?? sb.htOu.liveLine,
+              openUnder: sb.htOu.liveUnder,
+              liveOver: sb.htOu.liveOver,
+              liveLine: sb.htOu.liveLine,
+              liveUnder: sb.htOu.liveUnder,
+              openLineHk: formatOuHk(sb.htOu.openLine ?? sb.htOu.liveLine),
+              liveLineHk: formatOuHk(sb.htOu.liveLine),
+            };
+          }
+          return null;
+        })(),
         corners: cornerMap.get(m.id) || null,
       };
 
@@ -1123,6 +1202,7 @@ class FootballCollector {
         const old = prevByKey.get(bk.key) || {};
         const ahRaw = h13?.ahByKey?.[bk.key] || old.ah || null;
         const ouRaw = h13?.ouByKey?.[bk.key] || old.ou || null;
+        const htOuRaw = h13?.htOuByKey?.[bk.key] || old.htOu || null;
         const euRaw = eu?.booksByKey?.[bk.key] || old.eu || null;
 
         const ah = ahRaw
@@ -1173,6 +1253,22 @@ class FootballCollector {
             }
           : null;
 
+        const htOu = htOuRaw
+          ? {
+              ...htOuRaw,
+              openLineHk: formatOuHk(htOuRaw.openLine),
+              liveLineHk: formatOuHk(htOuRaw.liveLine),
+              overTrend:
+                htOuRaw.openOver !== null && htOuRaw.liveOver !== null
+                  ? htOuRaw.liveOver < htOuRaw.openOver - 0.005
+                    ? 'down'
+                    : htOuRaw.liveOver > htOuRaw.openOver + 0.005
+                    ? 'up'
+                    : 'flat'
+                  : 'flat',
+            }
+          : null;
+
         return {
           key: bk.key,
           rank: bk.rank,
@@ -1182,10 +1278,11 @@ class FootballCollector {
           tier: bk.tier,
           roleDesc: bk.roleDesc,
           weight: bk.weight,
-          hasData: Boolean(ah || ou || euRaw),
+          hasData: Boolean(ah || ou || euRaw || htOu),
           ah,
           ou,
           eu: euRaw,
+          htOu,
         };
       });
 
@@ -1267,6 +1364,9 @@ class FootballCollector {
       let coverW = 0;
       let coverL = 0;
       let overCnt = 0;
+      let htOver05Cnt = 0;
+      let htOver15Cnt = 0;
+      let htGoalsSum = 0;
       let gf = 0;
       let ga = 0;
 
@@ -1276,6 +1376,11 @@ class FootballCollector {
         const opG = isHome ? r.gs : r.hs;
         gf += myG;
         ga += opG;
+        const htParts = String(r.htScore || '').split('-').map((x) => parseInt(x, 10));
+        const htTot = htParts.length === 2 && Number.isFinite(htParts[0]) && Number.isFinite(htParts[1]) ? htParts[0] + htParts[1] : 0;
+        htGoalsSum += htTot;
+        if (htTot >= 1) htOver05Cnt++;
+        if (htTot >= 2) htOver15Cnt++;
         let wdl = '和';
         if (myG > opG) {
           wdl = '勝';
@@ -1307,7 +1412,7 @@ class FootballCollector {
         if (isOver) overCnt++;
         const ouRes = isOver ? '大' : Math.abs(r.totalGoals - refOu) < 1e-4 ? '走' : '細';
 
-        enriched.push({ ...r, wdl, panRes, ouRes });
+        enriched.push({ ...r, wdl, panRes, ouRes, htTotalGoals: htTot });
       }
 
       const cnt = enriched.length;
@@ -1322,6 +1427,9 @@ class FootballCollector {
           winRate: cnt ? Math.round((wins * 100) / cnt) : 0,
           coverRate: panTot ? Math.round((coverW * 100) / panTot) : 50,
           overRate: cnt ? Math.round((overCnt * 100) / cnt) : 50,
+          htOver05Rate: cnt ? Math.round((htOver05Cnt * 100) / cnt) : 65,
+          htOver15Rate: cnt ? Math.round((htOver15Cnt * 100) / cnt) : 32,
+          avgHtGoals: cnt ? Math.round((htGoalsSum / cnt) * 100) / 100 : 1.05,
           avgGf: cnt ? Math.round((gf / cnt) * 100) / 100 : 0,
           avgGa: cnt ? Math.round((ga / cnt) * 100) / 100 : 0,
         },
@@ -1591,9 +1699,21 @@ class FootballCollector {
     const agentEliteMatches = matches.filter(
       (m) =>
         m.status.group !== 'finished' &&
-        (m.agentReport?.instantPrediction?.confidence >= 76 ||
-          m.agentReport?.instantPrediction?.alignmentTone === 'boost')
+        (m.agentReport?.instantPrediction?.tier === 'S' ||
+          m.agentReport?.instantPrediction?.tier === 'A' ||
+          m.agentReport?.instantPrediction?.confidence >= 78)
     );
+    const htOverHotMatches = matches.filter(
+      (m) =>
+        m.status.group !== 'finished' &&
+        m.agentReport?.halfTimeAnalysis?.isStrongHtOver
+    );
+    const reverseTrapMatches = matches.filter(
+      (m) =>
+        m.status.group !== 'finished' &&
+        m.agentReport?.traderSurveillance?.hasReverseTrap
+    );
+    const dailyParlays = buildDailyParlays(matches);
 
     const leagueCounts = new Map();
     for (const m of matches) {
@@ -1631,7 +1751,10 @@ class FootballCollector {
         upcomingTotal: upcomingMatches.length,
         finishedTotal: finishedMatches.length,
         eliteTotal: agentEliteMatches.length,
+        htOverTotal: htOverHotMatches.length,
+        reverseTrapTotal: reverseTrapMatches.length,
       },
+      dailyParlays,
       leagues,
       recentFlashes: this.recentFlashes,
       matches,

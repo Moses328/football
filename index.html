@@ -3,82 +3,98 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Football Pro — 全球開盤場次、香港馬會專區、主流13家外圍水位與長勝操盤手雙預測</title>
-  <meta name="description" content="搜集全球有開盤足球場次、獨立香港賽馬會（足智彩）開盤專區、主流13家外圍初盤與即時水位追蹤、即場滾球及完場賽果盤路結算，配備足彩長勝將軍×首席操盤手雙階段分析代理人。" />
+  <title>Football Pro — 全球開盤場次、香港馬會專區、主流13家外圍水位與長勝操盤手 v2</title>
+  <meta name="description" content="搜集全球有開盤足球場次、獨立香港賽馬會（足智彩）開盤專區、主流13家外圍初盤與即時水位追蹤、半大分析、每日3條精選過關、即場滾球及完場賽果，配備足彩長勝將軍v2×操盤手暗戰反向誘盤偵測雷達。" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230A84FF'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpolygon points='16,10.5 20.5,13.8 18.8,19.2 13.2,19.2 11.5,13.8' fill='%23fff'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2.0.0" />
 </head>
 <body>
   <div class="ambient-stage" aria-hidden="true"></div>
 
+  <!-- Auto-Update Notification Toast -->
+  <div class="auto-toast ios-glass tabular" id="auto-update-toast" hidden role="status" aria-live="polite"></div>
+
   <div class="app-container">
-    <!-- Top iOS 2026 Spatial Liquid Glass Header -->
+    <!-- Top iOS 2026 Spatial Liquid Glass Header (Collision-Free Responsive 2-Row Mobile Layout) -->
     <header class="top-bar ios-glass" id="top-header-bar">
-      <div class="brand-group">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polygon points="12 7 16.5 10.3 14.8 15.6 9.2 15.6 7.5 10.3 12 7"></polygon>
-          </svg>
-        </div>
-        <div style="min-width:0">
-          <h1 class="brand-heading">Football Pro · 足智操盤手</h1>
-          <div class="sync-caption tabular">
-            <span class="pulse-dot" id="live-sync-dot"></span>
-            <span id="live-sync-text">實時盤口同步中…</span>
+      <div class="top-bar-row-main">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polygon points="12 7 16.5 10.3 14.8 15.6 9.2 15.6 7.5 10.3 12 7"></polygon>
+            </svg>
           </div>
+          <div class="brand-text-wrap">
+            <div class="brand-title-line">
+              <h1 class="brand-heading">Football Pro</h1>
+              <span class="version-chip tabular" id="app-version-chip">v2.0</span>
+            </div>
+            <div class="sync-caption tabular">
+              <span class="pulse-dot" id="live-sync-dot"></span>
+              <span id="live-sync-text" class="sync-caption-text">實時盤口同步中…</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop 5-Mode Segmented Capsule -->
+        <nav class="mode-capsule" id="desktop-mode-nav" aria-label="主功能分區">
+          <button type="button" id="nav-mode-all" class="mode-btn is-active" data-mode="all">
+            <span>外圍全盤</span>
+            <span class="badge-count tabular" id="cnt-all">0</span>
+          </button>
+          <button type="button" id="nav-mode-hkjc" class="mode-btn" data-mode="hkjc">
+            <span>香港馬會</span>
+            <span class="badge-count tabular" id="cnt-hkjc">0</span>
+          </button>
+          <button type="button" id="nav-mode-live" class="mode-btn" data-mode="live">
+            <span>即場滾球</span>
+            <span class="badge-count tabular" id="cnt-live">0</span>
+          </button>
+          <button type="button" id="nav-mode-results" class="mode-btn" data-mode="results">
+            <span>完場賽果</span>
+            <span class="badge-count tabular" id="cnt-results">0</span>
+          </button>
+          <button type="button" id="nav-mode-agent" class="mode-btn" data-mode="agent">
+            <span>長勝操盤手</span>
+            <span class="badge-count tabular" id="cnt-agent">0</span>
+          </button>
+        </nav>
+
+        <!-- Compact Action Buttons (Always cleanly right-aligned, never overlapping title) -->
+        <div class="top-actions-btns">
+          <button type="button" class="icon-action-btn is-auto-on tabular" id="btn-auto-toggle" title="開關自動更新盤口與水位">
+            <span class="auto-dot"></span>
+            <span id="auto-toggle-label">自動 20s</span>
+          </button>
+          <button type="button" class="icon-action-btn tabular" id="btn-sync-now" title="立即重新抓取13家外圍水位與滾球比分">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+              <polyline points="21 3 21 9 15 9"></polyline>
+            </svg>
+            <span class="btn-sync-text" id="btn-sync-label">更新</span>
+          </button>
+          <button type="button" class="icon-action-btn" id="btn-theme-toggle" aria-label="切換深淺色介面" title="切換 iOS 深色 / 淺色玻璃主題">
+            <span id="theme-icon-label">淺色</span>
+          </button>
         </div>
       </div>
 
-      <!-- Desktop 5-Mode Segmented Capsule -->
-      <nav class="mode-capsule" id="desktop-mode-nav" aria-label="主功能分區">
-        <button type="button" id="nav-mode-all" class="mode-btn is-active" data-mode="all">
-          <span>外圍全盤</span>
-          <span class="badge-count tabular" id="cnt-all">0</span>
-        </button>
-        <button type="button" id="nav-mode-hkjc" class="mode-btn" data-mode="hkjc">
-          <span>香港馬會開盤</span>
-          <span class="badge-count tabular" id="cnt-hkjc">0</span>
-        </button>
-        <button type="button" id="nav-mode-live" class="mode-btn" data-mode="live">
-          <span>即場滾球</span>
-          <span class="badge-count tabular" id="cnt-live">0</span>
-        </button>
-        <button type="button" id="nav-mode-results" class="mode-btn" data-mode="results">
-          <span>完場賽果</span>
-          <span class="badge-count tabular" id="cnt-results">0</span>
-        </button>
-        <button type="button" id="nav-mode-agent" class="mode-btn" data-mode="agent">
-          <span>長勝操盤手</span>
-          <span class="badge-count tabular" id="cnt-agent">0</span>
-        </button>
-      </nav>
-
-      <!-- Search, Instant Sync & Theme Toggle -->
-      <div class="top-actions">
+      <!-- Dedicated Clean Search Row (Inline on wide desktop, full-width Row 2 on tablet/mobile) -->
+      <div class="top-bar-row-search">
         <div class="search-pill">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="search" id="search-matches-input" placeholder="球隊 / 聯賽 / FB編號…" aria-label="搜尋場次" />
+          <input type="search" id="search-matches-input" placeholder="搜尋球隊、聯賽、FB編號或半大/誘盤場次…" aria-label="搜尋場次" />
         </div>
-        <button type="button" class="icon-action-btn tabular" id="btn-sync-now" title="立即重新抓取13家外圍水位與滾球比分">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
-            <polyline points="21 3 21 9 15 9"></polyline>
-          </svg>
-          <span id="btn-sync-label">即時更新</span>
-        </button>
-        <button type="button" class="icon-action-btn" id="btn-theme-toggle" aria-label="切換深淺色介面" title="切換 iOS 深色 / 淺色玻璃主題">
-          <span id="theme-icon-label">淺色</span>
-        </button>
       </div>
     </header>
 
-    <!-- Dynamic Island Live Rolling & Water Flash Bar -->
+    <!-- Dynamic Island Live Rolling, Daily 3 Parlays & Water Flash Bar -->
     <section class="dynamic-ticker-bar ios-glass tabular" id="dynamic-island-bar" aria-label="滾球與變水即時動態">
       <span class="island-pill is-live-tag" id="island-live-jump">滾球直擊載入中…</span>
     </section>
@@ -86,7 +102,7 @@
     <!-- Sub-Filter Chips & League Selector -->
     <section class="filter-strip" aria-label="細分篩選">
       <div class="chip-scroll" id="subfilter-chips"></div>
-      <div>
+      <div class="league-select-wrap">
         <select id="league-filter-select" class="league-select" aria-label="按聯賽篩選">
           <option value="ALL">全部開盤聯賽</option>
         </select>
@@ -95,20 +111,21 @@
 
     <!-- Master-Detail Workspace -->
     <main class="workspace-grid">
-      <!-- Left Column: Contextual Summary + Match Cards Stream -->
+      <!-- Left Column: Summary Banner + Daily 3 Parlays (in Agent mode) + Match Cards Stream -->
       <section class="match-stream" aria-label="開盤賽事列表">
         <div class="mode-summary-banner ios-glass tabular" id="mode-summary-banner"></div>
+        <div id="daily-parlays-container" class="parlays-deck" hidden></div>
         <div id="matches-list-container" class="match-stream"></div>
       </section>
 
-      <!-- Right Column / Mobile Slide-Up Sheet: Deep Match & Dual-Stage Agent Inspector -->
+      <!-- Right Column / Mobile Slide-Up Sheet: Deep Match, Reverse-Trap Radar, HT-Over & 13-Bookmaker Inspector -->
       <aside class="inspector-pane ios-glass" id="match-inspector-pane" aria-label="賽事深度分析與13家水位">
         <div class="inspector-mobile-bar">
           <button type="button" class="mobile-back-btn" id="btn-close-mobile-inspector">‹ 返回賽事列表</button>
           <span id="mobile-inspector-code" class="tabular" style="font-size:12px;color:var(--text-secondary)">賽事詳情</span>
         </div>
         <div id="inspector-content-root">
-          <div class="empty-placeholder">請從左側選擇任何開盤場次，即時檢視主流 13 家外圍初即水位及「長勝將軍 × 操盤手」雙階段分析。</div>
+          <div class="empty-placeholder">請從左側選擇任何開盤場次，即時檢視主流 13 家外圍初即水位、操盤手反向誘盤解讀、半大分析及雙階段預測。</div>
         </div>
       </aside>
     </main>
@@ -117,29 +134,29 @@
   <!-- Mobile iOS 26 Floating Bottom Tab Bar -->
   <nav class="mobile-tabbar ios-glass" id="mobile-bottom-tabbar" aria-label="底部主選單">
     <button type="button" id="mob-tab-all" class="mob-tab-btn is-active" data-mode="all">
-      <span class="tabular" id="mob-cnt-all">0</span>
+      <span class="tabular mob-tab-num" id="mob-cnt-all">0</span>
       <span>外圍全盤</span>
     </button>
     <button type="button" id="mob-tab-hkjc" class="mob-tab-btn" data-mode="hkjc">
-      <span class="tabular" id="mob-cnt-hkjc">0</span>
+      <span class="tabular mob-tab-num" id="mob-cnt-hkjc">0</span>
       <span>馬會專區</span>
     </button>
     <button type="button" id="mob-tab-live" class="mob-tab-btn" data-mode="live">
-      <span class="tabular" id="mob-cnt-live">0</span>
+      <span class="tabular mob-tab-num" id="mob-cnt-live">0</span>
       <span>即場滾球</span>
     </button>
     <button type="button" id="mob-tab-results" class="mob-tab-btn" data-mode="results">
-      <span class="tabular" id="mob-cnt-results">0</span>
+      <span class="tabular mob-tab-num" id="mob-cnt-results">0</span>
       <span>完場賽果</span>
     </button>
     <button type="button" id="mob-tab-agent" class="mob-tab-btn" data-mode="agent">
-      <span class="tabular" id="mob-cnt-agent">0</span>
-      <span>長勝將軍</span>
+      <span class="tabular mob-tab-num" id="mob-cnt-agent">0</span>
+      <span>長勝過關</span>
     </button>
   </nav>
 
   <script src="live_snapshot.js"></script>
-  <script src="src/agent.js"></script>
-  <script src="app.js"></script>
+  <script src="src/agent.js?v=2.0.0"></script>
+  <script src="app.js?v=2.0.0"></script>
 </body>
 </html>

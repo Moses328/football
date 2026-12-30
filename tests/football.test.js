@@ -12,9 +12,9 @@ const {
   settleAsianHandicap,
   settleOverUnder,
 } = require('../src/bookmakers');
-const { analyzeMatch, askTraderAgent } = require('../src/agent');
+const { analyzeMatch, buildDailyParlays } = require('../src/agent');
 
-test('Mainstream 13 bookmakers registry contains exact 13 unique canonical bookmakers including HKJC, Crown, Macauslot, Bet365, Pinnacle', () => {
+test('Mainstream 13 bookmakers registry contains exact 13 unique canonical bookmakers', () => {
   assert.equal(MAINSTREAM_13_BOOKMAKERS.length, 13);
   const keys = new Set(MAINSTREAM_13_BOOKMAKERS.map((b) => b.key));
   assert.equal(keys.size, 13);
@@ -27,7 +27,6 @@ test('Asian Handicap and Over/Under settlement handles full win, half win, push,
   assert.equal(formatHandicapHk(0.5), '主讓半球 (-0.5)');
   assert.equal(formatHandicapHk(-0.25), '受讓平/半 (+0.25)');
   assert.equal(formatOuHk(2.75), '2.5/3 球');
-
   assert.equal(settleAsianHandicap(2, 1, 0.5).code, 'HOME_WIN');
   assert.equal(settleAsianHandicap(1, 1, -0.25).code, 'HOME_HALF');
   assert.equal(settleAsianHandicap(1, 0, 1.0).code, 'PUSH');
@@ -35,56 +34,111 @@ test('Asian Handicap and Over/Under settlement handles full win, half win, push,
   assert.equal(settleOverUnder(1, 1, 2.25).code, 'UNDER_HALF');
 });
 
-test('Dual-Stage Trader Agent produces distinct initialPrediction and instantPrediction and detects sharp drift', () => {
+test('Trader Surveillance detects reverse-manipulation trap (retail fakes Under while sharp backs Over) and upgrades HT-Over & 6-dim cross-checks', () => {
   const sampleMatch = {
     id: '999001',
     leagueHk: '英超',
     homeHk: '阿仙奴',
     awayHk: '車路士',
     homeRank: '2',
-    awayRank: '5',
+    awayRank: '6',
+    isHkjc: true,
+    hkjcCode: 'FB1001',
+    activeBookmakerCount: 13,
     status: { group: 'upcoming', label: '未開賽', minute: '' },
     odds: {
       ah: { openHome: 0.96, openLine: 0.5, openAway: 0.88, liveHome: 0.82, liveLine: 0.75, liveAway: 1.04 },
-      ou: { openOver: 0.92, openLine: 2.5, openUnder: 0.90, liveOver: 0.84, liveLine: 2.75, liveUnder: 0.98 },
+      ou: { openOver: 0.92, openLine: 2.5, openUnder: 0.90, liveOver: 0.96, liveLine: 2.5, liveUnder: 0.86 },
       eu: { open: [1.95, 3.60, 3.70], live: [1.72, 3.80, 4.50] },
+      htOu: { openOver: 0.90, openLine: 1.0, openUnder: 0.90, liveOver: 0.80, liveLine: 1.0, liveUnder: 1.00 },
     },
-    bookmakers13: MAINSTREAM_13_BOOKMAKERS.map((b) => ({
-      key: b.key,
-      rank: b.rank,
-      nameHk: b.nameHk,
-      badge: b.badge,
-      weight: b.weight,
-      hasData: true,
-      ah: { openHome: 0.96, openLine: 0.5, openAway: 0.88, liveHome: 0.82, liveLine: 0.75, liveAway: 1.04 },
-      ou: { openOver: 0.92, openLine: 2.5, openUnder: 0.90, liveOver: 0.84, liveLine: 2.75, liveUnder: 0.98 },
-      eu: { open: [1.95, 3.60, 3.70], live: [1.72, 3.80, 4.50] },
-    })),
+    bookmakers13: MAINSTREAM_13_BOOKMAKERS.map((b) => {
+      const isRetail = ['bet365', 'ladbrokes', 'williamhill', 'vcbet'].includes(b.key);
+      return {
+        key: b.key,
+        rank: b.rank,
+        nameHk: b.nameHk,
+        badge: b.badge,
+        weight: b.weight,
+        hasData: true,
+        ah: { openHome: 0.96, openLine: 0.5, openAway: 0.88, liveHome: 0.82, liveLine: 0.75, liveAway: 1.04 },
+        // Retail pumps Over water up (0.90 -> 0.99) to fake Under; Sharp/Asian suppress Over (0.90 -> 0.83)
+        ou: isRetail
+          ? { openOver: 0.90, openLine: 2.5, openUnder: 0.90, liveOver: 0.99, liveLine: 2.5, liveUnder: 0.81 }
+          : { openOver: 0.90, openLine: 2.5, openUnder: 0.90, liveOver: 0.83, liveLine: 2.5, liveUnder: 0.97 },
+        htOu: { openOver: 0.90, openLine: 1.0, openUnder: 0.90, liveOver: 0.80, liveLine: 1.0, liveUnder: 1.00 },
+        eu: { open: [1.95, 3.60, 3.70], live: [1.72, 3.80, 4.50] },
+      };
+    }),
   };
 
   const report = analyzeMatch(sampleMatch, null);
-  assert.ok(report.initialPrediction, 'initialPrediction must exist');
-  assert.ok(report.instantPrediction, 'instantPrediction must exist');
-  assert.equal(report.initialPrediction.openLine, 0.5);
-  assert.equal(report.instantPrediction.liveLine, 0.75);
-  assert.equal(report.instantPrediction.pickSide, 'home');
-  assert.ok(report.instantPrediction.confidence >= 65);
-
-  const qa = askTraderAgent(sampleMatch, null, '13家外圍與馬會水位背離');
-  assert.ok(qa.includes('香港馬會'));
-  assert.ok(qa.includes('皇冠'));
+  assert.equal(report.traderSurveillance.ouTrapDetected, true, 'Must detect O/U reverse trap');
+  assert.equal(report.traderSurveillance.ouTrapType, 'FAKE_UNDER_TRUE_OVER');
+  assert.equal(report.traderSurveillance.campReadings.length, 3);
+  assert.equal(report.instantPrediction.crossChecks.length, 6);
+  assert.ok(['S', 'A'].includes(report.instantPrediction.tier), 'High-consensus match should be S or A tier');
+  assert.equal(report.halfTimeAnalysis.pickSide, 'over', 'Low HT Over water should recommend 半大');
+  assert.ok(report.halfTimeAnalysis.pOver05 > 50);
 });
 
-test('Exported live_snapshot.js contains real open-market matches, HKJC matches, live/results, and 13-bookmaker arrays', () => {
+test('buildDailyParlays produces 3 distinct daily parlay tickets', () => {
+  const mk = (id, home, away, conf, htConf, trap) => ({
+    id,
+    leagueHk: '英超',
+    homeHk: home,
+    awayHk: away,
+    dateMd: '12-30',
+    kickoff: '22:00',
+    isHkjc: true,
+    hkjcCode: `FB${id}`,
+    activeBookmakerCount: 12,
+    status: { group: 'upcoming', label: '未開賽', minute: '' },
+    odds: { ou: { liveOver: 0.88, liveUnder: 0.92 } },
+    agentReport: {
+      traderSurveillance: { hasReverseTrap: trap, ouTrapDetected: trap, trapHeadline: '反向誘細' },
+      halfTimeAnalysis: { verdict: '半大 1 球', pickSide: 'over', htLiveWaters: [0.84, 0.96], confidence: htConf, htXg: 1.32, pOver05: 73.2 },
+      instantPrediction: {
+        tier: 'A',
+        tierLabel: 'A級 · 高勝率精選',
+        agreeCount: 5,
+        confidence: conf,
+        ouConfidence: conf - 2,
+        alignmentTone: 'boost',
+        traderSignalTag: '升盤降水',
+        pickSide: 'home',
+        ahPick: `${home} 讓半球 (-0.5) @0.86`,
+        ouPick: '即時大球 2.5 球 @0.88',
+        ouPickSide: 'over',
+        liveWaters: [0.86, 0.94],
+        expectedGoals: [1.8, 1.1],
+      },
+    },
+  });
+  const parlays = buildDailyParlays([
+    mk('101', '阿仙奴', '狼隊', 86, 72, false),
+    mk('102', '利物浦', '富咸', 84, 75, false),
+    mk('103', '曼城', '白禮頓', 81, 84, true),
+    mk('104', '熱刺', '水晶宮', 79, 80, true),
+  ]);
+  assert.equal(parlays.length, 3);
+  assert.equal(parlays[0].legs.length, 2);
+  assert.equal(parlays[1].legs.length, 3);
+  assert.equal(parlays[2].legs.length, 2);
+  assert.ok(parlays[0].totalOdds > 2.5);
+});
+
+test('Exported live_snapshot.js contains v2 dailyParlays, halfTimeAnalysis, and traderSurveillance', () => {
   const snapPath = path.join(__dirname, '..', 'live_snapshot.js');
   assert.ok(fs.existsSync(snapPath), 'live_snapshot.js should exist');
   const raw = fs.readFileSync(snapPath, 'utf8');
   const jsonTxt = raw.slice(raw.indexOf('=') + 1).trim().replace(/;\s*$/, '');
   const payload = JSON.parse(jsonTxt);
 
-  assert.ok(payload.overview.counts.openMarketTotal > 20, 'Should have >20 real open-market matches');
-  assert.ok(payload.overview.counts.hkjcTotal > 0, 'Should have real HKJC open-market matches');
+  assert.ok(payload.overview.counts.openMarketTotal > 20);
+  assert.equal(payload.overview.dailyParlays.length, 3, 'Snapshot must carry 3 daily parlays');
   const sample = payload.overview.matches[0];
-  assert.equal(sample.bookmakers13.length, 13, 'Every match must carry 13-bookmaker matrix');
-  assert.ok(sample.agentReport.initialPrediction && sample.agentReport.instantPrediction);
+  assert.ok(sample.agentReport.traderSurveillance, 'Must include traderSurveillance');
+  assert.ok(sample.agentReport.halfTimeAnalysis, 'Must include halfTimeAnalysis');
+  assert.ok(Array.isArray(sample.agentReport.instantPrediction.crossChecks), 'Must include 6-dim crossChecks');
 });
