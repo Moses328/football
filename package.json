@@ -1,0 +1,16 @@
+{
+  "name": "football",
+  "version": "1.0.0",
+  "description": "Football Pro — 全球開盤賽事、香港馬會專區、主流13家外圍初即水位追蹤與「足彩長勝將軍×操盤手」雙階段預測系統（2026 iOS Spatial Liquid Glass）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "snapshot": "node scripts/export_snapshot.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}
