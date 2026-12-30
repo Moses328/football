@@ -1,26 +1,26 @@
 {
   "version": 3,
-  "generation": 53,
-  "updatedAt": "2026-12-31 06:28:52 HKT",
+  "generation": 54,
+  "updatedAt": "2026-12-31 07:04:27 HKT",
   "weights": {
-    "sharp": 1.061,
-    "crossMarket": 0.958,
-    "drift": 1.027,
-    "reverseTrap": 0.867,
-    "fundamentals": 0.696,
-    "initAnchor": 1.65
+    "sharp": 1.015,
+    "crossMarket": 0.907,
+    "drift": 1.006,
+    "reverseTrap": 0.829,
+    "fundamentals": 0.666,
+    "initAnchor": 1.578
   },
   "totals": {
-    "reviewedMatches": 158,
-    "ahHits": 86,
-    "ahMisses": 52,
+    "reviewedMatches": 160,
+    "ahHits": 87,
+    "ahMisses": 53,
     "ahPushes": 20,
-    "saHits": 35,
+    "saHits": 36,
     "saMisses": 20,
     "ouHits": 82,
-    "ouMisses": 64,
+    "ouMisses": 66,
     "htHits": 77,
-    "htMisses": 65
+    "htMisses": 67
   },
   "leagueStats": {
     "千里甲": {
@@ -29,9 +29,9 @@
       "modifier": 1
     },
     "球會友誼": {
-      "hits": 3,
-      "misses": 0,
-      "modifier": 1.12
+      "hits": 4,
+      "misses": 1,
+      "modifier": 1.08
     },
     "澳女聯": {
       "hits": 1,
@@ -2111,6 +2111,24 @@
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 04:24:39 HKT"
     },
+    "3133392": {
+      "matchId": "3133392",
+      "league": "球會友誼",
+      "matchLabel": "堤華納 vs 祖亞雷斯",
+      "score": "2-2",
+      "htScore": "0-0",
+      "tier": "A",
+      "predictedAh": "祖亞雷斯 受讓半球 (+0.5) @0.89",
+      "predictedOu": "即時細球 2.5 球 @0.89",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 07:04:27 HKT"
+    },
     "3133394": {
       "matchId": "3133394",
       "league": "球會友誼",
@@ -3109,6 +3127,26 @@
       "weightAdjustments": [],
       "reviewedAt": "2026-12-30 21:46:04 HKT"
     },
+    "3133874": {
+      "matchId": "3133874",
+      "league": "球會友誼",
+      "matchLabel": "阿美利加納泰 vs 布朗卡蛇",
+      "score": "2-1",
+      "htScore": "0-0",
+      "tier": "B",
+      "predictedAh": "布朗卡蛇 受讓半/一 (+0.75) @0.83",
+      "predictedOu": "即時細球 2.5 球 @0.86",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "未中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.98→0.95）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 0.98→0.95"
+      ],
+      "reviewedAt": "2026-12-31 07:04:27 HKT"
+    },
     "3133876": {
       "matchId": "3133876",
       "league": "球會友誼",
@@ -3219,6 +3257,44 @@
     }
   },
   "recentPostMortems": [
+    {
+      "matchId": "3133874",
+      "league": "球會友誼",
+      "matchLabel": "阿美利加納泰 vs 布朗卡蛇",
+      "score": "2-1",
+      "htScore": "0-0",
+      "tier": "B",
+      "predictedAh": "布朗卡蛇 受讓半/一 (+0.75) @0.83",
+      "predictedOu": "即時細球 2.5 球 @0.86",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "未中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.98→0.95）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 0.98→0.95"
+      ],
+      "reviewedAt": "2026-12-31 07:04:27 HKT"
+    },
+    {
+      "matchId": "3133392",
+      "league": "球會友誼",
+      "matchLabel": "堤華納 vs 祖亞雷斯",
+      "score": "2-2",
+      "htScore": "0-0",
+      "tier": "A",
+      "predictedAh": "祖亞雷斯 受讓半球 (+0.5) @0.89",
+      "predictedOu": "即時細球 2.5 球 @0.89",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 07:04:27 HKT"
+    },
     {
       "matchId": "3023877",
       "league": "葡甲",
@@ -3733,42 +3809,6 @@
       "htStatus": "未中",
       "rootCauseTag": "預測命中 · 強化有效因子",
       "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 04:24:39 HKT"
-    },
-    {
-      "matchId": "3133836",
-      "league": "以丙",
-      "matchLabel": "戈爾尼克海象 vs 達利亞特夏普爾",
-      "score": "0-2",
-      "htScore": "0-1",
-      "tier": "C",
-      "predictedAh": "達利亞特夏普爾 受讓平/半 (+0.25) @0.81",
-      "predictedOu": "即時大球 3 球 @0.74",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "走水",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 04:24:39 HKT"
-    },
-    {
-      "matchId": "3127614",
-      "league": "加泰盃",
-      "matchLabel": "尤托納 vs 傑羅納B隊",
-      "score": "0-1",
-      "htScore": "0-1",
-      "tier": "B",
-      "predictedAh": "傑羅納B隊 讓平/半 (-0.25) @0.85",
-      "predictedOu": "即時細球 2.5 球 @0.83",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "命中",
-      "ouStatus": "命中",
-      "htStatus": "走水",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致 方向準確，已微幅強化權重。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 04:24:39 HKT"
     }
