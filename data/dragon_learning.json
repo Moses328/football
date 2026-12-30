@@ -1,25 +1,25 @@
 {
   "version": 3,
   "generation": 43,
-  "updatedAt": "2026-12-31 02:31:46 HKT",
+  "updatedAt": "2026-12-31 03:31:51 HKT",
   "weights": {
     "sharp": 0.99,
-    "crossMarket": 0.785,
+    "crossMarket": 0.81,
     "drift": 1.102,
     "reverseTrap": 0.846,
     "fundamentals": 0.79,
-    "initAnchor": 1.538
+    "initAnchor": 1.563
   },
   "totals": {
-    "reviewedMatches": 121,
-    "ahHits": 63,
+    "reviewedMatches": 122,
+    "ahHits": 64,
     "ahMisses": 42,
     "ahPushes": 16,
-    "saHits": 27,
+    "saHits": 28,
     "saMisses": 17,
     "ouHits": 66,
     "ouMisses": 47,
-    "htHits": 59,
+    "htHits": 60,
     "htMisses": 51
   },
   "leagueStats": {
@@ -234,6 +234,11 @@
       "modifier": 1
     },
     "馬里女聯": {
+      "hits": 1,
+      "misses": 0,
+      "modifier": 1
+    },
+    "毛里甲": {
       "hits": 1,
       "misses": 0,
       "modifier": 1
@@ -2068,6 +2073,24 @@
       "weightAdjustments": [],
       "reviewedAt": "2026-12-30 21:46:04 HKT"
     },
+    "3133848": {
+      "matchId": "3133848",
+      "league": "毛里甲",
+      "matchLabel": "切馬爾FC vs 阿爾美",
+      "score": "2-0",
+      "htScore": "1-0",
+      "tier": "A",
+      "predictedAh": "切馬爾FC 讓半/一 (-0.75) @0.74",
+      "predictedOu": "即時大球 2 球 @0.77",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "ouStatus": "走水",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 03:31:51 HKT"
+    },
     "3133850": {
       "matchId": "3133850",
       "league": "剛果金超",
@@ -2486,6 +2509,24 @@
     }
   },
   "recentPostMortems": [
+    {
+      "matchId": "3133848",
+      "league": "毛里甲",
+      "matchLabel": "切馬爾FC vs 阿爾美",
+      "score": "2-0",
+      "htScore": "1-0",
+      "tier": "A",
+      "predictedAh": "切馬爾FC 讓半/一 (-0.75) @0.74",
+      "predictedOu": "即時大球 2 球 @0.77",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "ouStatus": "走水",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 03:31:51 HKT"
+    },
     {
       "matchId": "3134089",
       "league": "馬里女聯",
@@ -3031,24 +3072,6 @@
       "htStatus": "未中",
       "rootCauseTag": "預測命中 · 強化有效因子",
       "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 00:28:24 HKT"
-    },
-    {
-      "matchId": "3133695",
-      "league": "贊比亞超",
-      "matchLabel": "馬克尼全明星隊 vs 三叉戟FC",
-      "score": "1-2",
-      "htScore": "0-0",
-      "tier": "S",
-      "predictedAh": "三叉戟FC 讓平/半 (-0.25) @0.81",
-      "predictedOu": "即時細球 2.5 球 @0.78",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "未中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：聰明錢基準、歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 00:28:24 HKT"
     }
