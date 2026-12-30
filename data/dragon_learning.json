@@ -1,26 +1,26 @@
 {
   "version": 3,
-  "generation": 43,
-  "updatedAt": "2026-12-31 03:31:51 HKT",
+  "generation": 45,
+  "updatedAt": "2026-12-31 04:24:39 HKT",
   "weights": {
-    "sharp": 0.99,
-    "crossMarket": 0.81,
-    "drift": 1.102,
-    "reverseTrap": 0.846,
-    "fundamentals": 0.79,
-    "initAnchor": 1.563
+    "sharp": 0.994,
+    "crossMarket": 0.911,
+    "drift": 1.042,
+    "reverseTrap": 0.809,
+    "fundamentals": 0.754,
+    "initAnchor": 1.59
   },
   "totals": {
-    "reviewedMatches": 122,
-    "ahHits": 64,
-    "ahMisses": 42,
+    "reviewedMatches": 131,
+    "ahHits": 71,
+    "ahMisses": 44,
     "ahPushes": 16,
-    "saHits": 28,
+    "saHits": 29,
     "saMisses": 17,
-    "ouHits": 66,
-    "ouMisses": 47,
-    "htHits": 60,
-    "htMisses": 51
+    "ouHits": 69,
+    "ouMisses": 53,
+    "htHits": 62,
+    "htMisses": 56
   },
   "leagueStats": {
     "千里甲": {
@@ -29,7 +29,7 @@
       "modifier": 1
     },
     "球會友誼": {
-      "hits": 1,
+      "hits": 2,
       "misses": 0,
       "modifier": 1
     },
@@ -129,9 +129,9 @@
       "modifier": 0.99
     },
     "以超": {
-      "hits": 2,
+      "hits": 4,
       "misses": 2,
-      "modifier": 0.99
+      "modifier": 1.04
     },
     "沙地甲": {
       "hits": 1,
@@ -205,8 +205,8 @@
     },
     "喀麥隆甲": {
       "hits": 1,
-      "misses": 1,
-      "modifier": 1
+      "misses": 2,
+      "modifier": 0.94
     },
     "烏干超": {
       "hits": 1,
@@ -215,7 +215,7 @@
     },
     "摩洛超": {
       "hits": 0,
-      "misses": 1,
+      "misses": 2,
       "modifier": 1
     },
     "西丁": {
@@ -239,6 +239,21 @@
       "modifier": 1
     },
     "毛里甲": {
+      "hits": 1,
+      "misses": 0,
+      "modifier": 1
+    },
+    "葡甲": {
+      "hits": 2,
+      "misses": 0,
+      "modifier": 1
+    },
+    "加泰盃": {
+      "hits": 1,
+      "misses": 0,
+      "modifier": 1
+    },
+    "以丙": {
       "hits": 1,
       "misses": 0,
       "modifier": 1
@@ -807,6 +822,78 @@
       "weightAdjustments": [],
       "reviewedAt": "2026-12-30 22:14:45 HKT"
     },
+    "3001688": {
+      "matchId": "3001688",
+      "league": "以超",
+      "matchLabel": "海法 vs 尼坦耶馬卡比",
+      "score": "0-1",
+      "htScore": "0-0",
+      "tier": "A",
+      "predictedAh": "尼坦耶馬卡比 讓平/半 (-0.25) @0.89",
+      "predictedOu": "即時大球 2.5/3 球 @0.85",
+      "predictedHt": "半細 1/1.5 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：聰明錢基準、歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 04:24:39 HKT"
+    },
+    "3001690": {
+      "matchId": "3001690",
+      "league": "以超",
+      "matchLabel": "拉馬甘夏普爾 vs 特拉維夫夏普爾",
+      "score": "0-0",
+      "htScore": "0-0",
+      "tier": "B",
+      "predictedAh": "拉馬甘夏普爾 受讓一/球半 (+1.25) @0.81",
+      "predictedOu": "即時大球 2.5 球 @0.82",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 04:24:39 HKT"
+    },
+    "3023873": {
+      "matchId": "3023873",
+      "league": "葡甲",
+      "matchLabel": "賓菲加B隊 vs 士砵亭B隊",
+      "score": "0-2",
+      "htScore": "0-1",
+      "tier": "C",
+      "predictedAh": "士砵亭B隊 受讓平/半 (+0.25) @0.84",
+      "predictedOu": "即時大球 2.5/3 球 @0.86",
+      "predictedHt": "半細 1/1.5 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 04:24:39 HKT"
+    },
+    "3023875": {
+      "matchId": "3023875",
+      "league": "葡甲",
+      "matchLabel": "費倫斯 vs 唐迪拿",
+      "score": "2-3",
+      "htScore": "2-2",
+      "tier": "C",
+      "predictedAh": "唐迪拿 讓半球 (-0.5) @0.89",
+      "predictedOu": "即時細球 2/2.5 球 @0.84",
+      "predictedHt": "半細 1 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：聰明錢基準、歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 04:24:39 HKT"
+    },
     "3037159": {
       "matchId": "3037159",
       "league": "泰超",
@@ -1024,6 +1111,26 @@
         "歐亞跨市場一致 0.86→0.80"
       ],
       "reviewedAt": "2026-12-31 02:31:46 HKT"
+    },
+    "3077027": {
+      "matchId": "3077027",
+      "league": "摩洛超",
+      "matchLabel": "韋達卡薩布蘭卡 vs 拉巴特皇家武裝",
+      "score": "1-0",
+      "htScore": "1-0",
+      "tier": "B",
+      "predictedAh": "拉巴特皇家武裝 平手 (0) @0.88",
+      "predictedOu": "即時細球 2/2.5 球 @0.83",
+      "predictedHt": "半細 0.5/1 球",
+      "ahStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "未中",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.91→0.88）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 0.91→0.88"
+      ],
+      "reviewedAt": "2026-12-31 04:24:39 HKT"
     },
     "3077032": {
       "matchId": "3077032",
@@ -1475,6 +1582,26 @@
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 01:14:21 HKT"
     },
+    "3127605": {
+      "matchId": "3127605",
+      "league": "喀麥隆甲",
+      "matchLabel": "尤尼斯堡坊 vs 科隆杜",
+      "score": "1-0",
+      "htScore": "0-0",
+      "tier": "C",
+      "predictedAh": "科隆杜 讓平/半 (-0.25) @0.88",
+      "predictedOu": "即時細球 2.5 球 @0.86",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "未中",
+      "rootCauseTag": "臨場追水過熱陷阱",
+      "lessonNote": "覆盤錯因：臨場水位急跌屬散戶追熱假象，已下調「13家水位異動」權重並提升反方向有效因子（13家水位異動 1.07→1.04）。",
+      "weightAdjustments": [
+        "13家水位異動 1.07→1.04"
+      ],
+      "reviewedAt": "2026-12-31 04:24:39 HKT"
+    },
     "3127606": {
       "matchId": "3127606",
       "league": "喀麥隆甲",
@@ -1492,6 +1619,24 @@
       "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 01:14:21 HKT"
+    },
+    "3127614": {
+      "matchId": "3127614",
+      "league": "加泰盃",
+      "matchLabel": "尤托納 vs 傑羅納B隊",
+      "score": "0-1",
+      "htScore": "0-1",
+      "tier": "B",
+      "predictedAh": "傑羅納B隊 讓平/半 (-0.25) @0.85",
+      "predictedOu": "即時細球 2.5 球 @0.83",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "命中",
+      "ouStatus": "命中",
+      "htStatus": "走水",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 04:24:39 HKT"
     },
     "3133401": {
       "matchId": "3133401",
@@ -1871,6 +2016,24 @@
         "歐亞跨市場一致 0.81→0.77"
       ],
       "reviewedAt": "2026-12-31 00:28:24 HKT"
+    },
+    "3133836": {
+      "matchId": "3133836",
+      "league": "以丙",
+      "matchLabel": "戈爾尼克海象 vs 達利亞特夏普爾",
+      "score": "0-2",
+      "htScore": "0-1",
+      "tier": "C",
+      "predictedAh": "達利亞特夏普爾 受讓平/半 (+0.25) @0.81",
+      "predictedOu": "即時大球 3 球 @0.74",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "走水",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 04:24:39 HKT"
     },
     "3133837": {
       "matchId": "3133837",
@@ -2417,6 +2580,24 @@
       "weightAdjustments": [],
       "reviewedAt": "2026-12-30 21:46:04 HKT"
     },
+    "3133876": {
+      "matchId": "3133876",
+      "league": "球會友誼",
+      "matchLabel": "阿拉戈亞諾體育隊 vs 阿美利加SE",
+      "score": "1-0",
+      "htScore": "1-0",
+      "tier": "B",
+      "predictedAh": "阿美利加SE 受讓兩/兩半 (+2.25) @0.83",
+      "predictedOu": "即時大球 3.5 球 @0.81",
+      "predictedHt": "半大 1/1.5 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 04:24:39 HKT"
+    },
     "3134081": {
       "matchId": "3134081",
       "league": "土U19聯",
@@ -2509,6 +2690,172 @@
     }
   },
   "recentPostMortems": [
+    {
+      "matchId": "3133876",
+      "league": "球會友誼",
+      "matchLabel": "阿拉戈亞諾體育隊 vs 阿美利加SE",
+      "score": "1-0",
+      "htScore": "1-0",
+      "tier": "B",
+      "predictedAh": "阿美利加SE 受讓兩/兩半 (+2.25) @0.83",
+      "predictedOu": "即時大球 3.5 球 @0.81",
+      "predictedHt": "半大 1/1.5 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 04:24:39 HKT"
+    },
+    {
+      "matchId": "3133836",
+      "league": "以丙",
+      "matchLabel": "戈爾尼克海象 vs 達利亞特夏普爾",
+      "score": "0-2",
+      "htScore": "0-1",
+      "tier": "C",
+      "predictedAh": "達利亞特夏普爾 受讓平/半 (+0.25) @0.81",
+      "predictedOu": "即時大球 3 球 @0.74",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "走水",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 04:24:39 HKT"
+    },
+    {
+      "matchId": "3127614",
+      "league": "加泰盃",
+      "matchLabel": "尤托納 vs 傑羅納B隊",
+      "score": "0-1",
+      "htScore": "0-1",
+      "tier": "B",
+      "predictedAh": "傑羅納B隊 讓平/半 (-0.25) @0.85",
+      "predictedOu": "即時細球 2.5 球 @0.83",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "命中",
+      "ouStatus": "命中",
+      "htStatus": "走水",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 04:24:39 HKT"
+    },
+    {
+      "matchId": "3127605",
+      "league": "喀麥隆甲",
+      "matchLabel": "尤尼斯堡坊 vs 科隆杜",
+      "score": "1-0",
+      "htScore": "0-0",
+      "tier": "C",
+      "predictedAh": "科隆杜 讓平/半 (-0.25) @0.88",
+      "predictedOu": "即時細球 2.5 球 @0.86",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "未中",
+      "rootCauseTag": "臨場追水過熱陷阱",
+      "lessonNote": "覆盤錯因：臨場水位急跌屬散戶追熱假象，已下調「13家水位異動」權重並提升反方向有效因子（13家水位異動 1.07→1.04）。",
+      "weightAdjustments": [
+        "13家水位異動 1.07→1.04"
+      ],
+      "reviewedAt": "2026-12-31 04:24:39 HKT"
+    },
+    {
+      "matchId": "3077027",
+      "league": "摩洛超",
+      "matchLabel": "韋達卡薩布蘭卡 vs 拉巴特皇家武裝",
+      "score": "1-0",
+      "htScore": "1-0",
+      "tier": "B",
+      "predictedAh": "拉巴特皇家武裝 平手 (0) @0.88",
+      "predictedOu": "即時細球 2/2.5 球 @0.83",
+      "predictedHt": "半細 0.5/1 球",
+      "ahStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "未中",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.91→0.88）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 0.91→0.88"
+      ],
+      "reviewedAt": "2026-12-31 04:24:39 HKT"
+    },
+    {
+      "matchId": "3001690",
+      "league": "以超",
+      "matchLabel": "拉馬甘夏普爾 vs 特拉維夫夏普爾",
+      "score": "0-0",
+      "htScore": "0-0",
+      "tier": "B",
+      "predictedAh": "拉馬甘夏普爾 受讓一/球半 (+1.25) @0.81",
+      "predictedOu": "即時大球 2.5 球 @0.82",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 04:24:39 HKT"
+    },
+    {
+      "matchId": "3023875",
+      "league": "葡甲",
+      "matchLabel": "費倫斯 vs 唐迪拿",
+      "score": "2-3",
+      "htScore": "2-2",
+      "tier": "C",
+      "predictedAh": "唐迪拿 讓半球 (-0.5) @0.89",
+      "predictedOu": "即時細球 2/2.5 球 @0.84",
+      "predictedHt": "半細 1 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：聰明錢基準、歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 04:24:39 HKT"
+    },
+    {
+      "matchId": "3023873",
+      "league": "葡甲",
+      "matchLabel": "賓菲加B隊 vs 士砵亭B隊",
+      "score": "0-2",
+      "htScore": "0-1",
+      "tier": "C",
+      "predictedAh": "士砵亭B隊 受讓平/半 (+0.25) @0.84",
+      "predictedOu": "即時大球 2.5/3 球 @0.86",
+      "predictedHt": "半細 1/1.5 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 04:24:39 HKT"
+    },
+    {
+      "matchId": "3001688",
+      "league": "以超",
+      "matchLabel": "海法 vs 尼坦耶馬卡比",
+      "score": "0-1",
+      "htScore": "0-0",
+      "tier": "A",
+      "predictedAh": "尼坦耶馬卡比 讓平/半 (-0.25) @0.89",
+      "predictedOu": "即時大球 2.5/3 球 @0.85",
+      "predictedHt": "半細 1/1.5 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：聰明錢基準、歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 04:24:39 HKT"
+    },
     {
       "matchId": "3133848",
       "league": "毛里甲",
@@ -2910,170 +3257,6 @@
       "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 01:14:21 HKT"
-    },
-    {
-      "matchId": "3126687",
-      "league": "喀麥隆甲",
-      "matchLabel": "施塔德勒納爾 vs 穆翁戈皇家雄鷹",
-      "score": "3-0",
-      "htScore": "1-0",
-      "tier": "C",
-      "predictedAh": "穆翁戈皇家雄鷹 受讓一球 (+1) @0.89",
-      "predictedOu": "即時細球 3 球 @0.84",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "未中",
-      "ouStatus": "走水",
-      "htStatus": "走水",
-      "rootCauseTag": "歐亞盤口脫節",
-      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.97→0.93）。",
-      "weightAdjustments": [
-        "歐亞跨市場一致 0.97→0.93"
-      ],
-      "reviewedAt": "2026-12-31 00:28:24 HKT"
-    },
-    {
-      "matchId": "3133871",
-      "league": "意卓聯",
-      "matchLabel": "ASD桑塞維裏諾 vs 伊爾皮尼亞體育",
-      "score": "1-0",
-      "htScore": "1-0",
-      "tier": "A",
-      "predictedAh": "伊爾皮尼亞體育 受讓一/球半 (+1.25) @0.84",
-      "predictedOu": "即時細球 2/2.5 球 @0.85",
-      "predictedHt": "半大 0.5/1 球（穩健）",
-      "ahStatus": "命中",
-      "ouStatus": "命中",
-      "htStatus": "命中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 00:28:24 HKT"
-    },
-    {
-      "matchId": "3133869",
-      "league": "意卓聯",
-      "matchLabel": "ASD佩里尼亞諾2019 vs ASD皮耶特拉桑塔",
-      "score": "0-0",
-      "htScore": "0-0",
-      "tier": "B",
-      "predictedAh": "ASD佩里尼亞諾2019 受讓一球 (+1) @0.81",
-      "predictedOu": "即時細球 2/2.5 球 @0.75",
-      "predictedHt": "半大 0.5/1 球（穩健）",
-      "ahStatus": "命中",
-      "ouStatus": "命中",
-      "htStatus": "未中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 00:28:24 HKT"
-    },
-    {
-      "matchId": "3133838",
-      "league": "意卓聯",
-      "matchLabel": "皇家塞雷泰塞 vs 貝爾韋代雷",
-      "score": "1-0",
-      "htScore": "1-0",
-      "tier": "A",
-      "predictedAh": "皇家塞雷泰塞 讓半球 (-0.5) @0.83",
-      "predictedOu": "即時細球 2.5 球 @0.84",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "命中",
-      "ouStatus": "命中",
-      "htStatus": "走水",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動、早盤初預測錨點 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 00:28:24 HKT"
-    },
-    {
-      "matchId": "3072021",
-      "league": "伊拉聯",
-      "matchLabel": "納弗特 vs 薩烏拉",
-      "score": "1-2",
-      "htScore": "1-1",
-      "tier": "S",
-      "predictedAh": "薩烏拉 平手 (0) @0.82",
-      "predictedOu": "即時細球 2 球 @0.77",
-      "predictedHt": "半大 0.5/1 球（穩健）",
-      "ahStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "命中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：聰明錢基準、歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 00:28:24 HKT"
-    },
-    {
-      "matchId": "3072020",
-      "league": "伊拉聯",
-      "matchLabel": "阿爾米納 vs 蕭塔",
-      "score": "1-1",
-      "htScore": "0-1",
-      "tier": "S",
-      "predictedAh": "蕭塔 平手 (0) @0.91",
-      "predictedOu": "即時細球 2 球 @0.83",
-      "predictedHt": "半大 0.5/1 球（穩健）",
-      "ahStatus": "走水",
-      "ouStatus": "未中",
-      "htStatus": "命中",
-      "rootCauseTag": "盤口走水（平手退本）",
-      "lessonNote": "亞盤走水不計勝負；全場大細：未中，半大：命中。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 00:28:24 HKT"
-    },
-    {
-      "matchId": "3133837",
-      "league": "約盾盃U21",
-      "matchLabel": "阿拉畢伊爾比德U21 vs 活賽恩U21",
-      "score": "1-1",
-      "htScore": "0-1",
-      "tier": "C",
-      "predictedAh": "阿拉畢伊爾比德U21 受讓平/半 (+0.25) @0.90",
-      "predictedOu": "即時細球 2.5 球 @0.82",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "命中",
-      "ouStatus": "命中",
-      "htStatus": "走水",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：13家水位異動 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 00:28:24 HKT"
-    },
-    {
-      "matchId": "3133850",
-      "league": "剛果金超",
-      "matchLabel": "巴納紐維拉 vs 迪亞堡斯",
-      "score": "0-2",
-      "htScore": "0-0",
-      "tier": "C",
-      "predictedAh": "迪亞堡斯 讓半球 (-0.5) @0.80",
-      "predictedOu": "即時大球 2 球 @0.84",
-      "predictedHt": "半大 0.5/1 球（穩健）",
-      "ahStatus": "命中",
-      "ouStatus": "走水",
-      "htStatus": "未中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 00:28:24 HKT"
-    },
-    {
-      "matchId": "3064263",
-      "league": "坦桑超",
-      "matchLabel": "福恩特 vs 蓋塔黃金",
-      "score": "1-1",
-      "htScore": "0-0",
-      "tier": "C",
-      "predictedAh": "蓋塔黃金 受讓平/半 (+0.25) @0.78",
-      "predictedOu": "即時細球 2 球 @0.78",
-      "predictedHt": "半大 0.5/1 球（穩健）",
-      "ahStatus": "命中",
-      "ouStatus": "走水",
-      "htStatus": "未中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 00:28:24 HKT"
     }
   ]
 }
