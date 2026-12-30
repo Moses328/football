@@ -37,6 +37,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add live_snapshot.js
           if [ -f data/dragon_learning.json ]; then git add data/dragon_learning.json; fi
+          if [ -f data/translation_cache.json ]; then git add data/translation_cache.json; fi
           if git diff --cached --quiet; then
             echo "No snapshot changes."
           else

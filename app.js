@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.3.0';
+  const APP_VERSION = '2.3.1';
   const AUTO_UPDATE_INTERVAL_SEC = 20;
 
   function getDisplayNames(m) {
@@ -455,7 +455,7 @@
     if (!bar || !state.overview) return;
     const matches = state.overview.matches || [];
     const liveList = matches.filter((m) => m.status.group === 'live');
-    const hkjcList = matches.filter((m) => m.isHkjc && m.status.group !== 'finished');
+    const hkjcList = matches.filter((m) => m.isHkjc);
     const trapCount = matches.filter(
       (m) => m.status.group !== 'finished' && m.agentReport?.traderSurveillance?.hasReverseTrap
     ).length;
@@ -463,7 +463,7 @@
     const pills = [
       `<button type="button" class="island-pill is-parlay-tag" data-jump-mode="agent">★ 每日3條精選過關</button>`,
       `<button type="button" class="island-pill is-live-tag" data-jump-mode="live">● 滾球直擊 ${liveList.length} 場</button>`,
-      `<button type="button" class="island-pill is-hkjc-tag" data-jump-mode="hkjc">馬會開盤 ${hkjcList.length} 場</button>`,
+      `<button type="button" class="island-pill is-hkjc-tag" data-jump-mode="hkjc">馬會專區 ${hkjcList.length} 場</button>`,
     ];
 
     if (trapCount > 0) {
@@ -474,10 +474,11 @@
 
     for (const lm of liveList.slice(0, 5)) {
       const minTxt = lm.status.minute ? `${lm.status.minute}'` : lm.status.label;
+      const lmNames = getDisplayNames(lm);
       pills.push(
         `<button type="button" class="island-pill" data-select-mid="${esc(lm.id)}">` +
           `<span style="color:var(--ios-red);font-weight:800">${esc(minTxt)}</span> ` +
-          `<span>${esc(lm.homeHk)} ${lm.homeScore ?? 0}-${lm.awayScore ?? 0} ${esc(lm.awayHk)}</span>` +
+          `<span>${esc(lmNames.home)} ${lm.homeScore ?? 0}-${lm.awayScore ?? 0} ${esc(lmNames.away)}</span>` +
         `</button>`
       );
     }

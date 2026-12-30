@@ -6,6 +6,7 @@ data/*.db-shm
 data/*.db-wal
 data/*.json
 !data/dragon_learning.json
+!data/translation_cache.json
 logs/
 *.log
 .DS_Store

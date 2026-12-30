@@ -1,10 +1,83 @@
 'use strict';
 
+const fs = require('node:fs');
+const path = require('node:path');
+
 /**
- * Dual Football Chinese Translation Dictionary
+ * Dual Football Chinese Translation Engine
  * - `hkjc`: Hong Kong Jockey Club (香港馬會足智彩) official Cantonese naming
  * - `outer`: Mainstream Outer-Market / Asian Bookmaker (外圍盤／球探) naming
+ * - Persistent auto-translation cache (`data/translation_cache.json`) for any unseen global league/team
  */
+
+const COUNTRY_ZH = {
+  england: { hkjc: '英格蘭', outer: '英格蘭' },
+  scotland: { hkjc: '蘇格蘭', outer: '蘇格蘭' },
+  'northern-ireland': { hkjc: '北愛爾蘭', outer: '北愛爾蘭' },
+  'northern ireland': { hkjc: '北愛爾蘭', outer: '北愛爾蘭' },
+  wales: { hkjc: '威爾斯', outer: '威爾士' },
+  ireland: { hkjc: '愛爾蘭', outer: '愛爾蘭' },
+  spain: { hkjc: '西班牙', outer: '西班牙' },
+  italy: { hkjc: '意大利', outer: '意大利' },
+  germany: { hkjc: '德國', outer: '德國' },
+  france: { hkjc: '法國', outer: '法國' },
+  netherlands: { hkjc: '荷蘭', outer: '荷蘭' },
+  portugal: { hkjc: '葡萄牙', outer: '葡萄牙' },
+  belgium: { hkjc: '比利時', outer: '比利時' },
+  switzerland: { hkjc: '瑞士', outer: '瑞士' },
+  austria: { hkjc: '奧地利', outer: '奧地利' },
+  turkey: { hkjc: '土耳其', outer: '土耳其' },
+  greece: { hkjc: '希臘', outer: '希臘' },
+  malaysia: { hkjc: '馬來西亞', outer: '馬來西亞' },
+  'saudi-arabia': { hkjc: '沙地', outer: '沙特' },
+  'saudi arabia': { hkjc: '沙地', outer: '沙特' },
+  'united-arab-emirates': { hkjc: '阿聯酋', outer: '阿聯酋' },
+  'united arab emirates': { hkjc: '阿聯酋', outer: '阿聯酋' },
+  uae: { hkjc: '阿聯酋', outer: '阿聯酋' },
+  oman: { hkjc: '阿曼', outer: '阿曼' },
+  egypt: { hkjc: '埃及', outer: '埃及' },
+  iraq: { hkjc: '伊拉克', outer: '伊拉克' },
+  israel: { hkjc: '以色列', outer: '以色列' },
+  jordan: { hkjc: '約旦', outer: '約旦' },
+  algeria: { hkjc: '阿爾及利亞', outer: '阿爾及利亞' },
+  morocco: { hkjc: '摩洛哥', outer: '摩洛哥' },
+  tunisia: { hkjc: '突尼西亞', outer: '突尼斯' },
+  tanzania: { hkjc: '坦桑尼亞', outer: '坦桑尼亞' },
+  zambia: { hkjc: '贊比亞', outer: '贊比亞' },
+  'south-africa': { hkjc: '南非', outer: '南非' },
+  'south africa': { hkjc: '南非', outer: '南非' },
+  australia: { hkjc: '澳洲', outer: '澳洲' },
+  japan: { hkjc: '日本', outer: '日本' },
+  'south-korea': { hkjc: '南韓', outer: '韓國' },
+  'south korea': { hkjc: '南韓', outer: '韓國' },
+  china: { hkjc: '中國', outer: '中國' },
+  thailand: { hkjc: '泰國', outer: '泰國' },
+  indonesia: { hkjc: '印尼', outer: '印尼' },
+  vietnam: { hkjc: '越南', outer: '越南' },
+  india: { hkjc: '印度', outer: '印度' },
+  qatar: { hkjc: '卡塔爾', outer: '卡塔爾' },
+  kuwait: { hkjc: '科威特', outer: '科威特' },
+  bahrain: { hkjc: '巴林', outer: '巴林' },
+  brazil: { hkjc: '巴西', outer: '巴西' },
+  argentina: { hkjc: '阿根廷', outer: '阿根廷' },
+  mexico: { hkjc: '墨西哥', outer: '墨西哥' },
+  usa: { hkjc: '美國', outer: '美國' },
+  colombia: { hkjc: '哥倫比亞', outer: '哥倫比亞' },
+  chile: { hkjc: '智利', outer: '智利' },
+  uruguay: { hkjc: '烏拉圭', outer: '烏拉圭' },
+  poland: { hkjc: '波蘭', outer: '波蘭' },
+  denmark: { hkjc: '丹麥', outer: '丹麥' },
+  sweden: { hkjc: '瑞典', outer: '瑞典' },
+  norway: { hkjc: '挪威', outer: '挪威' },
+  czech: { hkjc: '捷克', outer: '捷克' },
+  'czech-republic': { hkjc: '捷克', outer: '捷克' },
+  croatia: { hkjc: '克羅地亞', outer: '克羅地亞' },
+  serbia: { hkjc: '塞爾維亞', outer: '塞爾維亞' },
+  romania: { hkjc: '羅馬尼亞', outer: '羅馬尼亞' },
+  bulgaria: { hkjc: '保加利亞', outer: '保加利亞' },
+  hungary: { hkjc: '匈牙利', outer: '匈牙利' },
+  cyprus: { hkjc: '塞浦路斯', outer: '塞浦路斯' },
+};
 
 const LEAGUE_DUAL = {
   'premier league': { hkjc: '英超', outer: '英超' },
@@ -16,11 +89,10 @@ const LEAGUE_DUAL = {
   'fa cup': { hkjc: '英足盃', outer: '英足總盃' },
   'efl cup': { hkjc: '英聯盃', outer: '英聯賽盃' },
   'league cup': { hkjc: '英聯盃', outer: '英聯賽盃' },
-  'premiership': { hkjc: '蘇超／北愛超', outer: '蘇超／北愛超' },
   'scottish premiership': { hkjc: '蘇超', outer: '蘇超' },
   'scottish championship': { hkjc: '蘇冠', outer: '蘇冠' },
   'northern ireland premiership': { hkjc: '北愛超', outer: '北愛超' },
-  'nifL premiership': { hkjc: '北愛超', outer: '北愛超' },
+  'nifl premiership': { hkjc: '北愛超', outer: '北愛超' },
   'la liga': { hkjc: '西甲', outer: '西甲' },
   'primera division': { hkjc: '西甲', outer: '西甲' },
   'segunda division': { hkjc: '西乙', outer: '西乙' },
@@ -52,7 +124,6 @@ const LEAGUE_DUAL = {
   'j1 league': { hkjc: '日職', outer: '日職聯' },
   'j2 league': { hkjc: '日乙', outer: '日乙' },
   'k league 1': { hkjc: '韓職', outer: '韓K聯' },
-  'pro league': { hkjc: '沙地聯', outer: '沙特聯' },
   'saudi pro league': { hkjc: '沙地聯', outer: '沙特聯' },
   'uae pro league': { hkjc: '阿聯酋超', outer: '阿聯酋超' },
   'thai league 1': { hkjc: '泰超', outer: '泰超' },
@@ -62,12 +133,21 @@ const LEAGUE_DUAL = {
   'liga mx': { hkjc: '墨超', outer: '墨超' },
   'brasileirao': { hkjc: '巴甲', outer: '巴甲' },
   'liga profesional argentina': { hkjc: '阿甲', outer: '阿甲' },
-  'super league': { hkjc: '瑞士超', outer: '瑞士超' },
   'super league 1': { hkjc: '希超', outer: '希超' },
   'botola pro': { hkjc: '摩洛哥超', outer: '摩洛哥超' },
   'premier league egypt': { hkjc: '埃及超', outer: '埃及超' },
   'egyptian premier league': { hkjc: '埃及超', outer: '埃及超' },
   'africa cup of nations': { hkjc: '非國盃', outer: '非洲盃' },
+  "ligat ha'al": { hkjc: '以超', outer: '以超' },
+  'iraqi league': { hkjc: '伊拉超', outer: '伊拉超' },
+  'ligi kuu bara': { hkjc: '坦桑超', outer: '坦桑超' },
+  'professional league': { hkjc: '阿曼超', outer: '阿曼超' },
+  'pro league': { hkjc: '沙地聯', outer: '沙特聯' },
+  'division 1': { hkjc: '甲組聯賽', outer: '甲級聯賽' },
+  'second league': { hkjc: '乙組聯賽', outer: '乙級聯賽' },
+  'premiership': { hkjc: '超級聯賽', outer: '超級聯賽' },
+  'super league': { hkjc: '超級聯賽', outer: '超級聯賽' },
+  'league': { hkjc: '聯賽', outer: '聯賽' },
 };
 
 const LEAGUE_BY_ID_DUAL = {
@@ -81,6 +161,7 @@ const LEAGUE_BY_ID_DUAL = {
   179: { hkjc: '蘇超', outer: '蘇超' },
   180: { hkjc: '蘇冠', outer: '蘇冠' },
   408: { hkjc: '北愛超', outer: '北愛超' },
+  409: { hkjc: '北愛冠', outer: '北愛冠' },
   140: { hkjc: '西甲', outer: '西甲' },
   141: { hkjc: '西乙', outer: '西乙' },
   135: { hkjc: '意甲', outer: '意甲' },
@@ -96,13 +177,30 @@ const LEAGUE_BY_ID_DUAL = {
   94: { hkjc: '葡超', outer: '葡超' },
   144: { hkjc: '比甲', outer: '比甲' },
   203: { hkjc: '土超', outer: '土超' },
+  207: { hkjc: '瑞士超', outer: '瑞士超' },
+  197: { hkjc: '希超', outer: '希超' },
   188: { hkjc: '澳職', outer: '澳超' },
   98: { hkjc: '日職', outer: '日職聯' },
   292: { hkjc: '韓職', outer: '韓K聯' },
+  169: { hkjc: '中超', outer: '中超' },
+  278: { hkjc: '馬超', outer: '馬超' },
   307: { hkjc: '沙地聯', outer: '沙特聯' },
+  308: { hkjc: '沙地甲', outer: '沙特甲' },
+  309: { hkjc: '沙地乙', outer: '沙特乙' },
   301: { hkjc: '阿聯酋超', outer: '阿聯酋超' },
+  302: { hkjc: '阿聯酋甲', outer: '阿聯酋甲' },
+  406: { hkjc: '阿曼超', outer: '阿曼超' },
   296: { hkjc: '泰超', outer: '泰超' },
   233: { hkjc: '埃及超', outer: '埃及超' },
+  234: { hkjc: '埃及甲', outer: '埃及甲' },
+  383: { hkjc: '以超', outer: '以超' },
+  382: { hkjc: '以甲', outer: '以甲' },
+  542: { hkjc: '伊拉超', outer: '伊拉超' },
+  567: { hkjc: '坦桑超', outer: '坦桑超' },
+  387: { hkjc: '約旦超', outer: '約旦超' },
+  186: { hkjc: '阿爾甲', outer: '阿爾甲' },
+  187: { hkjc: '阿爾乙', outer: '阿爾乙' },
+  400: { hkjc: '贊比亞超', outer: '贊比亞超' },
   253: { hkjc: '美職', outer: '美職聯' },
   71: { hkjc: '巴甲', outer: '巴甲' },
   128: { hkjc: '阿甲', outer: '阿甲' },
@@ -200,6 +298,39 @@ const TEAM_DUAL = {
   'northampton': { hkjc: '諾咸頓', outer: '北安普頓' },
   'crawley town': { hkjc: '卡維尼', outer: '克勞利' },
   'bristol rovers': { hkjc: '布里斯托流浪', outer: '布里斯托爾流浪' },
+  // EFL League Two
+  'accrington st': { hkjc: '阿克寧頓', outer: '阿克靈頓' },
+  'accrington stanley': { hkjc: '阿克寧頓', outer: '阿克靈頓' },
+  'colchester': { hkjc: '高車士打', outer: '科爾切斯特聯' },
+  'colchester united': { hkjc: '高車士打', outer: '科爾切斯特聯' },
+  'crewe': { hkjc: '克魯', outer: '克魯' },
+  'crewe alexandra': { hkjc: '克魯', outer: '克魯' },
+  'tranmere': { hkjc: '燦美爾', outer: '特蘭米爾' },
+  'tranmere rovers': { hkjc: '燦美爾', outer: '特蘭米爾' },
+  'gillingham': { hkjc: '基寧咸', outer: '吉林漢姆' },
+  'barnet': { hkjc: '班列特', outer: '巴尼特' },
+  'grimsby': { hkjc: '甘士比', outer: '格林斯比' },
+  'grimsby town': { hkjc: '甘士比', outer: '格林斯比' },
+  'oldham': { hkjc: '奧咸', outer: '奧爾德姆' },
+  'oldham athletic': { hkjc: '奧咸', outer: '奧爾德姆' },
+  'newport county': { hkjc: '紐波特郡', outer: '紐波特郡' },
+  'walsall': { hkjc: '華素爾', outer: '沃爾索爾' },
+  'bradford city': { hkjc: '巴拉福特', outer: '布拉德福德' },
+  'doncaster': { hkjc: '唐卡士打', outer: '唐卡斯特' },
+  'port vale': { hkjc: '維爾港', outer: '維爾港' },
+  'notts county': { hkjc: '諾士郡', outer: '諾茨郡' },
+  'mk dons': { hkjc: '米爾頓凱恩斯', outer: '米爾頓凱恩斯' },
+  'afc wimbledon': { hkjc: '溫布頓', outer: '溫布爾登' },
+  'salford city': { hkjc: '沙福特城', outer: '索爾福德城' },
+  'swindon town': { hkjc: '史雲頓', outer: '斯溫頓' },
+  'cheltenham': { hkjc: '車頓咸', outer: '切爾滕納姆' },
+  'chesterfield': { hkjc: '車士打菲特', outer: '切斯特菲爾德' },
+  'bromley': { hkjc: '布羅姆利', outer: '布羅姆利' },
+  'fleetwood town': { hkjc: '費列活特', outer: '弗利特伍德' },
+  'harrogate town': { hkjc: '哈洛格特', outer: '哈羅蓋特' },
+  'barrow': { hkjc: '巴羅', outer: '巴羅' },
+  'carlisle': { hkjc: '卡素爾', outer: '卡萊爾聯' },
+  'morecambe': { hkjc: '摩甘比', outer: '莫克姆' },
 
   // Scotland & Northern Ireland
   'celtic': { hkjc: '些路迪', outer: '凱爾特人' },
@@ -230,6 +361,7 @@ const TEAM_DUAL = {
   'glenavon': { hkjc: '基拿雲', outer: '格倫納萬' },
   'portadown': { hkjc: '波達丹', outer: '波塔當' },
   'carrick rangers': { hkjc: '卡域克流浪', outer: '卡里克流浪者' },
+  'limavady united': { hkjc: '利馬瓦迪聯', outer: '利馬瓦迪聯' },
 
   // Spain, Italy, Germany, France, Portugal, Netherlands, Belgium
   'real madrid': { hkjc: '皇家馬德里', outer: '皇家馬德里' },
@@ -271,7 +403,7 @@ const TEAM_DUAL = {
   'psv eindhoven': { hkjc: '燕豪芬', outer: '埃因霍溫' },
   'feyenoord': { hkjc: '飛燕諾', outer: '費耶諾德' },
 
-  // Australia, Asia, Middle East, Africa
+  // Australia, Asia, Middle East, Israel, Africa
   'melbourne victory': { hkjc: '墨爾本勝利', outer: '墨爾本勝利' },
   'melbourne city': { hkjc: '墨爾本城', outer: '墨爾本城' },
   'sydney': { hkjc: 'FC悉尼', outer: '悉尼FC' },
@@ -285,22 +417,102 @@ const TEAM_DUAL = {
   'wellington phoenix': { hkjc: '威靈頓鳳凰', outer: '惠靈頓鳳凰' },
   'macarthur': { hkjc: '麥克阿瑟FC', outer: '麥克阿瑟FC' },
   'auckland': { hkjc: '奧克蘭FC', outer: '奧克蘭FC' },
+  'kuching fa': { hkjc: '古晉市', outer: '古晉FA' },
+  'penang': { hkjc: '檳城', outer: '檳城' },
   'al-hilal saudi fc': { hkjc: '希拉爾', outer: '利雅得新月' },
   'al-nassr': { hkjc: '艾納斯', outer: '利雅得勝利' },
   'al-ittihad fc': { hkjc: '伊蒂哈德', outer: '吉達聯合' },
   'al-ahli jeddah': { hkjc: '吉達艾阿里', outer: '吉達國民' },
+  'al saqer': { hkjc: '艾沙格', outer: '薩克爾' },
+  'hajer': { hkjc: '哈傑爾', outer: '哈傑爾' },
   'buriram united': { hkjc: '武里南聯', outer: '武里南聯' },
   'bg pathum united': { hkjc: '巴吞聯', outer: '巴吞聯' },
   'chiangrai united': { hkjc: '清萊聯', outer: '清萊聯' },
   'port fc': { hkjc: '泰港', outer: '泰港FC' },
   'shabab al-ahli dubai': { hkjc: '沙巴柏阿爾艾利杜拜', outer: '迪拜青年國民' },
+  'shabab al ahli dubai': { hkjc: '沙巴柏阿爾艾利杜拜', outer: '迪拜青年國民' },
+  'al-ittihad kalba': { hkjc: '伊蒂哈德卡爾巴', outer: '卡爾巴聯合' },
+  'al wahda fc': { hkjc: '阿爾華達', outer: '阿布扎比統一' },
+  'hatta sc': { hkjc: '哈塔', outer: '哈塔' },
   'al-jazira': { hkjc: '艾查捷拉', outer: '阿布扎比半島' },
   'baniyas sc': { hkjc: '般尼亞斯', outer: '班尼亞斯' },
+  'oman club': { hkjc: '阿曼球會', outer: '阿曼俱樂部' },
+  'ibri': { hkjc: '伊布里', outer: '伊布里' },
+  'al-nahda': { hkjc: '艾納達', outer: '阿爾納達' },
+  'fanja': { hkjc: '法恩查', outer: '法恩查' },
+  'al nasr sc': { hkjc: '納斯爾', outer: '阿曼納斯爾' },
+  'beitar jerusalem': { hkjc: '耶路撒冷比達', outer: '耶路撒冷貝塔爾' },
+  'bnei sakhnin': { hkjc: '沙克尼', outer: '薩赫寧' },
+  'hapoel petah tikva': { hkjc: '彼達迪華夏普爾', outer: '佩塔提克瓦夏普爾' },
+  'maccabi haifa': { hkjc: '海法馬卡比', outer: '海法馬卡比' },
+  'ironi tiberias': { hkjc: '提比里亞', outer: '提比里亞伊羅尼' },
+  'maccabi petah tikva': { hkjc: '彼達迪華馬卡比', outer: '佩塔提克瓦馬卡比' },
+  'ironi kiryat shmona': { hkjc: '基耶舒莫納', outer: '基爾史莫納夏普爾' },
+  'hapoel katamon': { hkjc: '耶路撒冷夏普爾', outer: '耶路撒冷夏普爾' },
+  'al minaa basra': { hkjc: '巴斯拉港', outer: '巴士拉港' },
+  'al shorta': { hkjc: '巴格達警察', outer: '巴格達警察' },
+  'naft': { hkjc: '巴格達石油', outer: '巴格達石油' },
+  "al zawra'a": { hkjc: '薩烏拉', outer: '扎瓦拉' },
+  'baladiyyat al mehalla': { hkjc: '馬哈拉市政', outer: '馬哈拉市政' },
+  'proxy': { hkjc: '普羅克西', outer: '普羅克西' },
+  'el dakhleya': { hkjc: '達克萊耶', outer: '達克萊耶' },
+  'el mansura': { hkjc: '曼蘇拉', outer: '曼蘇拉' },
+  'masar': { hkjc: '馬薩爾', outer: '馬薩爾' },
+  'haras el hodood': { hkjc: '邊防軍', outer: '埃及邊防軍' },
+  'pharco': { hkjc: '法爾科', outer: '法爾科' },
+  'la viena fc': { hkjc: '拉維耶納', outer: '拉維耶納' },
+  'tersana': { hkjc: '特薩納', outer: '特薩納' },
+  'tanta sc': { hkjc: '坦塔', outer: '坦塔' },
+  'mega sport': { hkjc: '美加體育', outer: '美加體育' },
+  'fountain gate': { hkjc: '噴泉門', outer: '噴泉門' },
+  'geita gold': { hkjc: '蓋塔黃金', outer: '蓋塔黃金' },
+  'mufulira wanderers': { hkjc: '穆富利拉流浪者', outer: '穆富利拉流浪者' },
+  'red arrows': { hkjc: '紅箭', outer: '紅箭' },
+  "al buqa'a": { hkjc: '布卡', outer: '布卡' },
+  'shabab al ordon': { hkjc: '約旦青年', outer: '約旦青年' },
+  'mc saida': { hkjc: '賽達', outer: '賽達' },
+  'koléa': { hkjc: '科萊亞', outer: '科萊亞' },
+  'wa mostaganem': { hkjc: '莫斯塔加內姆', outer: '莫斯塔加內姆' },
+  'usm el harrach': { hkjc: '哈拉什', outer: '哈拉什' },
 };
 
-// Dynamic runtime dictionary populated automatically from bfdata_ut.js (English -> { hkjc, outer })
+// Dynamic runtime dictionary populated automatically from bfdata_ut.js + persistent cache
 const DYNAMIC_LEAGUE_DUAL = new Map();
 const DYNAMIC_TEAM_DUAL = new Map();
+
+const CACHE_FILE = path.join(__dirname, '..', 'data', 'translation_cache.json');
+let autoCache = { leagues: {}, teams: {} };
+
+function loadAutoCache() {
+  try {
+    if (fs.existsSync(CACHE_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8'));
+      if (parsed && typeof parsed === 'object') {
+        autoCache = {
+          leagues: parsed.leagues || {},
+          teams: parsed.teams || {},
+        };
+      }
+    }
+  } catch (_e) {
+    // ignore corrupt cache
+  }
+}
+
+function saveAutoCache() {
+  try {
+    fs.mkdirSync(path.dirname(CACHE_FILE), { recursive: true });
+    fs.writeFileSync(CACHE_FILE, JSON.stringify(autoCache, null, 2), 'utf8');
+  } catch (_e) {
+    // non-fatal
+  }
+}
+
+loadAutoCache();
+
+function hasLatin(str) {
+  return /[A-Za-z]{2,}/.test(String(str || ''));
+}
 
 function normKey(raw) {
   return String(raw || '')
@@ -323,16 +535,50 @@ function registerDynamicMapping(type, enName, hkjcName, outerName) {
   if (nK) target.set(nK, val);
 }
 
-function lookupDualLeague(rawName, leagueId = 0) {
+function translateGenericLeagueWithCountry(rawName, country) {
+  const cKey = String(country || '').trim().toLowerCase();
+  const cZh = COUNTRY_ZH[cKey];
+  if (!cZh) return null;
+  const low = String(rawName || '').trim().toLowerCase();
+  let suffix = '聯賽';
+  if (/super league|premier league|premiership|pro league|professional league|ligi kuu/.test(low)) suffix = '超';
+  else if (/championship|division 1|first division|ligue 2|serie b|2\. bundesliga|second league/.test(low)) suffix = '甲';
+  else if (/division 2|league two|third/.test(low)) suffix = '乙';
+  else if (/cup|pokal|copa|coupe|trophy/.test(low)) suffix = '盃';
+  return { hkjc: `${cZh.hkjc}${suffix}`, outer: `${cZh.outer}${suffix}` };
+}
+
+function lookupDualLeague(rawName, leagueId = 0, country = '') {
   if (leagueId && LEAGUE_BY_ID_DUAL[leagueId]) {
     return LEAGUE_BY_ID_DUAL[leagueId];
   }
   const exact = String(rawName || '').trim().toLowerCase();
+  const cKey = String(country || '').trim().toLowerCase();
+
+  // Disambiguate generic names like "Super League", "Division 1", "Premier League", "League" using country first
+  const isAmbiguous =
+    /^(super league|premier league|premiership|division 1|division 2|second league|first division|league|pro league|professional league|cup)$/i.test(
+      exact
+    );
+  if (isAmbiguous && cKey) {
+    const byCountry = translateGenericLeagueWithCountry(rawName, cKey);
+    if (byCountry) return byCountry;
+  }
+
   if (LEAGUE_DUAL[exact]) return LEAGUE_DUAL[exact];
   if (DYNAMIC_LEAGUE_DUAL.has(exact)) return DYNAMIC_LEAGUE_DUAL.get(exact);
   const nk = normKey(rawName);
   if (LEAGUE_DUAL[nk]) return LEAGUE_DUAL[nk];
   if (DYNAMIC_LEAGUE_DUAL.has(nk)) return DYNAMIC_LEAGUE_DUAL.get(nk);
+
+  const cacheKey = cKey ? `${cKey}::${exact}` : exact;
+  if (autoCache.leagues[cacheKey]) return autoCache.leagues[cacheKey];
+  if (autoCache.leagues[exact]) return autoCache.leagues[exact];
+
+  if (cKey) {
+    const byCountry = translateGenericLeagueWithCountry(rawName, cKey);
+    if (byCountry) return byCountry;
+  }
   return { hkjc: rawName || '聯賽', outer: rawName || '聯賽' };
 }
 
@@ -343,6 +589,8 @@ function lookupDualTeam(rawName) {
   const nk = normKey(rawName);
   if (TEAM_DUAL[nk]) return TEAM_DUAL[nk];
   if (DYNAMIC_TEAM_DUAL.has(nk)) return DYNAMIC_TEAM_DUAL.get(nk);
+  if (autoCache.teams[exact]) return autoCache.teams[exact];
+  if (autoCache.teams[nk]) return autoCache.teams[nk];
 
   // Suffix-stripped fallback (e.g. "Arsenal W" / "Chelsea U21")
   const suffixMatch = exact.match(/^(.+?)\s+(u\d{2}|women|w|b|ii|reserves)$/i);
@@ -356,11 +604,117 @@ function lookupDualTeam(rawName) {
   return { hkjc: rawName || '', outer: rawName || '' };
 }
 
+/**
+ * Batch-translate any remaining untranslated foreign league/team names via Google Translate (zh-TW)
+ * and persist into data/translation_cache.json so future runs require zero extra requests.
+ */
+async function translateBatchOnline(texts) {
+  if (!texts.length) return [];
+  const results = [];
+  // Chunk by 20 lines to keep URL safe and fast
+  for (let i = 0; i < texts.length; i += 20) {
+    const chunk = texts.slice(i, i + 20);
+    const joined = chunk.join('\n');
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-TW&dt=t&q=${encodeURIComponent(joined)}`;
+    try {
+      const res = await fetch(url, {
+        headers: { 'User-Agent': 'Mozilla/5.0' },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) {
+        results.push(...chunk);
+        continue;
+      }
+      const data = await res.json();
+      const translatedFull = Array.isArray(data?.[0]) ? data[0].map((seg) => seg[0] || '').join('') : '';
+      const lines = translatedFull.split('\n').map((s) => s.trim());
+      for (let j = 0; j < chunk.length; j += 1) {
+        results.push(lines[j] || chunk[j]);
+      }
+    } catch (_e) {
+      results.push(...chunk);
+    }
+  }
+  return results;
+}
+
+async function autoTranslateMatches(matches) {
+  const missingTeams = new Set();
+  const missingLeagues = new Map(); // cacheKey -> rawName
+
+  for (const m of matches || []) {
+    if (hasLatin(m.homeHkjc) || hasLatin(m.homeOuter)) missingTeams.add(m.homeEn || m.homeHkjc);
+    if (hasLatin(m.awayHkjc) || hasLatin(m.awayOuter)) missingTeams.add(m.awayEn || m.awayHkjc);
+    if (hasLatin(m.leagueHkjc) || hasLatin(m.leagueOuter)) {
+      const raw = m.leagueEn || m.leagueHkjc;
+      missingLeagues.set(raw.trim().toLowerCase(), raw);
+    }
+  }
+
+  let updatedCache = false;
+  const teamArr = [...missingTeams].filter(Boolean);
+  if (teamArr.length) {
+    const translated = await translateBatchOnline(teamArr);
+    for (let i = 0; i < teamArr.length; i += 1) {
+      const orig = teamArr[i];
+      const zh = translated[i];
+      if (zh && !hasLatin(zh)) {
+        const entry = { hkjc: zh, outer: zh };
+        autoCache.teams[orig.trim().toLowerCase()] = entry;
+        autoCache.teams[normKey(orig)] = entry;
+        updatedCache = true;
+      }
+    }
+  }
+
+  const lgEntries = [...missingLeagues.entries()];
+  if (lgEntries.length) {
+    const translated = await translateBatchOnline(lgEntries.map((x) => x[1]));
+    for (let i = 0; i < lgEntries.length; i += 1) {
+      const [key] = lgEntries[i];
+      const zh = translated[i];
+      if (zh && !hasLatin(zh)) {
+        autoCache.leagues[key] = { hkjc: zh, outer: zh };
+        updatedCache = true;
+      }
+    }
+  }
+
+  if (updatedCache) {
+    saveAutoCache();
+  }
+
+  // Re-apply translated names to matches in-place
+  for (const m of matches || []) {
+    if (hasLatin(m.homeHkjc) || hasLatin(m.homeOuter)) {
+      const h = lookupDualTeam(m.homeEn || m.homeHkjc);
+      m.homeHkjc = h.hkjc;
+      m.homeOuter = h.outer;
+      m.homeHk = m.isHkjc ? h.hkjc : h.outer;
+    }
+    if (hasLatin(m.awayHkjc) || hasLatin(m.awayOuter)) {
+      const a = lookupDualTeam(m.awayEn || m.awayHkjc);
+      m.awayHkjc = a.hkjc;
+      m.awayOuter = a.outer;
+      m.awayHk = m.isHkjc ? a.hkjc : a.outer;
+    }
+    if (hasLatin(m.leagueHkjc) || hasLatin(m.leagueOuter)) {
+      const lg = lookupDualLeague(m.leagueEn || m.leagueHkjc, m.leagueId || 0, m.leagueCountry || '');
+      m.leagueHkjc = lg.hkjc;
+      m.leagueOuter = lg.outer;
+      m.leagueHk = m.isHkjc ? lg.hkjc : lg.outer;
+    }
+  }
+}
+
 module.exports = {
   LEAGUE_DUAL,
   LEAGUE_BY_ID_DUAL,
   TEAM_DUAL,
+  COUNTRY_ZH,
+  hasLatin,
   registerDynamicMapping,
   lookupDualLeague,
   lookupDualTeam,
+  autoTranslateMatches,
 };

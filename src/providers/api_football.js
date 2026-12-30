@@ -10,7 +10,7 @@ const {
   safeInt,
 } = require('../bookmakers');
 const { analyzeMatch } = require('../agent');
-const { lookupDualLeague, lookupDualTeam } = require('../translations');
+const { lookupDualLeague, lookupDualTeam, autoTranslateMatches } = require('../translations');
 
 const HKJC_LEAGUE_IDS = new Set([
   39, 40, 41, 42, 45, 48,      // England (EPL, Championship, L1, L2, FA Cup, EFL Cup)
@@ -319,12 +319,15 @@ class ApiFootballProvider {
       const homeScore = st.group === 'upcoming' ? null : safeInt(f.goals?.home, 0);
       const awayScore = st.group === 'upcoming' ? null : safeInt(f.goals?.away, 0);
 
-      const lgDual = lookupDualLeague(f.league?.name || '', leagueId);
+      const leagueCountry = f.league?.country || '';
+      const lgDual = lookupDualLeague(f.league?.name || '', leagueId, leagueCountry);
       const hDual = lookupDualTeam(f.teams?.home?.name || '');
       const aDual = lookupDualTeam(f.teams?.away?.name || '');
 
       const matchObj = {
         id: fid,
+        leagueId,
+        leagueCountry,
         leagueColor: isHkjc ? '#30D158' : '#0A84FF',
         leagueHk: isHkjc ? lgDual.hkjc : lgDual.outer,
         leagueHkjc: lgDual.hkjc,
@@ -399,17 +402,29 @@ class ApiFootballProvider {
         settlement: null,
       };
 
+      matches.push(matchObj);
+    }
+
+    // Auto-translate any unseen foreign team/league names before generating Dragon General reports
+    await autoTranslateMatches(matches);
+
+    for (const matchObj of matches) {
       matchObj.agentReport = analyzeMatch(matchObj, null, learnedProfile);
 
-      if (st.group === 'finished' && homeScore !== null && awayScore !== null) {
+      if (matchObj.status.group === 'finished' && matchObj.homeScore !== null && matchObj.awayScore !== null) {
         const settleLine = matchObj.odds.ah.liveLine ?? 0;
         const settleOu = matchObj.odds.ou.liveLine ?? 2.5;
-        const ahSettle = settleAsianHandicap(homeScore, awayScore, settleLine);
-        const ouSettle = settleOverUnder(homeScore, awayScore, settleOu);
+        const ahSettle = settleAsianHandicap(matchObj.homeScore, matchObj.awayScore, settleLine);
+        const ouSettle = settleOverUnder(matchObj.homeScore, matchObj.awayScore, settleOu);
         const initSide = matchObj.agentReport.initialPrediction.pickSide;
         const instSide = matchObj.agentReport.instantPrediction.pickSide;
         matchObj.settlement = {
-          hadResult: homeScore > awayScore ? '主勝 (H)' : homeScore < awayScore ? '客勝 (A)' : '和局 (D)',
+          hadResult:
+            matchObj.homeScore > matchObj.awayScore
+              ? '主勝 (H)'
+              : matchObj.homeScore < matchObj.awayScore
+              ? '客勝 (A)'
+              : '和局 (D)',
           ahLineHk: formatHandicapHk(settleLine),
           ahOutcome: ahSettle,
           ouLineHk: formatOuHk(settleOu),
@@ -418,8 +433,6 @@ class ApiFootballProvider {
           instantAgentHit: ahSettle ? (ahSettle.side === 'push' ? '走水' : ahSettle.side === instSide ? '命中' : '未中') : null,
         };
       }
-
-      matches.push(matchObj);
     }
 
     // Sort: Live first -> Upcoming chronologically -> Finished most recent first
