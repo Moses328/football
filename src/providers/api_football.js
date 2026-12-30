@@ -10,6 +10,7 @@ const {
   safeInt,
 } = require('../bookmakers');
 const { analyzeMatch } = require('../agent');
+const { lookupDualLeague, lookupDualTeam } = require('../translations');
 
 const HKJC_LEAGUE_IDS = new Set([
   39, 40, 41, 42, 45, 48,      // England (EPL, Championship, L1, L2, FA Cup, EFL Cup)
@@ -21,6 +22,7 @@ const HKJC_LEAGUE_IDS = new Set([
   88, 94, 144, 179, 203,       // Eredivisie, Primeira Liga, Belgian Pro, Scottish Prem, Super Lig
   98, 99, 292, 188, 307, 17,   // J1, J2, K1, A-League, Saudi Pro, AFC CL
   253, 71, 128, 262,           // MLS, Serie A Brazil, Liga Arg, Liga MX
+  408,                         // Northern Ireland Premiership
 ]);
 
 function pickBalancedPair(values, matcher) {
@@ -29,7 +31,8 @@ function pickBalancedPair(values, matcher) {
     const parsed = matcher(String(v.value || ''));
     if (!parsed) continue;
     const dec = safeFloat(v.odd);
-    if (!dec || dec <= 1.05) continue;
+    // Real main Asian Handicap / Over-Under lines always sit around 1.50..2.65 decimal (0.50..1.65 HK water)
+    if (!dec || dec < 1.50 || dec > 2.65) continue;
     candidates.push({ ...parsed, dec, hkWater: Math.round((dec - 1) * 1000) / 1000 });
   }
   const byLine = new Map();
@@ -39,12 +42,13 @@ function pickBalancedPair(values, matcher) {
     byLine.get(key)[c.side] = c;
   }
   let best = null;
-  let bestDiff = Infinity;
+  let bestScore = Infinity;
   for (const pair of byLine.values()) {
     if (!pair.a || !pair.b) continue;
-    const diff = Math.abs(pair.a.dec - pair.b.dec);
-    if (diff < bestDiff) {
-      bestDiff = diff;
+    // Prefer balanced pairs closest to 1.90 / 1.90 (0.90 / 0.90 HK water)
+    const balance = Math.abs(pair.a.dec - pair.b.dec) + Math.abs((pair.a.dec + pair.b.dec) / 2 - 1.90) * 0.5;
+    if (balance < bestScore) {
+      bestScore = balance;
       best = pair;
     }
   }
@@ -315,14 +319,24 @@ class ApiFootballProvider {
       const homeScore = st.group === 'upcoming' ? null : safeInt(f.goals?.home, 0);
       const awayScore = st.group === 'upcoming' ? null : safeInt(f.goals?.away, 0);
 
+      const lgDual = lookupDualLeague(f.league?.name || '', leagueId);
+      const hDual = lookupDualTeam(f.teams?.home?.name || '');
+      const aDual = lookupDualTeam(f.teams?.away?.name || '');
+
       const matchObj = {
         id: fid,
         leagueColor: isHkjc ? '#30D158' : '#0A84FF',
-        leagueHk: f.league?.name || '官方聯賽',
+        leagueHk: isHkjc ? lgDual.hkjc : lgDual.outer,
+        leagueHkjc: lgDual.hkjc,
+        leagueOuter: lgDual.outer,
         leagueEn: f.league?.name || '',
-        homeHk: f.teams?.home?.name || '主隊',
+        homeHk: isHkjc ? hDual.hkjc : hDual.outer,
+        homeHkjc: hDual.hkjc,
+        homeOuter: hDual.outer,
         homeEn: f.teams?.home?.name || '',
-        awayHk: f.teams?.away?.name || '客隊',
+        awayHk: isHkjc ? aDual.hkjc : aDual.outer,
+        awayHkjc: aDual.hkjc,
+        awayOuter: aDual.outer,
         awayEn: f.teams?.away?.name || '',
         dateMd,
         year: String(hk.getUTCFullYear()),

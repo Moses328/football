@@ -1,8 +1,18 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.2.1';
+  const APP_VERSION = '2.2.2';
   const AUTO_UPDATE_INTERVAL_SEC = 20;
+
+  function getDisplayNames(m) {
+    if (!m) return { league: '', home: '', away: '' };
+    const useHkjc = state.mode === 'hkjc' || (state.mode !== 'all' && Boolean(m.isHkjc));
+    return {
+      league: (useHkjc ? m.leagueHkjc : m.leagueOuter) || m.leagueHk || m.leagueEn || '',
+      home: (useHkjc ? m.homeHkjc : m.homeOuter) || m.homeHk || m.homeEn || '',
+      away: (useHkjc ? m.awayHkjc : m.awayOuter) || m.awayHk || m.awayEn || '',
+    };
+  }
 
   const state = {
     mode: 'all',          // 'all' | 'hkjc' | 'live' | 'results' | 'agent'
@@ -702,13 +712,14 @@
             (htA && htA.isStrongHtOver ? `<span class="agent-chip-ht">半大 ${htA.confidence}%</span>` : '');
         }
 
+        const dispNames = getDisplayNames(m);
         return `
           <article class="match-card ios-glass tabular ${isSelected ? 'is-selected' : ''}" id="match-card-${esc(m.id)}" data-mid="${esc(m.id)}">
             <div class="card-meta-row">
               <div class="meta-left">
                 <span class="league-tag">
                   <span class="league-dot" style="background:${esc(m.leagueColor || '#0A84FF')}"></span>
-                  <span>${esc(m.leagueHk)}</span>
+                  <span>${esc(dispNames.league)}</span>
                 </span>
                 ${m.isHkjc ? `<span class="hkjc-pill">馬會 ${esc(m.hkjcCode || '')}</span>` : ''}
                 ${instP?.tier ? `<span class="tier-pill is-${esc(instP.tier)}">${esc(instP.tier)}級</span>` : ''}
@@ -724,7 +735,7 @@
               <div class="team-side is-home">
                 ${m.homeRed > 0 ? `<span class="card-badge-red">${m.homeRed}</span>` : ''}
                 ${m.homeRank ? `<span class="rank-sup">[${esc(m.homeRank)}]</span>` : ''}
-                <span class="team-name">${esc(m.homeHk)}</span>
+                <span class="team-name">${esc(dispNames.home)}</span>
               </div>
               <div class="score-center">
                 <span class="score-digits ${isLive ? 'is-live-score' : ''}">
@@ -733,7 +744,7 @@
                 ${m.htScore ? `<span class="ht-sub">半 ${esc(m.htScore)}</span>` : ''}
               </div>
               <div class="team-side is-away">
-                <span class="team-name">${esc(m.awayHk)}</span>
+                <span class="team-name">${esc(dispNames.away)}</span>
                 ${m.awayRank ? `<span class="rank-sup">[${esc(m.awayRank)}]</span>` : ''}
                 ${m.awayRed > 0 ? `<span class="card-badge-red">${m.awayRed}</span>` : ''}
               </div>
@@ -796,13 +807,17 @@
       tabBodyHtml = buildLiveAndTechStatsTabHtml(match, detail, isLoading);
     }
 
+    const inspNames = getDisplayNames(match);
+    const altHome = state.mode === 'hkjc' ? match.homeOuter : match.homeHkjc;
+    const altAway = state.mode === 'hkjc' ? match.awayOuter : match.awayHkjc;
+
     root.innerHTML = `
       <div class="inspector-hero tabular">
         <div class="hero-top-meta">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
             <span class="league-tag">
               <span class="league-dot" style="background:${esc(match.leagueColor)}"></span>
-              <span>${esc(match.leagueHk)}</span>
+              <span>${esc(inspNames.league)}</span>
             </span>
             ${match.isHkjc ? `<span class="hkjc-pill">香港馬會 ${esc(match.hkjcCode)}</span>` : `<span class="book-coverage-pill">外圍開盤</span>`}
             ${isLoading ? `<span style="color:var(--ios-blue);font-size:11px">同步情報中…</span>` : ''}
@@ -812,8 +827,8 @@
 
         <div class="hero-matchup">
           <div class="hero-team is-home">
-            <div class="hero-team-name">${esc(match.homeHk)}</div>
-            <div class="hero-team-sub">${match.homeRank ? `排名 #${esc(match.homeRank)}` : '主場'}${match.homeRed ? ` · 紅牌 ${match.homeRed}` : ''}</div>
+            <div class="hero-team-name">${esc(inspNames.home)}</div>
+            <div class="hero-team-sub">${altHome && altHome !== inspNames.home ? `${state.mode === 'hkjc' ? '外圍：' : '馬會：'}${esc(altHome)}` : (match.homeRank ? `排名 #${esc(match.homeRank)}` : '主場')}${match.homeRed ? ` · 紅牌 ${match.homeRed}` : ''}</div>
           </div>
           <div class="hero-score-box">
             <div class="hero-score-num" style="${isLive ? 'color:var(--ios-red)' : ''}">
@@ -824,8 +839,8 @@
             </div>
           </div>
           <div class="hero-team is-away">
-            <div class="hero-team-name">${esc(match.awayHk)}</div>
-            <div class="hero-team-sub">${match.awayRank ? `排名 #${esc(match.awayRank)}` : '客場'}${match.awayRed ? ` · 紅牌 ${match.awayRed}` : ''}</div>
+            <div class="hero-team-name">${esc(inspNames.away)}</div>
+            <div class="hero-team-sub">${altAway && altAway !== inspNames.away ? `${state.mode === 'hkjc' ? '外圍：' : '馬會：'}${esc(altAway)}` : (match.awayRank ? `排名 #${esc(match.awayRank)}` : '客場')}${match.awayRed ? ` · 紅牌 ${match.awayRed}` : ''}</div>
           </div>
         </div>
       </div>

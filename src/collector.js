@@ -18,6 +18,7 @@ const {
 const { analyzeMatch, buildDailyParlays } = require('./agent');
 const { ResilienceGuard } = require('./resilience');
 const { ApiFootballProvider } = require('./providers/api_football');
+const { registerDynamicMapping, lookupDualLeague, lookupDualTeam } = require('./translations');
 
 const DESKTOP_HEADERS = {
   'User-Agent':
@@ -217,15 +218,34 @@ class FootballCollector {
       const id = c[0].trim();
       if (!id || id === '0' || seen.has(id)) continue;
 
-      const lgCn = toHkText(c[2]);
-      const lgHk = toHkText(c[3] || c[2]);
-      const hCn = toHkText(c[5]);
-      const hHk = toHkText(c[6] || c[5]);
-      const aCn = toHkText(c[8]);
-      const aHk = toHkText(c[9] || c[8]);
-      if (lgCn && lgHk) this.simpToHk.set(lgCn, lgHk);
-      if (hCn && hHk) this.simpToHk.set(hCn, hHk);
-      if (aCn && aHk) this.simpToHk.set(aCn, aHk);
+      const lgOuter = toHkText(c[2] || c[3]);
+      const lgEn = toHkText(c[4]);
+      const lgHkRaw = toHkText(c[3] || c[2]);
+      const hOuter = toHkText(c[5] || c[6]);
+      const hEn = toHkText(c[7]);
+      const hHkRaw = toHkText(c[6] || c[5]);
+      const aOuter = toHkText(c[8] || c[9]);
+      const aEn = toHkText(c[10]);
+      const aHkRaw = toHkText(c[9] || c[8]);
+
+      const lgDual = lgEn ? lookupDualLeague(lgEn) : { hkjc: '', outer: '' };
+      const hDual = hEn ? lookupDualTeam(hEn) : { hkjc: '', outer: '' };
+      const aDual = aEn ? lookupDualTeam(aEn) : { hkjc: '', outer: '' };
+
+      const leagueHkjc = (lgDual.hkjc && lgDual.hkjc !== lgEn) ? lgDual.hkjc : this.toHk(lgHkRaw);
+      const leagueOuter = (lgDual.outer && lgDual.outer !== lgEn) ? lgDual.outer : lgOuter;
+      const homeHkjc = (hDual.hkjc && hDual.hkjc !== hEn) ? hDual.hkjc : this.toHk(hHkRaw);
+      const homeOuter = (hDual.outer && hDual.outer !== hEn) ? hDual.outer : hOuter;
+      const awayHkjc = (aDual.hkjc && aDual.hkjc !== aEn) ? aDual.hkjc : this.toHk(aHkRaw);
+      const awayOuter = (aDual.outer && aDual.outer !== aEn) ? aDual.outer : aOuter;
+
+      if (lgEn) registerDynamicMapping('league', lgEn, leagueHkjc, leagueOuter);
+      if (hEn) registerDynamicMapping('team', hEn, homeHkjc, homeOuter);
+      if (aEn) registerDynamicMapping('team', aEn, awayHkjc, awayOuter);
+
+      if (lgOuter && leagueHkjc) this.simpToHk.set(lgOuter, leagueHkjc);
+      if (hOuter && homeHkjc) this.simpToHk.set(hOuter, homeHkjc);
+      if (aOuter && awayHkjc) this.simpToHk.set(aOuter, awayHkjc);
 
       const code = safeInt(c[13], 0);
       if (code <= -10) continue; // Skip cancelled/postponed matches without active play
@@ -239,12 +259,18 @@ class FootballCollector {
       parsed.push({
         id,
         leagueColor: c[1] || '#0A84FF',
-        leagueHk: this.toHk(lgHk),
-        leagueEn: toHkText(c[4]),
-        homeHk: this.toHk(hHk),
-        homeEn: toHkText(c[7]),
-        awayHk: this.toHk(aHk),
-        awayEn: toHkText(c[10]),
+        leagueHk: leagueHkjc,
+        leagueHkjc,
+        leagueOuter,
+        leagueEn: lgEn,
+        homeHk: homeHkjc,
+        homeHkjc,
+        homeOuter,
+        homeEn: hEn,
+        awayHk: awayHkjc,
+        awayHkjc,
+        awayOuter,
+        awayEn: aEn,
         dateMd,
         year: yearStr,
         kickoff: kickoffHm,
@@ -861,6 +887,8 @@ class FootballCollector {
     // Track A: If official API_FOOTBALL_KEY is configured, try official zero-blocking API first
     if (this.officialApi.isConfigured()) {
       try {
+        // Best-effort lightweight dictionary warm-up from bfdata_ut.js so obscure English team names also map to Chinese
+        await this.fetchRawMatches().catch(() => {});
         const officialMatches = await this.officialApi.fetchTodayOpenMatches();
         if (officialMatches.length > 0) {
           this.activeProvider = 'api_football';
