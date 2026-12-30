@@ -11,24 +11,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230A84FF'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpolygon points='16,10.5 20.5,13.8 18.8,19.2 13.2,19.2 11.5,13.8' fill='%23fff'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=2.2.0" />
+  <link rel="stylesheet" href="styles.css?v=2.2.1" />
 </head>
 <body>
   <div class="ambient-stage" aria-hidden="true"></div>
 
-  <!-- Auto-Update Program Banner (Triggers when newer version.json is detected) -->
-  <div class="update-banner ios-glass tabular" id="app-update-banner" hidden role="status" aria-live="polite">
-    <div style="display:flex;align-items:center;gap:8px;min-width:0">
-      <span class="pulse-dot"></span>
-      <span id="app-update-banner-msg" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">發現新版本，正在自動更新程式…</span>
-    </div>
-    <div style="display:flex;gap:6px;flex-shrink:0">
-      <button type="button" class="icon-action-btn is-auto-on" id="btn-apply-app-update">立即更新</button>
-      <button type="button" class="icon-action-btn" id="btn-dismiss-app-update">稍後</button>
-    </div>
-  </div>
-
-  <!-- Auto-Update Notification Toast -->
+  <!-- Subtle Status Toast -->
   <div class="auto-toast ios-glass tabular" id="auto-update-toast" hidden role="status" aria-live="polite"></div>
 
   <div class="app-container">
@@ -45,7 +33,7 @@
           <div class="brand-text-wrap">
             <div class="brand-title-line">
               <h1 class="brand-heading">Football Pro</h1>
-              <button type="button" class="version-chip tabular" id="app-version-chip" title="點擊立即檢查程式更新並清除舊快取">v2.2.0</button>
+              <button type="button" class="version-chip tabular" id="app-version-chip" title="目前版本 v2.2.1（點擊即時檢查更新）">v2.2.1</button>
             </div>
             <div class="sync-caption tabular">
               <span class="pulse-dot" id="live-sync-dot"></span>
@@ -171,7 +159,7 @@
   </nav>
 
   <script src="live_snapshot.js"></script>
-  <script src="src/agent.js?v=2.2.0"></script>
-  <script src="app.js?v=2.2.0"></script>
+  <script src="src/agent.js?v=2.2.1"></script>
+  <script src="app.js?v=2.2.1"></script>
 </body>
 </html>

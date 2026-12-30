@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.2.0';
+  const APP_VERSION = '2.2.1';
   const AUTO_UPDATE_INTERVAL_SEC = 20;
 
   const state = {
@@ -164,9 +164,11 @@
     });
   }
 
-  let pendingNewVersion = '';
+  let isApplyingUpdate = false;
 
   async function applyAppUpdate(targetVer) {
+    if (isApplyingUpdate) return;
+    isApplyingUpdate = true;
     try {
       if ('caches' in window) {
         const keys = await window.caches.keys();
@@ -186,16 +188,10 @@
       if (!res.ok) return;
       const v = await res.json();
       if (v && v.version && v.version !== APP_VERSION) {
-        pendingNewVersion = v.version;
-        const banner = document.getElementById('app-update-banner');
-        const msg = document.getElementById('app-update-banner-msg');
-        if (msg) msg.textContent = `發現新版本 v${v.version}（目前 v${APP_VERSION}），自動更新程式中…`;
-        if (banner) banner.hidden = false;
-        if (state.autoUpdateEnabled || manual) {
-          setTimeout(() => applyAppUpdate(v.version), 1800);
-        }
+        // Silent background auto-update without prompting user
+        applyAppUpdate(v.version);
       } else if (manual) {
-        showAutoToast(`目前已經係最新版本 v${APP_VERSION}，正在刷新實盤數據…`);
+        showAutoToast(`目前已經係最新版本 v${APP_VERSION}`);
         fetchLiveOverview(true);
       }
     } catch (_e) {
@@ -1362,17 +1358,6 @@
 
       if (ev.target.closest('#app-version-chip')) {
         checkAppVersion(true);
-        return;
-      }
-
-      if (ev.target.closest('#btn-apply-app-update')) {
-        applyAppUpdate(pendingNewVersion);
-        return;
-      }
-
-      if (ev.target.closest('#btn-dismiss-app-update')) {
-        const banner = document.getElementById('app-update-banner');
-        if (banner) banner.hidden = true;
         return;
       }
 

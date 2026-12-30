@@ -4,20 +4,67 @@ const {
   MAINSTREAM_13_BOOKMAKERS,
   formatHandicapHk,
   formatOuHk,
+  settleAsianHandicap,
+  settleOverUnder,
   safeFloat,
   safeInt,
 } = require('../bookmakers');
 const { analyzeMatch } = require('../agent');
 
+const HKJC_LEAGUE_IDS = new Set([
+  39, 40, 41, 42, 45, 48,      // England (EPL, Championship, L1, L2, FA Cup, EFL Cup)
+  140, 141, 143,               // Spain (La Liga, Segunda, Copa del Rey)
+  135, 136, 137,               // Italy (Serie A, Serie B, Coppa Italia)
+  78, 79, 81,                  // Germany (Bundesliga, 2. Bundesliga, DFB Pokal)
+  61, 62, 66,                  // France (Ligue 1, Ligue 2, Coupe de France)
+  2, 3, 848,                   // UEFA (UCL, UEL, UECL)
+  88, 94, 144, 179, 203,       // Eredivisie, Primeira Liga, Belgian Pro, Scottish Prem, Super Lig
+  98, 99, 292, 188, 307, 17,   // J1, J2, K1, A-League, Saudi Pro, AFC CL
+  253, 71, 128, 262,           // MLS, Serie A Brazil, Liga Arg, Liga MX
+]);
+
+function pickBalancedPair(values, matcher) {
+  const candidates = [];
+  for (const v of values || []) {
+    const parsed = matcher(String(v.value || ''));
+    if (!parsed) continue;
+    const dec = safeFloat(v.odd);
+    if (!dec || dec <= 1.05) continue;
+    candidates.push({ ...parsed, dec, hkWater: Math.round((dec - 1) * 1000) / 1000 });
+  }
+  const byLine = new Map();
+  for (const c of candidates) {
+    const key = String(c.line);
+    if (!byLine.has(key)) byLine.set(key, {});
+    byLine.get(key)[c.side] = c;
+  }
+  let best = null;
+  let bestDiff = Infinity;
+  for (const pair of byLine.values()) {
+    if (!pair.a || !pair.b) continue;
+    const diff = Math.abs(pair.a.dec - pair.b.dec);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      best = pair;
+    }
+  }
+  return best;
+}
+
 /**
  * Official API-Football v3 Provider (api-sports.io)
  * Zero anti-bot / blocking risk. Automatically activates when `API_FOOTBALL_KEY` is configured.
- * Maps official fixtures & multi-bookmaker odds into Football Pro's unified 13-bookmaker schema.
+ * Paginates multi-page pre-match odds + live in-play odds across AH, 1X2, FT O/U, and HT O/U.
  */
 class ApiFootballProvider {
-  constructor({ apiKey = process.env.API_FOOTBALL_KEY || '', host = 'v3.football.api-sports.io' } = {}) {
+  constructor({
+    apiKey = process.env.API_FOOTBALL_KEY || '',
+    host = process.env.API_FOOTBALL_HOST || 'v3.football.api-sports.io',
+    maxOddsPages = Number(process.env.API_FOOTBALL_MAX_ODDS_PAGES) || 8,
+  } = {}) {
     this.apiKey = String(apiKey || '').trim();
     this.host = String(host || 'v3.football.api-sports.io').trim();
+    this.maxOddsPages = Math.max(1, Math.min(20, maxOddsPages));
   }
 
   isConfigured() {
@@ -36,7 +83,11 @@ class ApiFootballProvider {
     if (!res.ok) {
       throw new Error(`API-Football HTTP ${res.status}`);
     }
-    return res.json();
+    const json = await res.json();
+    if (json && json.errors && Object.keys(json.errors).length > 0) {
+      throw new Error(`API-Football API error: ${JSON.stringify(json.errors)}`);
+    }
+    return json;
   }
 
   static mapStatus(shortCode, elapsed) {
@@ -57,77 +108,182 @@ class ApiFootballProvider {
     return { code: 0, group: 'upcoming', label: '未開賽', minute: '' };
   }
 
+  static mapBookmakerKey(rawName) {
+    const n = String(rawName || '').toLowerCase();
+    if (n.includes('bet365')) return 'bet365';
+    if (n.includes('pinnacle')) return 'pinnacle';
+    if (n.includes('sbobet')) return 'sbobet';
+    if (n.includes('william hill')) return 'williamhill';
+    if (n.includes('ladbrokes')) return 'ladbrokes';
+    if (n.includes('188bet') || n.includes('crown') || n.includes('dafabet')) return 'crown';
+    if (n.includes('macauslot') || n.includes('marathon')) return 'macauslot';
+    if (n.includes('10bet') || n.includes('bwin') || n.includes('1xbet')) return 'wewbet';
+    if (n.includes('12bet')) return '12bet';
+    if (n.includes('betvictor') || n.includes('vcbet') || n.includes('unibet')) return 'vcbet';
+    if (n.includes('betway') || n.includes('nordic')) return 'easybets';
+    if (n.includes('matchbook') || n.includes('betfair')) return 'm88';
+    return null;
+  }
+
   async fetchTodayOpenMatches() {
     const hkNow = new Date(Date.now() + 8 * 3600 * 1000);
     const ymd = `${hkNow.getUTCFullYear()}-${String(hkNow.getUTCMonth() + 1).padStart(2, '0')}-${String(hkNow.getUTCDate()).padStart(2, '0')}`;
 
-    const [fixJson, oddsJson] = await Promise.all([
+    // Fetch all fixtures of today + page 1 of pre-match odds + live in-play odds concurrently
+    const [fixJson, page1Odds, liveOddsRes] = await Promise.all([
       this._get(`/fixtures?date=${ymd}&timezone=Asia/Hong_Kong`),
       this._get(`/odds?date=${ymd}&timezone=Asia/Hong_Kong&page=1`),
+      this._get('/odds/live').catch(() => ({ response: [] })),
     ]);
 
     const oddsByFixId = new Map();
-    for (const row of oddsJson.response || []) {
+    const ingestOddsRows = (rows) => {
+      for (const row of rows || []) {
+        const fid = String(row.fixture?.id || '');
+        if (fid && Array.isArray(row.bookmakers) && row.bookmakers.length) {
+          oddsByFixId.set(fid, row.bookmakers);
+        }
+      }
+    };
+    ingestOddsRows(page1Odds.response);
+
+    // Fetch remaining pre-match odds pages (up to maxOddsPages) so upcoming & evening HKJC matches are included!
+    const totalPages = Math.min(this.maxOddsPages, Number(page1Odds.paging?.total) || 1);
+    if (totalPages > 1) {
+      const pageNums = [];
+      for (let p = 2; p <= totalPages; p++) pageNums.push(p);
+      const extraPages = await Promise.allSettled(
+        pageNums.map((p) => this._get(`/odds?date=${ymd}&timezone=Asia/Hong_Kong&page=${p}`))
+      );
+      for (const res of extraPages) {
+        if (res.status === 'fulfilled') ingestOddsRows(res.value.response);
+      }
+    }
+
+    // Index live in-play odds by fixture id
+    const liveOddsByFixId = new Map();
+    for (const row of liveOddsRes.response || []) {
       const fid = String(row.fixture?.id || '');
-      if (fid) oddsByFixId.set(fid, row.bookmakers || []);
+      if (fid && Array.isArray(row.odds)) {
+        liveOddsByFixId.set(fid, row.odds);
+      }
     }
 
     const matches = [];
     for (const f of fixJson.response || []) {
       const fid = String(f.fixture?.id || '');
-      const rawBooks = oddsByFixId.get(fid);
-      if (!fid || !rawBooks || !rawBooks.length) continue;
+      const rawBooks = oddsByFixId.get(fid) || [];
+      const liveBets = liveOddsByFixId.get(fid) || [];
+      if (!fid || (!rawBooks.length && !liveBets.length)) continue;
 
-      const st = ApiFootballProvider.mapStatus(f.fixture?.status?.short, f.fixture?.status?.elapsed);
+      const shortStatus = f.fixture?.status?.short || 'NS';
+      if (['PST', 'CANC', 'ABD', 'TBD'].includes(shortStatus)) continue;
+
+      const st = ApiFootballProvider.mapStatus(shortStatus, f.fixture?.status?.elapsed);
       const dt = new Date(f.fixture?.date || Date.now());
       const hk = new Date(dt.getTime() + 8 * 3600 * 1000);
       const dateMd = `${String(hk.getUTCMonth() + 1).padStart(2, '0')}-${String(hk.getUTCDate()).padStart(2, '0')}`;
       const kickoff = `${String(hk.getUTCHours()).padStart(2, '0')}:${String(hk.getUTCMinutes()).padStart(2, '0')}`;
 
-      // Map official API-Football bookmakers into canonical 13-bookmaker matrix
       const mappedByKey = new Map();
       for (const b of rawBooks) {
-        const nameLower = String(b.name || '').toLowerCase();
-        let key = null;
-        if (nameLower.includes('bet365')) key = 'bet365';
-        else if (nameLower.includes('pinnacle')) key = 'pinnacle';
-        else if (nameLower.includes('sbobet')) key = 'sbobet';
-        else if (nameLower.includes('william hill')) key = 'williamhill';
-        else if (nameLower.includes('ladbrokes')) key = 'ladbrokes';
-        else if (nameLower.includes('188bet') || nameLower.includes('crown')) key = 'crown';
-        else if (nameLower.includes('10bet') || nameLower.includes('bwin')) key = 'wewbet';
-        else if (nameLower.includes('12bet')) key = '12bet';
-        else if (nameLower.includes('betvictor') || nameLower.includes('vcbet')) key = 'vcbet';
-        if (!key) continue;
+        const key = ApiFootballProvider.mapBookmakerKey(b.name);
+        if (!key || mappedByKey.has(key)) continue;
 
-        const entry = { eu: null, ou: null, ah: null, htOu: null };
+        const entry = { eu: null, ah: null, ou: null, htOu: null };
         for (const bet of b.bets || []) {
           if (bet.id === 1 && Array.isArray(bet.values)) {
             const h = safeFloat(bet.values.find((v) => v.value === 'Home')?.odd);
             const d = safeFloat(bet.values.find((v) => v.value === 'Draw')?.odd);
             const a = safeFloat(bet.values.find((v) => v.value === 'Away')?.odd);
             if (h && d && a) entry.eu = { open: [h, d, a], live: [h, d, a], returnRate: null, kelly: null };
+          } else if (bet.id === 4 && Array.isArray(bet.values)) {
+            const pair = pickBalancedPair(bet.values, (txt) => {
+              const m = txt.match(/^(Home|Away)\s+([+-]?\d+(?:\.\d+)?)$/);
+              if (!m) return null;
+              const rawVal = Number(m[2]);
+              // Convert API-Football Home -0.5 => canonical line +0.5 (Home gives 0.5)
+              const line = m[1] === 'Home' ? -rawVal : rawVal;
+              return { side: m[1] === 'Home' ? 'a' : 'b', line };
+            });
+            if (pair) {
+              entry.ah = {
+                openHome: pair.a.hkWater,
+                openLine: pair.a.line,
+                openAway: pair.b.hkWater,
+                liveHome: pair.a.hkWater,
+                liveLine: pair.a.line,
+                liveAway: pair.b.hkWater,
+                openLineHk: formatHandicapHk(pair.a.line),
+                liveLineHk: formatHandicapHk(pair.a.line),
+                homeTrend: 'flat',
+                awayTrend: 'flat',
+                lineTrend: 'flat',
+              };
+            }
           } else if (bet.id === 5 && Array.isArray(bet.values)) {
-            const ov = bet.values.find((v) => String(v.value) === 'Over 2.5');
-            const un = bet.values.find((v) => String(v.value) === 'Under 2.5');
-            if (ov && un) {
-              const oW = safeFloat(Number(ov.odd) - 1);
-              const uW = safeFloat(Number(un.odd) - 1);
+            const pair = pickBalancedPair(bet.values, (txt) => {
+              const m = txt.match(/^(Over|Under)\s+(\d+(?:\.\d+)?)$/);
+              if (!m) return null;
+              return { side: m[1] === 'Over' ? 'a' : 'b', line: Number(m[2]) };
+            });
+            if (pair) {
               entry.ou = {
-                openOver: oW,
-                openLine: 2.5,
-                openUnder: uW,
-                liveOver: oW,
-                liveLine: 2.5,
-                liveUnder: uW,
-                openLineHk: formatOuHk(2.5),
-                liveLineHk: formatOuHk(2.5),
+                openOver: pair.a.hkWater,
+                openLine: pair.a.line,
+                openUnder: pair.b.hkWater,
+                liveOver: pair.a.hkWater,
+                liveLine: pair.a.line,
+                liveUnder: pair.b.hkWater,
+                openLineHk: formatOuHk(pair.a.line),
+                liveLineHk: formatOuHk(pair.a.line),
+                overTrend: 'flat',
+              };
+            }
+          } else if (bet.id === 6 && Array.isArray(bet.values)) {
+            const pair = pickBalancedPair(bet.values, (txt) => {
+              const m = txt.match(/^(Over|Under)\s+(\d+(?:\.\d+)?)$/);
+              if (!m) return null;
+              return { side: m[1] === 'Over' ? 'a' : 'b', line: Number(m[2]) };
+            });
+            if (pair) {
+              entry.htOu = {
+                openOver: pair.a.hkWater,
+                openLine: pair.a.line,
+                openUnder: pair.b.hkWater,
+                liveOver: pair.a.hkWater,
+                liveLine: pair.a.line,
+                liveUnder: pair.b.hkWater,
+                openLineHk: formatOuHk(pair.a.line),
+                liveLineHk: formatOuHk(pair.a.line),
                 overTrend: 'flat',
               };
             }
           }
         }
         mappedByKey.set(key, entry);
+      }
+
+      // Extract live rolling AH / OU from /odds/live if match is in-play
+      let runAh = { runHome: null, runLine: null, runAway: null };
+      let runOu = { runOver: null, runLine: null, runUnder: null };
+      for (const lb of liveBets) {
+        if (lb.id === 33 && Array.isArray(lb.values)) {
+          const pair = pickBalancedPair(lb.values, (txt) => {
+            const m = txt.match(/^(Home|Away)\s+([+-]?\d+(?:\.\d+)?)$/);
+            if (!m) return null;
+            const rawVal = Number(m[2]);
+            return { side: m[1] === 'Home' ? 'a' : 'b', line: m[1] === 'Home' ? -rawVal : rawVal };
+          });
+          if (pair) runAh = { runHome: pair.a.hkWater, runLine: pair.a.line, runAway: pair.b.hkWater };
+        } else if (lb.id === 36 && Array.isArray(lb.values)) {
+          const pair = pickBalancedPair(lb.values, (txt) => {
+            const m = txt.match(/^(Over|Under)\s+(\d+(?:\.\d+)?)$/);
+            if (!m) return null;
+            return { side: m[1] === 'Over' ? 'a' : 'b', line: Number(m[2]) };
+          });
+          if (pair) runOu = { runOver: pair.a.hkWater, runLine: pair.a.line, runUnder: pair.b.hkWater };
+        }
       }
 
       const bookmakers13 = MAINSTREAM_13_BOOKMAKERS.map((bk) => {
@@ -149,12 +305,19 @@ class ApiFootballProvider {
         };
       });
 
+      const refAh = bookmakers13.find((b) => b.ah)?.ah || null;
       const refEu = bookmakers13.find((b) => b.eu)?.eu || null;
       const refOu = bookmakers13.find((b) => b.ou)?.ou || null;
+      const refHtOu = bookmakers13.find((b) => b.htOu)?.htOu || null;
+
+      const leagueId = Number(f.league?.id) || 0;
+      const isHkjc = HKJC_LEAGUE_IDS.has(leagueId);
+      const homeScore = st.group === 'upcoming' ? null : safeInt(f.goals?.home, 0);
+      const awayScore = st.group === 'upcoming' ? null : safeInt(f.goals?.away, 0);
 
       const matchObj = {
         id: fid,
-        leagueColor: '#0A84FF',
+        leagueColor: isHkjc ? '#30D158' : '#0A84FF',
         leagueHk: f.league?.name || '官方聯賽',
         leagueEn: f.league?.name || '',
         homeHk: f.teams?.home?.name || '主隊',
@@ -170,8 +333,8 @@ class ApiFootballProvider {
           kickoffIso: f.fixture?.date || '',
           kickoffEpoch: Math.floor(dt.getTime() / 1000),
         },
-        homeScore: st.group === 'upcoming' ? null : safeInt(f.goals?.home, 0),
-        awayScore: st.group === 'upcoming' ? null : safeInt(f.goals?.away, 0),
+        homeScore,
+        awayScore,
         htScore:
           f.score?.halftime?.home !== null && f.score?.halftime?.away !== null
             ? `${f.score.halftime.home}-${f.score.halftime.away}`
@@ -184,49 +347,80 @@ class ApiFootballProvider {
         awayRank: '',
         homeCorner: null,
         awayCorner: null,
-        isHkjc: false,
+        isHkjc,
         hkjcCode: '',
-        isFocusLeague: true,
-        activeBookmakerCount: bookmakers13.filter((b) => b.hasData).length,
-        hkjcOdds: null,
+        isFocusLeague: isHkjc,
+        activeBookmakerCount: Math.max(bookmakers13.filter((b) => b.hasData).length, liveBets.length ? 1 : 0),
+        hkjcOdds: isHkjc && refEu ? { ah: refAh, ou: refOu, eu: refEu } : null,
         odds: {
           ah: {
-            openHome: 0.9,
-            openLine: 0,
-            openAway: 0.9,
-            liveHome: 0.9,
-            liveLine: 0,
-            liveAway: 0.9,
-            runHome: null,
-            runLine: null,
-            runAway: null,
-            openLineHk: formatHandicapHk(0),
-            liveLineHk: formatHandicapHk(0),
-            runLineHk: '未開滾球',
+            openHome: refAh?.openHome ?? 0.9,
+            openLine: refAh?.openLine ?? 0,
+            openAway: refAh?.openAway ?? 0.9,
+            liveHome: refAh?.liveHome ?? 0.9,
+            liveLine: refAh?.liveLine ?? 0,
+            liveAway: refAh?.liveAway ?? 0.9,
+            ...runAh,
+            openLineHk: formatHandicapHk(refAh?.openLine ?? 0),
+            liveLineHk: formatHandicapHk(refAh?.liveLine ?? 0),
+            runLineHk: runAh.runLine !== null ? formatHandicapHk(runAh.runLine) : '未開滾球',
           },
-          ou: refOu || {
-            openOver: 0.9,
-            openLine: 2.5,
-            openUnder: 0.9,
-            liveOver: 0.9,
-            liveLine: 2.5,
-            liveUnder: 0.9,
-            runOver: null,
-            runLine: null,
-            runUnder: null,
-            openLineHk: formatOuHk(2.5),
-            liveLineHk: formatOuHk(2.5),
-            runLineHk: '未開滾球',
+          ou: {
+            openOver: refOu?.openOver ?? 0.9,
+            openLine: refOu?.openLine ?? 2.5,
+            openUnder: refOu?.openUnder ?? 0.9,
+            liveOver: refOu?.liveOver ?? 0.9,
+            liveLine: refOu?.liveLine ?? 2.5,
+            liveUnder: refOu?.liveUnder ?? 0.9,
+            ...runOu,
+            openLineHk: formatOuHk(refOu?.openLine ?? 2.5),
+            liveLineHk: formatOuHk(refOu?.liveLine ?? 2.5),
+            runLineHk: runOu.runLine !== null ? formatOuHk(runOu.runLine) : '未開滾球',
           },
           eu: refEu || { open: null, live: null, run: null },
-          htOu: null,
+          htOu: refHtOu,
           corners: null,
         },
         bookmakers13,
         settlement: null,
       };
+
       matchObj.agentReport = analyzeMatch(matchObj, null);
+
+      if (st.group === 'finished' && homeScore !== null && awayScore !== null) {
+        const settleLine = matchObj.odds.ah.liveLine ?? 0;
+        const settleOu = matchObj.odds.ou.liveLine ?? 2.5;
+        const ahSettle = settleAsianHandicap(homeScore, awayScore, settleLine);
+        const ouSettle = settleOverUnder(homeScore, awayScore, settleOu);
+        const initSide = matchObj.agentReport.initialPrediction.pickSide;
+        const instSide = matchObj.agentReport.instantPrediction.pickSide;
+        matchObj.settlement = {
+          hadResult: homeScore > awayScore ? '主勝 (H)' : homeScore < awayScore ? '客勝 (A)' : '和局 (D)',
+          ahLineHk: formatHandicapHk(settleLine),
+          ahOutcome: ahSettle,
+          ouLineHk: formatOuHk(settleOu),
+          ouOutcome: ouSettle,
+          initialAgentHit: ahSettle ? (ahSettle.side === 'push' ? '走水' : ahSettle.side === initSide ? '命中' : '未中') : null,
+          instantAgentHit: ahSettle ? (ahSettle.side === 'push' ? '走水' : ahSettle.side === instSide ? '命中' : '未中') : null,
+        };
+      }
+
       matches.push(matchObj);
+    }
+
+    // Sort: Live first -> Upcoming chronologically -> Finished most recent first
+    matches.sort((a, b) => {
+      const grpRank = (g) => (g === 'live' ? 0 : g === 'upcoming' ? 1 : 2);
+      const ga = grpRank(a.status.group);
+      const gb = grpRank(b.status.group);
+      if (ga !== gb) return ga - gb;
+      if (ga === 2) return (b.status.kickoffEpoch || 0) - (a.status.kickoffEpoch || 0);
+      return (a.status.kickoffEpoch || 0) - (b.status.kickoffEpoch || 0);
+    });
+
+    let hkIdx = 1;
+    for (const m of matches) {
+      if (m.isHkjc) m.hkjcCode = `FB${String(1000 + hkIdx++)}`;
     }
 
     return matches;
