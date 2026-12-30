@@ -31,14 +31,15 @@ jobs:
           MAX_DETAIL_MATCHES: ${{ inputs.max_detail_matches || '48' }}
         run: node scripts/export_snapshot.js
 
-      - name: Commit updated live_snapshot.js
+      - name: Commit updated live_snapshot.js & learning state
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add live_snapshot.js
+          if [ -f data/dragon_learning.json ]; then git add data/dragon_learning.json; fi
           if git diff --cached --quiet; then
             echo "No snapshot changes."
           else
-            git commit -m "chore: refresh live_snapshot.js"
+            git commit -m "chore: refresh live_snapshot.js & dragon learning weights"
             git push
           fi

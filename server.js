@@ -152,6 +152,10 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
+    if (pathname === '/api/learning' && req.method === 'GET') {
+      return sendJson(res, 200, collector.learner.getModelProfile());
+    }
+
     if (pathname === '/api/stream' && req.method === 'GET') {
       res.writeHead(200, {
         'Content-Type': 'text/event-stream; charset=utf-8',

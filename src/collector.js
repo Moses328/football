@@ -19,6 +19,7 @@ const { analyzeMatch, buildDailyParlays } = require('./agent');
 const { ResilienceGuard } = require('./resilience');
 const { ApiFootballProvider } = require('./providers/api_football');
 const { registerDynamicMapping, lookupDualLeague, lookupDualTeam } = require('./translations');
+const { DragonLearner } = require('./learner');
 
 const DESKTOP_HEADERS = {
   'User-Agent':
@@ -164,6 +165,7 @@ class FootballCollector {
     fs.mkdirSync(this.dataDir, { recursive: true });
     this.resilience = new ResilienceGuard({ dataDir: this.dataDir });
     activeGuard = this.resilience;
+    this.learner = new DragonLearner({ dataDir: this.dataDir });
     this.officialApi = new ApiFootballProvider();
     this.activeProvider = this.officialApi.isConfigured() ? 'api_football' : 'tiered_cache';
 
@@ -889,8 +891,9 @@ class FootballCollector {
       try {
         // Best-effort lightweight dictionary warm-up from bfdata_ut.js so obscure English team names also map to Chinese
         await this.fetchRawMatches().catch(() => {});
-        const officialMatches = await this.officialApi.fetchTodayOpenMatches();
+        const officialMatches = await this.officialApi.fetchTodayOpenMatches(this.learner.getModelProfile());
         if (officialMatches.length > 0) {
+          this.learner.reviewBatch(officialMatches);
           this.activeProvider = 'api_football';
           this.rawScannedCount = officialMatches.length;
           this.matchesById = new Map(officialMatches.map((m) => [m.id, m]));
@@ -1143,8 +1146,8 @@ class FootballCollector {
         settlement: null,
       };
 
-      // Dual-Stage Agent Analysis (初預測 & 即時預測)
-      matchObj.agentReport = analyzeMatch(matchObj, cachedDetail);
+      // Dual-Stage Agent Analysis (初預測 & 即時預測 + 龍帥 v3 動態學習權重)
+      matchObj.agentReport = analyzeMatch(matchObj, cachedDetail, this.learner.getModelProfile());
 
       // Finished match results & panlu settlement (賽果與盤路結算)
       if (m.status.group === 'finished' && m.homeScore !== null && m.awayScore !== null) {
@@ -1171,6 +1174,7 @@ class FootballCollector {
 
       enriched.push(matchObj);
     }
+    this.learner.reviewBatch(enriched);
     this.resilience.saveSettledStore();
 
     // Sort order: Live In-Play first -> Upcoming by kickoff time -> Finished Results (most recent first)
@@ -1803,6 +1807,7 @@ class FootballCollector {
       updatedAt: this.lastSyncIso || formatHktIso(),
       syncCount: this.syncCount,
       engineHealth: this.resilience.getHealthStatus(this.activeProvider),
+      dragonLearning: this.learner.getModelProfile(),
       bookmakersMeta: MAINSTREAM_13_BOOKMAKERS.map((b) => ({
         key: b.key,
         rank: b.rank,

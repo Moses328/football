@@ -206,4 +206,102 @@ test('Dual translation engine maps English names to exact HKJC Cantonese and Out
   assert.equal(t3.hkjc, '巴利米納聯');
 });
 
+test('DragonLearner v3 auto-diagnoses misses, exempts red-card anomalies, deduplicates, persists weights, and feeds analyzeMatch', () => {
+  const os = require('node:os');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'football-learner-'));
+  const { DragonLearner } = require('../src/learner');
+
+  const learner = new DragonLearner({ dataDir: tmpDir });
+  assert.equal(learner.getModelProfile().generation, 1);
+
+  const missedMatch = {
+    id: '88001',
+    leagueHk: '英超',
+    leagueHkjc: '英超',
+    homeHk: '阿仙奴',
+    awayHk: '熱刺',
+    homeScore: 0,
+    awayScore: 2,
+    htScore: '0-1',
+    homeRed: 0,
+    awayRed: 0,
+    status: { group: 'finished', label: '完場' },
+    odds: {
+      ah: { openLine: 0.5, liveLine: 0.5, liveHome: 0.85, liveAway: 0.99 },
+      ou: { openLine: 2.5, liveLine: 2.5, liveOver: 0.90, liveUnder: 0.90 },
+    },
+    agentReport: {
+      traderSurveillance: { ahTrapDetected: true },
+      halfTimeAnalysis: { verdict: '半大 0.75/1 球', pickSide: 'over', htLiveLine: 0.75 },
+      initialPrediction: { pickSide: 'home' },
+      instantPrediction: {
+        tier: 'A',
+        pickSide: 'home',
+        ahPick: '阿仙奴 讓半球 (-0.5)',
+        ouPick: '即時大球 2.5 球',
+        ouPickSide: 'over',
+        factorVector: {
+          sharp: 0.12,
+          crossMarket: 0.05,
+          drift: 0.08,
+          reverseTrap: 0.25,
+          fundamentals: -0.09,
+          initAnchor: 0.04,
+        },
+      },
+    },
+  };
+
+  const res1 = learner.reviewBatch([missedMatch]);
+  assert.equal(res1.newlyReviewed, 1);
+  assert.equal(missedMatch.postMortem.ahStatus, '未中');
+  assert.equal(missedMatch.postMortem.rootCauseTag, '反誘盤過度修正');
+  assert.equal(res1.profile.generation, 2);
+  assert.ok(res1.profile.weights.reverseTrap < 1.0, 'Misleading reverseTrap weight must be reduced');
+  assert.ok(res1.profile.weights.fundamentals > 1.0, 'Correct fundamentals weight must be boosted');
+
+  // Duplicate match must NOT be double-counted
+  const resDup = learner.reviewBatch([missedMatch]);
+  assert.equal(resDup.newlyReviewed, 0);
+  assert.equal(resDup.profile.winRates.reviewedMatches, 1);
+
+  // Red-card match must be exempted from weight penalty
+  const weightsBeforeRed = { ...learner.getModelProfile().weights };
+  const redCardMiss = {
+    ...missedMatch,
+    id: '88002',
+    homeRed: 1,
+    agentReport: { ...missedMatch.agentReport },
+  };
+  learner.reviewBatch([redCardMiss]);
+  assert.equal(redCardMiss.postMortem.rootCauseTag, '紅牌突發事件（豁免懲罰）');
+  assert.deepEqual(learner.getModelProfile().weights, weightsBeforeRed);
+
+  // Reload from disk and verify persistence
+  const reloaded = new DragonLearner({ dataDir: tmpDir });
+  assert.equal(reloaded.getModelProfile().winRates.reviewedMatches, 2);
+  assert.equal(reloaded.getPostMortemForMatch('88001').rootCauseTag, '反誘盤過度修正');
+
+  // Verify analyzeMatch consumes learnedProfile and emits factorVector & learningGeneration
+  const learnedProfile = reloaded.getModelProfile();
+  const sampleUpcoming = {
+    id: '88003',
+    leagueHk: '英超',
+    homeHk: '曼城',
+    awayHk: '車路士',
+    activeBookmakerCount: 13,
+    status: { group: 'upcoming', label: '未開賽' },
+    odds: {
+      ah: { openHome: 0.94, openLine: 0.5, openAway: 0.90, liveHome: 0.84, liveLine: 0.5, liveAway: 1.00 },
+      ou: { openOver: 0.90, openLine: 2.5, openUnder: 0.90, liveOver: 0.88, liveLine: 2.5, liveUnder: 0.92 },
+      eu: { open: [1.90, 3.6, 3.9], live: [1.78, 3.7, 4.3] },
+    },
+    bookmakers13: [],
+  };
+  const report = analyzeMatch(sampleUpcoming, null, learnedProfile);
+  assert.equal(report.instantPrediction.learningGeneration, learnedProfile.generation);
+  assert.ok(report.instantPrediction.factorVector && typeof report.instantPrediction.factorVector.sharp === 'number');
+});
+
+
 

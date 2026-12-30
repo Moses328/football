@@ -129,7 +129,7 @@ class ApiFootballProvider {
     return null;
   }
 
-  async fetchTodayOpenMatches() {
+  async fetchTodayOpenMatches(learnedProfile = null) {
     const hkNow = new Date(Date.now() + 8 * 3600 * 1000);
     const ymd = `${hkNow.getUTCFullYear()}-${String(hkNow.getUTCMonth() + 1).padStart(2, '0')}-${String(hkNow.getUTCDate()).padStart(2, '0')}`;
 
@@ -399,7 +399,7 @@ class ApiFootballProvider {
         settlement: null,
       };
 
-      matchObj.agentReport = analyzeMatch(matchObj, null);
+      matchObj.agentReport = analyzeMatch(matchObj, null, learnedProfile);
 
       if (st.group === 'finished' && homeScore !== null && awayScore !== null) {
         const settleLine = matchObj.odds.ah.liveLine ?? 0;

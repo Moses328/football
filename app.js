@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.2.2';
+  const APP_VERSION = '2.3.0';
   const AUTO_UPDATE_INTERVAL_SEC = 20;
 
   function getDisplayNames(m) {
@@ -565,6 +565,96 @@
       .join('');
   }
 
+  function renderDragonLearningCard() {
+    const host = document.getElementById('dragon-learning-container');
+    if (!host || !state.overview) return;
+    const dl = state.overview.dragonLearning;
+    const showCard = (state.mode === 'results' || state.mode === 'agent') && Boolean(dl);
+    if (!showCard) {
+      host.hidden = true;
+      host.innerHTML = '';
+      return;
+    }
+
+    const wr = dl.winRates || {};
+    const fmtRate = (v) => (v === null || v === undefined ? '—' : `${v}%`);
+    const weightsHtml = (dl.weightItems || [])
+      .map((w) => {
+        const cls = w.weight >= 1.04 ? 'is-boosted' : w.weight <= 0.96 ? 'is-dampened' : '';
+        return `<span class="dl-weight-chip ${cls}">${esc(w.label)} ${Number(w.weight).toFixed(2)}x</span>`;
+      })
+      .join('');
+
+    const recent = (dl.recentPostMortems || []).slice(0, 5);
+    const recentHtml = recent.length
+      ? `<div class="dl-pm-list">
+          ${recent
+            .map((pm) => {
+              const cls = pm.ahStatus === '命中' ? 'is-hit' : pm.ahStatus === '未中' ? 'is-miss' : 'is-push';
+              return `
+                <div class="dl-pm-row" data-select-mid="${esc(pm.matchId)}">
+                  <div style="min-width:0;flex:1">
+                    <div style="font-size:12px;font-weight:700">
+                      <span class="tier-pill is-${esc(pm.tier || 'B')}" style="margin-right:4px">${esc(pm.tier || 'B')}級</span>
+                      ${esc(pm.league)} · ${esc(pm.matchLabel)} <strong style="color:var(--ios-amber)">(${esc(pm.score)})</strong>
+                    </div>
+                    <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px">${esc(pm.lessonNote)}</div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0">
+                    <span class="dl-pm-cause ${cls}">${esc(pm.ahStatus)} · ${esc(pm.rootCauseTag)}</span>
+                    <span style="font-size:10.5px;color:var(--text-muted)">大細:${esc(pm.ouStatus)} / 半大:${esc(pm.htStatus)}</span>
+                  </div>
+                </div>`;
+            })
+            .join('')}
+        </div>`
+      : `<div style="font-size:12px;color:var(--text-muted)">系統已開啟背景自動覆盤：每當有賽事完場，龍帥會自動核對亞盤／大小球／半大賽果、拆解錯因並校準權重。</div>`;
+
+    host.hidden = false;
+    host.innerHTML = `
+      <section class="dragon-learning-card ios-glass tabular" aria-label="龍帥 v3 自我進化與自動覆盤儀表板">
+        <div class="dl-head">
+          <div>
+            <div class="dl-title-row">
+              <strong style="font-size:14.5px;color:var(--ios-amber)">龍帥 v3 自我進化 · 自動背景覆盤</strong>
+              <span class="dl-gen-pill">第 ${dl.generation || 1} 代權重</span>
+              <span class="hkjc-pill">已自動覆盤 ${wr.reviewedMatches || 0} 場</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-secondary);margin-top:3px">
+              完場後自動比對預測 vs 實果、豁免紅牌突發噪訊、懲罰誤導因子並動態強化高命中權重
+            </div>
+          </div>
+          ${dl.updatedAt ? `<span style="font-size:11px;color:var(--text-muted)">最近覆盤 ${esc(dl.updatedAt)}</span>` : ''}
+        </div>
+
+        <div class="dl-metrics-grid">
+          <div class="dl-metric-card">
+            <div class="dl-metric-label">S/A 級重心勝率</div>
+            <div class="dl-metric-val" style="color:var(--ios-green)">${fmtRate(wr.saHitRate)}</div>
+            <div class="dl-metric-sub">${esc(wr.saRecord || '0中 0失')}</div>
+          </div>
+          <div class="dl-metric-card">
+            <div class="dl-metric-label">亞盤總勝率</div>
+            <div class="dl-metric-val">${fmtRate(wr.ahHitRate)}</div>
+            <div class="dl-metric-sub">${esc(wr.ahRecord || '0中 0失')}</div>
+          </div>
+          <div class="dl-metric-card">
+            <div class="dl-metric-label">全場大小球勝率</div>
+            <div class="dl-metric-val" style="color:var(--ios-blue)">${fmtRate(wr.ouHitRate)}</div>
+            <div class="dl-metric-sub">${esc(wr.ouRecord || '0中 0失')}</div>
+          </div>
+          <div class="dl-metric-card">
+            <div class="dl-metric-label">上半場半大勝率</div>
+            <div class="dl-metric-val" style="color:var(--ios-teal)">${fmtRate(wr.htHitRate)}</div>
+            <div class="dl-metric-sub">${esc(wr.htRecord || '0中 0失')}</div>
+          </div>
+        </div>
+
+        <div class="dl-weight-pills">${weightsHtml}</div>
+        ${recentHtml}
+      </section>`;
+  }
+
   function renderModeSummaryBanner(filteredList) {
     const box = document.getElementById('mode-summary-banner');
     if (!box || !state.overview) return;
@@ -612,8 +702,8 @@
       const allDec = fin.filter((m) => m.settlement.instantAgentHit === '命中' || m.settlement.instantAgentHit === '未中').length;
       box.innerHTML = `
         <div>
-          <div style="font-size:13.5px;font-weight:800">完場賽果 · 長勝將軍 v2 分級復盤結算</div>
-          <div style="font-size:12px;color:var(--text-secondary)">區分 S/A 級高信心重心與一般觀察場次，自動結算終盤讓球及大細盤路</div>
+          <div style="font-size:13.5px;font-weight:800">完場賽果 · 龍帥 v3 自動覆盤與分級結算</div>
+          <div style="font-size:12px;color:var(--text-secondary)">完場後自動拆解預測錯因並校準權重，同步結算終盤讓球、大小球及半大</div>
         </div>
         <div class="summary-metrics">
           <div class="metric-block"><span class="metric-label">已完場</span><span class="metric-val">${fin.length} 場</span></div>
@@ -626,8 +716,8 @@
     if (state.mode === 'agent') {
       box.innerHTML = `
         <div>
-          <div style="font-size:13.5px;font-weight:800;color:var(--ios-amber)">龍帥 · 足彩長勝將軍 v2 × 操盤手暗戰雷達</div>
-          <div style="font-size:12px;color:var(--text-secondary)">六維交叉驗證自動分級（S/A/B/C）、24小時監控13家同行反向誘盤，並生成每日 3 條精選過關</div>
+          <div style="font-size:13.5px;font-weight:800;color:var(--ios-amber)">龍帥 v3 · 自我進化長勝將軍 × 操盤手暗戰雷達</div>
+          <div style="font-size:12px;color:var(--text-secondary)">六維交叉驗證結合自動背景覆盤權重學習、24小時監控反向誘盤，生成每日 3 條過關</div>
         </div>
         <div class="summary-metrics">
           <div class="metric-block"><span class="metric-label">每日過關</span><span class="metric-val" style="color:var(--ios-amber)">${(state.overview.dailyParlays || []).length} 條</span></div>
@@ -655,6 +745,7 @@
     if (!container) return;
     const list = getFilteredMatches();
     renderModeSummaryBanner(list);
+    renderDragonLearningCard();
     renderDailyParlays();
 
     if (!list.length) {
@@ -785,7 +876,7 @@
 
     const report =
       window.FootballTraderAgent && detail
-        ? window.FootballTraderAgent.analyzeMatch(match, detail)
+        ? window.FootballTraderAgent.analyzeMatch(match, detail, state.overview?.dragonLearning || null)
         : match.agentReport;
 
     const statusBadge = isLive
@@ -881,6 +972,28 @@
       </div>`
       : '';
 
+    const pm = match.postMortem;
+    const postMortemBanner = pm
+      ? `
+      <section class="stage-box postmortem-box" aria-label="龍帥自動背景覆盤診斷">
+        <div class="stage-head" style="margin-bottom:6px">
+          <div class="stage-title">
+            <span class="dl-gen-pill">龍帥自動覆盤</span>
+            <span>${esc(pm.rootCauseTag)}</span>
+          </div>
+          <span class="dl-pm-cause ${pm.ahStatus === '命中' ? 'is-hit' : pm.ahStatus === '未中' ? 'is-miss' : 'is-push'}">
+            亞盤 ${esc(pm.ahStatus)} · 大細 ${esc(pm.ouStatus)} · 半大 ${esc(pm.htStatus)}
+          </span>
+        </div>
+        <p class="stage-summary-text" style="margin-bottom:6px">${esc(pm.lessonNote)}</p>
+        ${
+          pm.weightAdjustments && pm.weightAdjustments.length
+            ? `<div style="font-size:11.5px;color:var(--ios-amber)">權重自動微調：${esc(pm.weightAdjustments.join(' ｜ '))}</div>`
+            : ''
+        }
+      </section>`
+      : '';
+
     // Always-on 13-Bookmaker Trader Surveillance & Reverse-Manipulation Radar (Replaces manual Q&A!)
     const surveillanceHtml = surv
       ? `
@@ -959,11 +1072,13 @@
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
           <span class="tier-pill is-${esc(instP.tier || 'B')}">${esc(instP.tierLabel || '')}</span>
+          ${instP.learningGeneration ? `<span class="dl-gen-pill">v3 第 ${instP.learningGeneration} 代</span>` : ''}
           <span class="alignment-badge ${alignCls}">${esc(instP.alignmentStatus)}</span>
         </div>
       </div>
 
       ${settleBanner}
+      ${postMortemBanner}
 
       <div class="dual-stage-grid">
         <!-- Always-On 13-Bookmaker Trader Surveillance & Reverse Trap Radar -->

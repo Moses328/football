@@ -847,12 +847,21 @@
    * Upgraded v2.0 Dual-Stage Cross-Verified Analysis Engine
    * (長勝將軍 v2 六維交叉驗證 × 首席操盤手暗戰雷達 × 半大分析)
    */
-  function analyzeMatch(match, detail = null) {
+  function analyzeMatch(match, detail = null, learnedProfile = null) {
     const bk = summarizeBookmakers13(match.bookmakers13, match.odds);
     const fund = evaluateFundamentals(match, detail);
     const surveillance = analyzeTraderSurveillance(match, bk, fund);
     const homeName = match.homeHk || '主隊';
     const awayName = match.awayHk || '客隊';
+    const lw = (learnedProfile && learnedProfile.weights) || {};
+    const wSharp = num(lw.sharp) ?? 1.0;
+    const wCross = num(lw.crossMarket) ?? 1.0;
+    const wDrift = num(lw.drift) ?? 1.0;
+    const wRev = num(lw.reverseTrap) ?? 1.0;
+    const wFund = num(lw.fundamentals) ?? 1.0;
+    const wInit = num(lw.initAnchor) ?? 1.0;
+    const lgKey = match.leagueHkjc || match.leagueHk || '';
+    const leagueMod = (learnedProfile && learnedProfile.leagueModifiers && num(learnedProfile.leagueModifiers[lgKey])) ?? 1.0;
 
     // =========================================================================
     // STAGE 1: 【初預測】(Initial Prediction — Opening Cross-Verification)
@@ -993,16 +1002,32 @@
     const homeWaterDelta = bk.liveHomeWater - bk.openHomeWater;
     const euHomeProbShift = bk.liveConsensus1x2.pHome - bk.openConsensus1x2.pHome;
 
-    // 6-Dimension Weighted Cross-Verification Score
+    // 6-Dimension Learned-Weight Cross-Verification Score (龍帥 v3 動態權重)
     const dim1Sharp = (avg(bk.camps.sharp.ahShifts) ?? 0) * 1.85 + (bk.sharpLive1x2 ? (bk.sharpLive1x2.pHome - bk.liveConsensus1x2.pHome) * 4.5 : 0);
     const dim2CrossMarket = crossMarketEdgeHome * 0.95 + (liveAwayWater - liveHomeWater) * 1.45;
     const dim3Drift = clamp(lineDelta * 1.15 - homeWaterDelta * 1.8 + euHomeProbShift * 2.8, -0.85, 0.85);
-    const dim4ReverseAdjust = surveillance.ahCorrection; // Automatically corrects against retail fake traps!
+    const dim4ReverseAdjust = surveillance.ahCorrection;
     const dim5Fundamentals = fund.hasDeepIntel
       ? clamp((fund.rawFairHandicap - bk.liveLine) * 0.35 + fund.homeFormEdge * 0.3 + fund.injuryShift * 0.8, -0.55, 0.55)
       : 0;
+    const dim6InitAnchor = initHomeScore * 0.35;
 
-    let liveHomeScore = initHomeScore * 0.35 + dim1Sharp + dim2CrossMarket + dim3Drift + dim4ReverseAdjust + dim5Fundamentals;
+    const factorVector = {
+      sharp: Math.round(dim1Sharp * 1000) / 1000,
+      crossMarket: Math.round(dim2CrossMarket * 1000) / 1000,
+      drift: Math.round(dim3Drift * 1000) / 1000,
+      reverseTrap: Math.round(dim4ReverseAdjust * 1000) / 1000,
+      fundamentals: Math.round(dim5Fundamentals * 1000) / 1000,
+      initAnchor: Math.round(dim6InitAnchor * 1000) / 1000,
+    };
+
+    let liveHomeScore =
+      dim6InitAnchor * wInit +
+      dim1Sharp * wSharp +
+      dim2CrossMarket * wCross +
+      dim3Drift * wDrift +
+      dim4ReverseAdjust * wRev +
+      dim5Fundamentals * wFund;
 
     // Pinnacle & HKJC Sharp Confirmation
     let sharpConfirmNote = '';
@@ -1010,10 +1035,10 @@
       const pinDrop = pinBk.ah.liveHome - pinBk.ah.openHome;
       const pinMove = (num(pinBk.ah.liveLine) ?? 0) - (num(pinBk.ah.openLine) ?? 0);
       if (pinMove > 0 || pinDrop <= -0.04) {
-        liveHomeScore += 0.24;
+        liveHomeScore += 0.24 * wSharp;
         sharpConfirmNote = `平博聰明錢主水由 ${pinBk.ah.openHome.toFixed(2)} 壓低至 ${pinBk.ah.liveHome.toFixed(2)}，職業大資金力撐${homeName}`;
       } else if (pinMove < 0 || pinDrop >= 0.04) {
-        liveHomeScore -= 0.24;
+        liveHomeScore -= 0.24 * wSharp;
         sharpConfirmNote = `平博聰明錢壓低客水至 ${(pinBk.ah.liveAway || 0.88).toFixed(2)}，職業注碼站隊${awayName}`;
       }
     }
@@ -1025,10 +1050,10 @@
       const a0 = num(hkjcBk.eu.open[2]);
       const a1 = num(hkjcBk.eu.live[2]);
       if (h0 && h1 && h1 <= h0 - 0.07) {
-        liveHomeScore += 0.22;
+        liveHomeScore += 0.22 * wSharp;
         hkjcLiveNote = `香港馬會主勝由 ${h0.toFixed(2)} 急跌至 ${h1.toFixed(2)}，足智彩臨場主動防主`;
       } else if (a0 && a1 && a1 <= a0 - 0.07) {
-        liveHomeScore -= 0.22;
+        liveHomeScore -= 0.22 * wSharp;
         hkjcLiveNote = `香港馬會客勝由 ${a0.toFixed(2)} 降至 ${a1.toFixed(2)}，足智彩收緊客勝防冷`;
       }
     }
@@ -1067,14 +1092,15 @@
     ];
     const agreeCount = crossChecks.filter((c) => c.pass).length;
 
-    // Disciplined Confidence & S/A/B/C Tiering (prevents low-quality bets from diluting win rate!)
+    // Disciplined Confidence & S/A/B/C Tiering (with Learned League Volatility Calibration)
     const rawConf =
-      52 +
-      Math.min(Math.abs(liveHomeScore) * 26, 22) +
-      (agreeCount - 3) * 4.5 +
-      (bk.activeCount >= 10 ? 5 : bk.activeCount >= 6 ? 2 : -6) +
-      (surveillance.ahTrapDetected ? 3 : 0) -
-      (bk.ahDispersion > 0.085 ? 6 : 0);
+      (52 +
+        Math.min(Math.abs(liveHomeScore) * 26, 22) +
+        (agreeCount - 3) * 4.5 +
+        (bk.activeCount >= 10 ? 5 : bk.activeCount >= 6 ? 2 : -6) +
+        (surveillance.ahTrapDetected ? 3 : 0) -
+        (bk.ahDispersion > 0.085 ? 6 : 0)) *
+      leagueMod;
     const liveConfidence = Math.round(clamp(rawConf, 53, 94));
 
     let tier = 'C';
@@ -1101,8 +1127,8 @@
       (liveUnderWater - liveOverWater) * 1.75 +
       (bk.liveOuLine - bk.openOuLine) * 1.25 +
       (bk.overDropCount - bk.underDropCount) * 0.07 +
-      fund.overTendency * 0.75 +
-      surveillance.ouCorrection * 1.45;
+      fund.overTendency * 0.75 * wFund +
+      surveillance.ouCorrection * 1.45 * wRev;
     if (isLive && liveStats && (liveStats.homeShotsOnTarget || 0) + (liveStats.awayShotsOnTarget || 0) >= 6) {
       liveOuScore += 0.3;
     }
@@ -1171,6 +1197,8 @@
       tierLabel,
       agreeCount,
       crossChecks,
+      factorVector,
+      learningGeneration: (learnedProfile && learnedProfile.generation) || 1,
       traderSignalTag,
       alignmentStatus,
       alignmentTone,
