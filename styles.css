@@ -108,6 +108,24 @@ body {
   box-shadow: var(--specular-top), var(--shadow-card);
 }
 
+.update-banner {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 130;
+  width: min(520px, calc(100vw - 24px));
+  padding: 10px 14px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border-color: rgba(10, 132, 255, 0.45);
+}
+
 .auto-toast {
   position: fixed;
   top: max(14px, env(safe-area-inset-top));
@@ -164,6 +182,7 @@ body {
   gap: 10px;
   min-width: 0;
   flex: 1 1 auto;
+  overflow: hidden;
 }
 
 .brand-icon {
@@ -202,13 +221,17 @@ body {
 }
 
 .version-chip {
+  appearance: none;
+  border: 1px solid rgba(10, 132, 255, 0.28);
+  font-family: inherit;
   font-size: 10.5px;
   font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 6px;
+  padding: 2px 7px;
+  border-radius: 7px;
   background: var(--ios-blue-soft);
   color: var(--ios-blue);
   flex-shrink: 0;
+  cursor: pointer;
 }
 
 .sync-caption {

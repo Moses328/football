@@ -27,6 +27,7 @@ jobs:
 
       - name: Export latest live_snapshot.js
         env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           MAX_DETAIL_MATCHES: ${{ inputs.max_detail_matches || '48' }}
         run: node scripts/export_snapshot.js
 

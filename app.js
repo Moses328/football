@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.0.0';
+  const APP_VERSION = '2.2.0';
   const AUTO_UPDATE_INTERVAL_SEC = 20;
 
   const state = {
@@ -164,17 +164,42 @@
     });
   }
 
-  async function checkAppVersion() {
+  let pendingNewVersion = '';
+
+  async function applyAppUpdate(targetVer) {
+    try {
+      if ('caches' in window) {
+        const keys = await window.caches.keys();
+        await Promise.all(keys.map((k) => window.caches.delete(k)));
+      }
+    } catch (_e) {
+      // ignore cache API errors
+    }
+    const baseUrl = window.location.origin + window.location.pathname;
+    const ver = targetVer || APP_VERSION;
+    window.location.replace(`${baseUrl}?v=${encodeURIComponent(ver)}&t=${Date.now()}`);
+  }
+
+  async function checkAppVersion(manual = false) {
     try {
       const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) return;
       const v = await res.json();
       if (v && v.version && v.version !== APP_VERSION) {
-        showAutoToast(`偵測到新版本 v${v.version}，正在自動載入最新介面…`);
-        setTimeout(() => window.location.reload(), 1600);
+        pendingNewVersion = v.version;
+        const banner = document.getElementById('app-update-banner');
+        const msg = document.getElementById('app-update-banner-msg');
+        if (msg) msg.textContent = `發現新版本 v${v.version}（目前 v${APP_VERSION}），自動更新程式中…`;
+        if (banner) banner.hidden = false;
+        if (state.autoUpdateEnabled || manual) {
+          setTimeout(() => applyAppUpdate(v.version), 1800);
+        }
+      } else if (manual) {
+        showAutoToast(`目前已經係最新版本 v${APP_VERSION}，正在刷新實盤數據…`);
+        fetchLiveOverview(true);
       }
     } catch (_e) {
-      // ignore offline/file protocol
+      if (manual) fetchLiveOverview(true);
     }
   }
 
@@ -229,6 +254,18 @@
 
   function startAutoUpdateLoop() {
     updateAutoToggleUi();
+    // Immediate version check on startup + whenever user switches back to the iOS PWA/Safari tab
+    checkAppVersion(false);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        checkAppVersion(false);
+        if (state.autoUpdateEnabled) fetchLiveOverview(false);
+      }
+    });
+    window.addEventListener('pageshow', (ev) => {
+      if (ev.persisted) checkAppVersion(false);
+    });
+
     setInterval(() => {
       if (!state.autoUpdateEnabled || document.hidden) return;
       state.autoCountdown -= 1;
@@ -240,8 +277,8 @@
     }, 1000);
 
     setInterval(() => {
-      if (!document.hidden) checkAppVersion();
-    }, 60000);
+      if (!document.hidden) checkAppVersion(false);
+    }, 30000);
   }
 
   function connectSseStream() {
@@ -1320,6 +1357,22 @@
         state.autoCountdown = AUTO_UPDATE_INTERVAL_SEC;
         updateAutoToggleUi();
         showAutoToast(state.autoUpdateEnabled ? '已開啟每 20 秒自動更新盤口與水位' : '已暫停自動更新');
+        return;
+      }
+
+      if (ev.target.closest('#app-version-chip')) {
+        checkAppVersion(true);
+        return;
+      }
+
+      if (ev.target.closest('#btn-apply-app-update')) {
+        applyAppUpdate(pendingNewVersion);
+        return;
+      }
+
+      if (ev.target.closest('#btn-dismiss-app-update')) {
+        const banner = document.getElementById('app-update-banner');
+        if (banner) banner.hidden = true;
         return;
       }
 
