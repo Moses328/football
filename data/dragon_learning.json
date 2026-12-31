@@ -1,7 +1,7 @@
 {
   "version": 3,
   "generation": 56,
-  "updatedAt": "2026-12-31 10:02:32 HKT",
+  "updatedAt": "2026-12-31 12:35:54 HKT",
   "weights": {
     "sharp": 1.075,
     "crossMarket": 0.855,
@@ -11,16 +11,16 @@
     "initAnchor": 1.58
   },
   "totals": {
-    "reviewedMatches": 166,
+    "reviewedMatches": 167,
     "ahHits": 91,
     "ahMisses": 55,
-    "ahPushes": 20,
+    "ahPushes": 21,
     "saHits": 38,
     "saMisses": 21,
     "ouHits": 85,
-    "ouMisses": 69,
+    "ouMisses": 70,
     "htHits": 79,
-    "htMisses": 70
+    "htMisses": 71
   },
   "leagueStats": {
     "千里甲": {
@@ -284,6 +284,11 @@
       "modifier": 1.12
     },
     "葡超": {
+      "hits": 0,
+      "misses": 0,
+      "modifier": 1
+    },
+    "哥斯甲附": {
       "hits": 0,
       "misses": 0,
       "modifier": 1
@@ -2257,6 +2262,24 @@
       "weightAdjustments": [],
       "reviewedAt": "2026-12-30 21:46:04 HKT"
     },
+    "3133647": {
+      "matchId": "3133647",
+      "league": "哥斯甲附",
+      "matchLabel": "肯塔吉內斯 vs 薩普里沙",
+      "score": "1-1",
+      "htScore": "0-1",
+      "tier": "S",
+      "predictedAh": "薩普里沙 平手 (0) @0.81",
+      "predictedOu": "即時細球 2/2.5 球 @0.88",
+      "predictedHt": "半細 0.5/1 球",
+      "ahStatus": "走水",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "盤口走水（平手退本）",
+      "lessonNote": "亞盤走水不計勝負；全場大細：未中，半大：未中。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 12:35:54 HKT"
+    },
     "3133661": {
       "matchId": "3133661",
       "league": "阿曼聯",
@@ -3370,6 +3393,24 @@
   },
   "recentPostMortems": [
     {
+      "matchId": "3133647",
+      "league": "哥斯甲附",
+      "matchLabel": "肯塔吉內斯 vs 薩普里沙",
+      "score": "1-1",
+      "htScore": "0-1",
+      "tier": "S",
+      "predictedAh": "薩普里沙 平手 (0) @0.81",
+      "predictedOu": "即時細球 2/2.5 球 @0.88",
+      "predictedHt": "半細 0.5/1 球",
+      "ahStatus": "走水",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "盤口走水（平手退本）",
+      "lessonNote": "亞盤走水不計勝負；全場大細：未中，半大：未中。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 12:35:54 HKT"
+    },
+    {
       "matchId": "3127429",
       "league": "牙買超",
       "matchLabel": "沃特豪斯 vs 查珀爾頓",
@@ -3899,27 +3940,6 @@
       "rootCauseTag": "盤口走水（平手退本）",
       "lessonNote": "亞盤走水不計勝負；全場大細：未中，半大：命中。",
       "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 05:46:03 HKT"
-    },
-    {
-      "matchId": "3004021",
-      "league": "英超",
-      "matchLabel": "水晶宮 vs 般尼茅夫",
-      "score": "0-2",
-      "htScore": "0-0",
-      "tier": "B",
-      "predictedAh": "水晶宮 受讓半球 (+0.5) @0.86",
-      "predictedOu": "即時大球 2.5/3 球 @0.85",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "未中",
-      "ouStatus": "未中",
-      "htStatus": "未中",
-      "rootCauseTag": "歐亞盤口脫節",
-      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.85→0.82，反向誘盤修正 0.79→0.82）。",
-      "weightAdjustments": [
-        "歐亞跨市場一致 0.85→0.82",
-        "反向誘盤修正 0.79→0.82"
-      ],
       "reviewedAt": "2026-12-31 05:46:03 HKT"
     }
   ]
