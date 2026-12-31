@@ -1,26 +1,26 @@
 {
   "version": 3,
   "generation": 59,
-  "updatedAt": "2026-12-31 18:29:40 HKT",
+  "updatedAt": "2026-12-31 19:13:01 HKT",
   "weights": {
     "sharp": 1.09,
-    "crossMarket": 0.824,
+    "crossMarket": 0.849,
     "drift": 1.105,
     "reverseTrap": 0.816,
     "fundamentals": 0.636,
-    "initAnchor": 1.58
+    "initAnchor": 1.605
   },
   "totals": {
-    "reviewedMatches": 175,
-    "ahHits": 95,
+    "reviewedMatches": 176,
+    "ahHits": 96,
     "ahMisses": 58,
     "ahPushes": 22,
     "saHits": 39,
     "saMisses": 21,
     "ouHits": 88,
-    "ouMisses": 74,
+    "ouMisses": 75,
     "htHits": 82,
-    "htMisses": 76
+    "htMisses": 77
   },
   "leagueStats": {
     "千里甲": {
@@ -304,6 +304,11 @@
       "modifier": 1
     },
     "埃塞高女聯": {
+      "hits": 1,
+      "misses": 0,
+      "modifier": 1
+    },
+    "馬來A1聯": {
       "hits": 1,
       "misses": 0,
       "modifier": 1
@@ -2189,6 +2194,24 @@
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 04:24:39 HKT"
     },
+    "3130827": {
+      "matchId": "3130827",
+      "league": "馬來A1聯",
+      "matchLabel": "森美蘭B隊 vs 曼戎市",
+      "score": "1-1",
+      "htScore": "1-0",
+      "tier": "C",
+      "predictedAh": "曼戎市 受讓一球 (+1) @0.83",
+      "predictedOu": "即時大球 3/3.5 球 @0.73",
+      "predictedHt": "半大 1/1.5 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 19:13:01 HKT"
+    },
     "3133392": {
       "matchId": "3133392",
       "league": "球會友誼",
@@ -3560,6 +3583,24 @@
   },
   "recentPostMortems": [
     {
+      "matchId": "3130827",
+      "league": "馬來A1聯",
+      "matchLabel": "森美蘭B隊 vs 曼戎市",
+      "score": "1-1",
+      "htScore": "1-0",
+      "tier": "C",
+      "predictedAh": "曼戎市 受讓一球 (+1) @0.83",
+      "predictedOu": "即時大球 3/3.5 球 @0.73",
+      "predictedHt": "半大 1/1.5 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 19:13:01 HKT"
+    },
+    {
       "matchId": "3134143",
       "league": "印展聯U21",
       "matchLabel": "聯盟隊U21 vs 鑽石巖U21",
@@ -4096,24 +4137,6 @@
       "htStatus": "未中",
       "rootCauseTag": "盤口走水（平手退本）",
       "lessonNote": "亞盤走水不計勝負；全場大細：命中，半大：未中。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 05:46:03 HKT"
-    },
-    {
-      "matchId": "3002159",
-      "league": "蘇超",
-      "matchLabel": "聖莊士東 vs 赫斯",
-      "score": "0-0",
-      "htScore": "0-0",
-      "tier": "S",
-      "predictedAh": "聖莊士東 受讓一球 (+1) @0.88",
-      "predictedOu": "即時大球 3 球 @0.90",
-      "predictedHt": "半細 1/1.5 球",
-      "ahStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "命中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動、早盤初預測錨點 方向準確，已微幅強化權重。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 05:46:03 HKT"
     }
