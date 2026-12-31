@@ -1,26 +1,26 @@
 {
   "version": 3,
   "generation": 57,
-  "updatedAt": "2026-12-31 15:52:24 HKT",
+  "updatedAt": "2026-12-31 16:42:57 HKT",
   "weights": {
     "sharp": 1.097,
-    "crossMarket": 0.843,
-    "drift": 1.088,
+    "crossMarket": 0.868,
+    "drift": 1.113,
     "reverseTrap": 0.816,
     "fundamentals": 0.654,
     "initAnchor": 1.576
   },
   "totals": {
-    "reviewedMatches": 169,
-    "ahHits": 92,
+    "reviewedMatches": 171,
+    "ahHits": 93,
     "ahMisses": 56,
-    "ahPushes": 21,
+    "ahPushes": 22,
     "saHits": 39,
     "saMisses": 21,
     "ouHits": 86,
-    "ouMisses": 70,
+    "ouMisses": 72,
     "htHits": 81,
-    "htMisses": 71
+    "htMisses": 73
   },
   "leagueStats": {
     "千里甲": {
@@ -44,9 +44,9 @@
       "modifier": 1.011
     },
     "印德聯": {
-      "hits": 2,
+      "hits": 3,
       "misses": 0,
-      "modifier": 1
+      "modifier": 1.12
     },
     "泰聯盃": {
       "hits": 1,
@@ -296,6 +296,11 @@
     "印展聯U21": {
       "hits": 0,
       "misses": 1,
+      "modifier": 1
+    },
+    "埃塞高聯": {
+      "hits": 0,
+      "misses": 0,
       "modifier": 1
     }
   },
@@ -3432,9 +3437,81 @@
         "歐亞跨市場一致 0.85→0.82"
       ],
       "reviewedAt": "2026-12-31 14:34:43 HKT"
+    },
+    "3134097": {
+      "matchId": "3134097",
+      "league": "印德聯",
+      "matchLabel": "加瓦爾英雄FC vs 辛杜斯坦",
+      "score": "3-0",
+      "htScore": "0-0",
+      "tier": "B",
+      "predictedAh": "加瓦爾英雄FC 平手 (0) @0.82",
+      "predictedOu": "即時細球 2.5 球 @0.87",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 16:42:57 HKT"
+    },
+    "3134110": {
+      "matchId": "3134110",
+      "league": "埃塞高聯",
+      "matchLabel": "巴圖科特馬 vs 門格貝拉尚古爾",
+      "score": "0-0",
+      "htScore": "0-0",
+      "tier": "C",
+      "predictedAh": "巴圖科特馬 平手 (0) @0.77",
+      "predictedOu": "即時大球 2/2.5 球 @0.80",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "走水",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "盤口走水（平手退本）",
+      "lessonNote": "亞盤走水不計勝負；全場大細：未中，半大：未中。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 16:42:57 HKT"
     }
   },
   "recentPostMortems": [
+    {
+      "matchId": "3134097",
+      "league": "印德聯",
+      "matchLabel": "加瓦爾英雄FC vs 辛杜斯坦",
+      "score": "3-0",
+      "htScore": "0-0",
+      "tier": "B",
+      "predictedAh": "加瓦爾英雄FC 平手 (0) @0.82",
+      "predictedOu": "即時細球 2.5 球 @0.87",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 16:42:57 HKT"
+    },
+    {
+      "matchId": "3134110",
+      "league": "埃塞高聯",
+      "matchLabel": "巴圖科特馬 vs 門格貝拉尚古爾",
+      "score": "0-0",
+      "htScore": "0-0",
+      "tier": "C",
+      "predictedAh": "巴圖科特馬 平手 (0) @0.77",
+      "predictedOu": "即時大球 2/2.5 球 @0.80",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "走水",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "盤口走水（平手退本）",
+      "lessonNote": "亞盤走水不計勝負；全場大細：未中，半大：未中。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 16:42:57 HKT"
+    },
     {
       "matchId": "3071447",
       "league": "澳女聯",
@@ -3948,42 +4025,6 @@
       "htStatus": "命中",
       "rootCauseTag": "盤口走水（平手退本）",
       "lessonNote": "亞盤走水不計勝負；全場大細：未中，半大：命中。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 05:46:03 HKT"
-    },
-    {
-      "matchId": "3002154",
-      "league": "蘇超",
-      "matchLabel": "鴨巴甸 vs 馬瑟韋爾",
-      "score": "1-1",
-      "htScore": "1-1",
-      "tier": "S",
-      "predictedAh": "馬瑟韋爾 受讓平/半 (+0.25) @0.81",
-      "predictedOu": "即時細球 2.5/3 球 @0.91",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "命中",
-      "ouStatus": "命中",
-      "htStatus": "命中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：聰明錢基準、歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 05:46:03 HKT"
-    },
-    {
-      "matchId": "3004027",
-      "league": "英超",
-      "matchLabel": "紐卡素 vs 諾定咸森林",
-      "score": "2-2",
-      "htScore": "2-0",
-      "tier": "S",
-      "predictedAh": "紐卡素 讓平/半 (-0.25) @0.92",
-      "predictedOu": "即時細球 2.5/3 球 @0.87",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "未中",
-      "ouStatus": "未中",
-      "htStatus": "命中",
-      "rootCauseTag": "紅牌突發事件（豁免懲罰）",
-      "lessonNote": "比賽出現紅牌（主1/客0）打破賽前戰力平衡，屬不可控突發事件，系統保留現有權重避免過度擬合。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 05:46:03 HKT"
     }
