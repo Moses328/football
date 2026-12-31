@@ -1,26 +1,26 @@
 {
   "version": 3,
-  "generation": 57,
-  "updatedAt": "2026-12-31 17:33:28 HKT",
+  "generation": 59,
+  "updatedAt": "2026-12-31 18:29:40 HKT",
   "weights": {
-    "sharp": 1.097,
-    "crossMarket": 0.893,
-    "drift": 1.138,
+    "sharp": 1.09,
+    "crossMarket": 0.824,
+    "drift": 1.105,
     "reverseTrap": 0.816,
-    "fundamentals": 0.654,
-    "initAnchor": 1.601
+    "fundamentals": 0.636,
+    "initAnchor": 1.58
   },
   "totals": {
-    "reviewedMatches": 172,
-    "ahHits": 94,
-    "ahMisses": 56,
+    "reviewedMatches": 175,
+    "ahHits": 95,
+    "ahMisses": 58,
     "ahPushes": 22,
     "saHits": 39,
     "saMisses": 21,
-    "ouHits": 87,
-    "ouMisses": 72,
+    "ouHits": 88,
+    "ouMisses": 74,
     "htHits": 82,
-    "htMisses": 73
+    "htMisses": 76
   },
   "leagueStats": {
     "千里甲": {
@@ -60,7 +60,7 @@
     },
     "澳職": {
       "hits": 1,
-      "misses": 0,
+      "misses": 1,
       "modifier": 1
     },
     "國際友誼": {
@@ -294,9 +294,9 @@
       "modifier": 1
     },
     "印展聯U21": {
-      "hits": 0,
-      "misses": 1,
-      "modifier": 1
+      "hits": 1,
+      "misses": 2,
+      "modifier": 0.94
     },
     "埃塞高聯": {
       "hits": 0,
@@ -1290,6 +1290,28 @@
       "lessonNote": "命中覆盤：盤口與臨場走向一致，維持現有權重平衡。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-30 21:46:04 HKT"
+    },
+    "3041425": {
+      "matchId": "3041425",
+      "league": "澳職",
+      "matchLabel": "中岸水手 vs 墨爾本城",
+      "score": "2-5",
+      "htScore": "0-2",
+      "tier": "C",
+      "predictedAh": "中岸水手 受讓半/一 (+0.75) @0.89",
+      "predictedOu": "即時細球 2.5/3 球 @0.92",
+      "predictedHt": "半細 1/1.5 球",
+      "ahStatus": "未中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.89→0.86，聰明錢基準 1.10→1.12，反向誘盤修正 0.82→0.84）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 0.89→0.86",
+        "聰明錢基準 1.10→1.12",
+        "反向誘盤修正 0.82→0.84"
+      ],
+      "reviewedAt": "2026-12-31 18:29:40 HKT"
     },
     "3045680": {
       "matchId": "3045680",
@@ -3496,9 +3518,107 @@
       "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動、早盤初預測錨點 方向準確，已微幅強化權重。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 17:33:28 HKT"
+    },
+    "3134141": {
+      "matchId": "3134141",
+      "league": "印展聯U21",
+      "matchLabel": "亞當斯聯合SA U21 vs 奧迪沙U21",
+      "score": "2-0",
+      "htScore": "0-0",
+      "tier": "C",
+      "predictedAh": "奧迪沙U21 受讓半球 (+0.5) @0.84",
+      "predictedOu": "即時細球 3/3.5 球 @0.76",
+      "predictedHt": "半大 1/1.5 球",
+      "ahStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "未中",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.83→0.79）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 0.83→0.79"
+      ],
+      "reviewedAt": "2026-12-31 18:29:40 HKT"
+    },
+    "3134143": {
+      "matchId": "3134143",
+      "league": "印展聯U21",
+      "matchLabel": "聯盟隊U21 vs 鑽石巖U21",
+      "score": "0-0",
+      "htScore": "0-0",
+      "tier": "B",
+      "predictedAh": "聯盟隊U21 受讓半球 (+0.5) @0.78",
+      "predictedOu": "即時大球 2/2.5 球 @0.69",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 18:29:40 HKT"
     }
   },
   "recentPostMortems": [
+    {
+      "matchId": "3134143",
+      "league": "印展聯U21",
+      "matchLabel": "聯盟隊U21 vs 鑽石巖U21",
+      "score": "0-0",
+      "htScore": "0-0",
+      "tier": "B",
+      "predictedAh": "聯盟隊U21 受讓半球 (+0.5) @0.78",
+      "predictedOu": "即時大球 2/2.5 球 @0.69",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 18:29:40 HKT"
+    },
+    {
+      "matchId": "3134141",
+      "league": "印展聯U21",
+      "matchLabel": "亞當斯聯合SA U21 vs 奧迪沙U21",
+      "score": "2-0",
+      "htScore": "0-0",
+      "tier": "C",
+      "predictedAh": "奧迪沙U21 受讓半球 (+0.5) @0.84",
+      "predictedOu": "即時細球 3/3.5 球 @0.76",
+      "predictedHt": "半大 1/1.5 球",
+      "ahStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "未中",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.83→0.79）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 0.83→0.79"
+      ],
+      "reviewedAt": "2026-12-31 18:29:40 HKT"
+    },
+    {
+      "matchId": "3041425",
+      "league": "澳職",
+      "matchLabel": "中岸水手 vs 墨爾本城",
+      "score": "2-5",
+      "htScore": "0-2",
+      "tier": "C",
+      "predictedAh": "中岸水手 受讓半/一 (+0.75) @0.89",
+      "predictedOu": "即時細球 2.5/3 球 @0.92",
+      "predictedHt": "半細 1/1.5 球",
+      "ahStatus": "未中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.89→0.86，聰明錢基準 1.10→1.12，反向誘盤修正 0.82→0.84）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 0.89→0.86",
+        "聰明錢基準 1.10→1.12",
+        "反向誘盤修正 0.82→0.84"
+      ],
+      "reviewedAt": "2026-12-31 18:29:40 HKT"
+    },
     {
       "matchId": "3134113",
       "league": "埃塞高女聯",
@@ -3994,60 +4114,6 @@
       "htStatus": "命中",
       "rootCauseTag": "預測命中 · 強化有效因子",
       "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動、早盤初預測錨點 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 05:46:03 HKT"
-    },
-    {
-      "matchId": "3002158",
-      "league": "蘇超",
-      "matchLabel": "格拉斯哥流浪 vs 登地",
-      "score": "3-0",
-      "htScore": "2-0",
-      "tier": "B",
-      "predictedAh": "登地 受讓兩/兩半 (+2.25) @0.93",
-      "predictedOu": "即時大球 3.5 球 @0.89",
-      "predictedHt": "半細 1.5 球",
-      "ahStatus": "未中",
-      "ouStatus": "未中",
-      "htStatus": "未中",
-      "rootCauseTag": "紅牌突發事件（豁免懲罰）",
-      "lessonNote": "比賽出現紅牌（主0/客1）打破賽前戰力平衡，屬不可控突發事件，系統保留現有權重避免過度擬合。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 05:46:03 HKT"
-    },
-    {
-      "matchId": "3002157",
-      "league": "蘇超",
-      "matchLabel": "基馬諾克 vs 福克爾克",
-      "score": "2-1",
-      "htScore": "2-0",
-      "tier": "C",
-      "predictedAh": "基馬諾克 讓平/半 (-0.25) @0.88",
-      "predictedOu": "即時大球 2.5/3 球 @0.83",
-      "predictedHt": "半細 1/1.5 球",
-      "ahStatus": "命中",
-      "ouStatus": "命中",
-      "htStatus": "未中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、反向誘盤修正 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 05:46:03 HKT"
-    },
-    {
-      "matchId": "3002156",
-      "league": "蘇超",
-      "matchLabel": "喜百年 vs 聖美倫",
-      "score": "1-0",
-      "htScore": "1-0",
-      "tier": "C",
-      "predictedAh": "喜百年 讓半/一 (-0.75) @0.92",
-      "predictedOu": "即時細球 3 球 @0.87",
-      "predictedHt": "半細 1/1.5 球",
-      "ahStatus": "命中",
-      "ouStatus": "命中",
-      "htStatus": "命中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：聰明錢基準、反向誘盤修正、早盤初預測錨點 方向準確，已微幅強化權重。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 05:46:03 HKT"
     }
