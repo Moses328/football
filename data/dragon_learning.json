@@ -1,26 +1,26 @@
 {
   "version": 3,
-  "generation": 55,
-  "updatedAt": "2026-12-31 08:14:12 HKT",
+  "generation": 56,
+  "updatedAt": "2026-12-31 09:10:46 HKT",
   "weights": {
-    "sharp": 1.041,
-    "crossMarket": 0.903,
-    "drift": 1.032,
-    "reverseTrap": 0.83,
-    "fundamentals": 0.666,
-    "initAnchor": 1.604
+    "sharp": 1.05,
+    "crossMarket": 0.855,
+    "drift": 1.041,
+    "reverseTrap": 0.818,
+    "fundamentals": 0.656,
+    "initAnchor": 1.58
   },
   "totals": {
-    "reviewedMatches": 163,
-    "ahHits": 89,
-    "ahMisses": 54,
+    "reviewedMatches": 165,
+    "ahHits": 90,
+    "ahMisses": 55,
     "ahPushes": 20,
     "saHits": 38,
     "saMisses": 21,
     "ouHits": 84,
-    "ouMisses": 67,
+    "ouMisses": 69,
     "htHits": 78,
-    "htMisses": 69
+    "htMisses": 70
   },
   "leagueStats": {
     "千里甲": {
@@ -29,9 +29,9 @@
       "modifier": 1
     },
     "球會友誼": {
-      "hits": 6,
-      "misses": 2,
-      "modifier": 1.065
+      "hits": 7,
+      "misses": 3,
+      "modifier": 1.05
     },
     "澳女聯": {
       "hits": 1,
@@ -2147,6 +2147,24 @@
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 05:07:30 HKT"
     },
+    "3133395": {
+      "matchId": "3133395",
+      "league": "球會友誼",
+      "matchLabel": "阿拉皮拉卡 vs AA瓜拉尼",
+      "score": "6-0",
+      "htScore": "1-0",
+      "tier": "C",
+      "predictedAh": "阿拉皮拉卡 讓兩球 (-2) @0.85",
+      "predictedOu": "即時細球 3/3.5 球 @0.86",
+      "predictedHt": "半大 1/1.5 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：聰明錢基準、13家水位異動 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 09:10:46 HKT"
+    },
     "3133399": {
       "matchId": "3133399",
       "league": "球會友誼",
@@ -3185,6 +3203,26 @@
       ],
       "reviewedAt": "2026-12-31 07:04:27 HKT"
     },
+    "3133875": {
+      "matchId": "3133875",
+      "league": "球會友誼",
+      "matchLabel": "CS艾斯波迪渥 vs 阿拉皮里邮轮",
+      "score": "3-1",
+      "htScore": "1-0",
+      "tier": "B",
+      "predictedAh": "阿拉皮里邮轮 受讓半球 (+0.5) @0.84",
+      "predictedOu": "即時細球 2.5 球 @0.78",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "未中",
+      "ouStatus": "未中",
+      "htStatus": "走水",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.90→0.87）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 0.90→0.87"
+      ],
+      "reviewedAt": "2026-12-31 09:10:46 HKT"
+    },
     "3133876": {
       "matchId": "3133876",
       "league": "球會友誼",
@@ -3313,6 +3351,44 @@
     }
   },
   "recentPostMortems": [
+    {
+      "matchId": "3133875",
+      "league": "球會友誼",
+      "matchLabel": "CS艾斯波迪渥 vs 阿拉皮里邮轮",
+      "score": "3-1",
+      "htScore": "1-0",
+      "tier": "B",
+      "predictedAh": "阿拉皮里邮轮 受讓半球 (+0.5) @0.84",
+      "predictedOu": "即時細球 2.5 球 @0.78",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "未中",
+      "ouStatus": "未中",
+      "htStatus": "走水",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.90→0.87）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 0.90→0.87"
+      ],
+      "reviewedAt": "2026-12-31 09:10:46 HKT"
+    },
+    {
+      "matchId": "3133395",
+      "league": "球會友誼",
+      "matchLabel": "阿拉皮拉卡 vs AA瓜拉尼",
+      "score": "6-0",
+      "htScore": "1-0",
+      "tier": "C",
+      "predictedAh": "阿拉皮拉卡 讓兩球 (-2) @0.85",
+      "predictedOu": "即時細球 3/3.5 球 @0.86",
+      "predictedHt": "半大 1/1.5 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：聰明錢基準、13家水位異動 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 09:10:46 HKT"
+    },
     {
       "matchId": "3133877",
       "league": "球會友誼",
@@ -3827,42 +3903,6 @@
       "lessonNote": "比賽出現紅牌（主1/客0）打破賽前戰力平衡，屬不可控突發事件，系統保留現有權重避免過度擬合。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 05:46:03 HKT"
-    },
-    {
-      "matchId": "3078792",
-      "league": "西丁",
-      "matchLabel": "比扎納 vs 卡斯特洛",
-      "score": "1-1",
-      "htScore": "0-1",
-      "tier": "B",
-      "predictedAh": "卡斯特洛 受讓一球 (+1) @0.86",
-      "predictedOu": "即時大球 2.5/3 球 @0.86",
-      "predictedHt": "半細 1/1.5 球",
-      "ahStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "命中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：聰明錢基準、歐亞跨市場一致 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 05:07:30 HKT"
-    },
-    {
-      "matchId": "3133394",
-      "league": "球會友誼",
-      "matchLabel": "森柏歐(中) vs 馬拉尼昂",
-      "score": "0-0",
-      "htScore": "0-0",
-      "tier": "B",
-      "predictedAh": "森柏歐(中) 受讓平/半 (+0.25) @0.84",
-      "predictedOu": "即時大球 2 球 @0.85",
-      "predictedHt": "半大 0.5/1 球（穩健）",
-      "ahStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "未中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 05:07:30 HKT"
     }
   ]
 }
