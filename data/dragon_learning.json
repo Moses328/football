@@ -1,25 +1,25 @@
 {
   "version": 3,
-  "generation": 56,
-  "updatedAt": "2026-12-31 12:35:54 HKT",
+  "generation": 57,
+  "updatedAt": "2026-12-31 14:34:43 HKT",
   "weights": {
-    "sharp": 1.075,
-    "crossMarket": 0.855,
-    "drift": 1.066,
-    "reverseTrap": 0.818,
-    "fundamentals": 0.656,
-    "initAnchor": 1.58
+    "sharp": 1.072,
+    "crossMarket": 0.818,
+    "drift": 1.063,
+    "reverseTrap": 0.816,
+    "fundamentals": 0.654,
+    "initAnchor": 1.576
   },
   "totals": {
-    "reviewedMatches": 167,
+    "reviewedMatches": 168,
     "ahHits": 91,
-    "ahMisses": 55,
+    "ahMisses": 56,
     "ahPushes": 21,
     "saHits": 38,
     "saMisses": 21,
     "ouHits": 85,
     "ouMisses": 70,
-    "htHits": 79,
+    "htHits": 80,
     "htMisses": 71
   },
   "leagueStats": {
@@ -291,6 +291,11 @@
     "哥斯甲附": {
       "hits": 0,
       "misses": 0,
+      "modifier": 1
+    },
+    "印展聯U21": {
+      "hits": 0,
+      "misses": 1,
       "modifier": 1
     }
   },
@@ -3389,9 +3394,49 @@
       "lessonNote": "命中覆盤：盤口與臨場走向一致，維持現有權重平衡。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-30 21:46:04 HKT"
+    },
+    "3134096": {
+      "matchId": "3134096",
+      "league": "印展聯U21",
+      "matchLabel": "比達納加爾U21 vs 旁遮普U21",
+      "score": "0-3",
+      "htScore": "0-2",
+      "tier": "C",
+      "predictedAh": "比達納加爾U21 受讓一/球半 (+1.25) @0.92",
+      "predictedOu": "即時大球 3 球 @0.75",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "未中",
+      "ouStatus": "走水",
+      "htStatus": "命中",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.85→0.82）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 0.85→0.82"
+      ],
+      "reviewedAt": "2026-12-31 14:34:43 HKT"
     }
   },
   "recentPostMortems": [
+    {
+      "matchId": "3134096",
+      "league": "印展聯U21",
+      "matchLabel": "比達納加爾U21 vs 旁遮普U21",
+      "score": "0-3",
+      "htScore": "0-2",
+      "tier": "C",
+      "predictedAh": "比達納加爾U21 受讓一/球半 (+1.25) @0.92",
+      "predictedOu": "即時大球 3 球 @0.75",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "未中",
+      "ouStatus": "走水",
+      "htStatus": "命中",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.85→0.82）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 0.85→0.82"
+      ],
+      "reviewedAt": "2026-12-31 14:34:43 HKT"
+    },
     {
       "matchId": "3133647",
       "league": "哥斯甲附",
@@ -3921,24 +3966,6 @@
       "htStatus": "命中",
       "rootCauseTag": "預測命中 · 強化有效因子",
       "lessonNote": "命中覆盤：聰明錢基準、歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 05:46:03 HKT"
-    },
-    {
-      "matchId": "3004023",
-      "league": "英超",
-      "matchLabel": "富咸 vs 阿仙奴",
-      "score": "1-2",
-      "htScore": "1-2",
-      "tier": "B",
-      "predictedAh": "阿仙奴 讓一球 (-1) @0.90",
-      "predictedOu": "即時細球 2.5/3 球 @0.89",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "走水",
-      "ouStatus": "未中",
-      "htStatus": "命中",
-      "rootCauseTag": "盤口走水（平手退本）",
-      "lessonNote": "亞盤走水不計勝負；全場大細：未中，半大：命中。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 05:46:03 HKT"
     }
