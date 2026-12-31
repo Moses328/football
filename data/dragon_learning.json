@@ -1,25 +1,25 @@
 {
   "version": 3,
   "generation": 78,
-  "updatedAt": "2027-01-01 03:14:20 HKT",
+  "updatedAt": "2027-01-01 03:53:06 HKT",
   "weights": {
-    "sharp": 1.13,
-    "crossMarket": 0.771,
-    "drift": 1.314,
+    "sharp": 1.155,
+    "crossMarket": 0.821,
+    "drift": 1.339,
     "reverseTrap": 0.716,
     "fundamentals": 0.55,
     "initAnchor": 1.65
   },
   "totals": {
-    "reviewedMatches": 225,
-    "ahHits": 125,
+    "reviewedMatches": 227,
+    "ahHits": 127,
     "ahMisses": 77,
     "ahPushes": 23,
-    "saHits": 46,
+    "saHits": 48,
     "saMisses": 23,
-    "ouHits": 111,
-    "ouMisses": 97,
-    "htHits": 108,
+    "ouHits": 112,
+    "ouMisses": 98,
+    "htHits": 110,
     "htMisses": 94
   },
   "leagueStats": {
@@ -254,7 +254,7 @@
       "modifier": 1
     },
     "以丙": {
-      "hits": 3,
+      "hits": 4,
       "misses": 0,
       "modifier": 1.12
     },
@@ -362,6 +362,11 @@
       "hits": 2,
       "misses": 2,
       "modifier": 0.99
+    },
+    "桑給盃": {
+      "hits": 1,
+      "misses": 0,
+      "modifier": 1
     }
   },
   "reviewedIds": {
@@ -4373,6 +4378,24 @@
       "weightAdjustments": [],
       "reviewedAt": "2027-01-01 03:14:20 HKT"
     },
+    "3134108": {
+      "matchId": "3134108",
+      "league": "以丙",
+      "matchLabel": "馬卡比阿什凱隆 vs SC拉姆拉",
+      "score": "2-3",
+      "htScore": "1-1",
+      "tier": "A",
+      "predictedAh": "馬卡比阿什凱隆 受讓兩球 (+2) @0.83",
+      "predictedOu": "即時大球 3/3.5 球 @0.73",
+      "predictedHt": "半大 1/1.5 球",
+      "ahStatus": "命中",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-01 03:53:06 HKT"
+    },
     "3134110": {
       "matchId": "3134110",
       "league": "埃塞高聯",
@@ -4511,6 +4534,24 @@
       ],
       "reviewedAt": "2027-01-01 02:21:04 HKT"
     },
+    "3134118": {
+      "matchId": "3134118",
+      "league": "桑給盃",
+      "matchLabel": "米蘭德戈 vs 馬舒賈足球俱樂部",
+      "score": "1-2",
+      "htScore": "1-0",
+      "tier": "A",
+      "predictedAh": "馬舒賈足球俱樂部 讓半/一 (-0.75) @0.92",
+      "predictedOu": "即時細球 2/2.5 球 @0.82",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：聰明錢基準、歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-01 03:53:06 HKT"
+    },
     "3134141": {
       "matchId": "3134141",
       "league": "印展聯U21",
@@ -4551,6 +4592,42 @@
     }
   },
   "recentPostMortems": [
+    {
+      "matchId": "3134108",
+      "league": "以丙",
+      "matchLabel": "馬卡比阿什凱隆 vs SC拉姆拉",
+      "score": "2-3",
+      "htScore": "1-1",
+      "tier": "A",
+      "predictedAh": "馬卡比阿什凱隆 受讓兩球 (+2) @0.83",
+      "predictedOu": "即時大球 3/3.5 球 @0.73",
+      "predictedHt": "半大 1/1.5 球",
+      "ahStatus": "命中",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-01 03:53:06 HKT"
+    },
+    {
+      "matchId": "3134118",
+      "league": "桑給盃",
+      "matchLabel": "米蘭德戈 vs 馬舒賈足球俱樂部",
+      "score": "1-2",
+      "htScore": "1-0",
+      "tier": "A",
+      "predictedAh": "馬舒賈足球俱樂部 讓半/一 (-0.75) @0.92",
+      "predictedOu": "即時細球 2/2.5 球 @0.82",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：聰明錢基準、歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-01 03:53:06 HKT"
+    },
     {
       "matchId": "3134091",
       "league": "毛里甲",
@@ -5072,44 +5149,6 @@
       "rootCauseTag": "盤口走水（平手退本）",
       "lessonNote": "亞盤走水不計勝負；全場大細：命中，半大：走水。",
       "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 23:28:15 HKT"
-    },
-    {
-      "matchId": "3047077",
-      "league": "沙地聯",
-      "matchLabel": "伊蒂法克 vs 艾費哈",
-      "score": "2-1",
-      "htScore": "1-0",
-      "tier": "A",
-      "predictedAh": "伊蒂法克 讓半球 (-0.5) @0.91",
-      "predictedOu": "即時大球 2.5/3 球 @0.80",
-      "predictedHt": "半細 1/1.5 球",
-      "ahStatus": "命中",
-      "ouStatus": "命中",
-      "htStatus": "命中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：聰明錢基準、13家水位異動、早盤初預測錨點 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 23:28:15 HKT"
-    },
-    {
-      "matchId": "3134088",
-      "league": "約盾盃U21",
-      "matchLabel": "巴卡U21 vs 阿洛頓U21",
-      "score": "2-1",
-      "htScore": "0-0",
-      "tier": "C",
-      "predictedAh": "阿洛頓U21 讓半/一 (-0.75) @0.83",
-      "predictedOu": "即時大球 3 球 @0.80",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "未中",
-      "ouStatus": "走水",
-      "htStatus": "未中",
-      "rootCauseTag": "歐亞盤口脫節",
-      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.79→0.75）。",
-      "weightAdjustments": [
-        "歐亞跨市場一致 0.79→0.75"
-      ],
       "reviewedAt": "2026-12-31 23:28:15 HKT"
     }
   ]
