@@ -1,25 +1,25 @@
 {
   "version": 3,
   "generation": 57,
-  "updatedAt": "2026-12-31 16:42:57 HKT",
+  "updatedAt": "2026-12-31 17:33:28 HKT",
   "weights": {
     "sharp": 1.097,
-    "crossMarket": 0.868,
-    "drift": 1.113,
+    "crossMarket": 0.893,
+    "drift": 1.138,
     "reverseTrap": 0.816,
     "fundamentals": 0.654,
-    "initAnchor": 1.576
+    "initAnchor": 1.601
   },
   "totals": {
-    "reviewedMatches": 171,
-    "ahHits": 93,
+    "reviewedMatches": 172,
+    "ahHits": 94,
     "ahMisses": 56,
     "ahPushes": 22,
     "saHits": 39,
     "saMisses": 21,
-    "ouHits": 86,
+    "ouHits": 87,
     "ouMisses": 72,
-    "htHits": 81,
+    "htHits": 82,
     "htMisses": 73
   },
   "leagueStats": {
@@ -300,6 +300,11 @@
     },
     "埃塞高聯": {
       "hits": 0,
+      "misses": 0,
+      "modifier": 1
+    },
+    "埃塞高女聯": {
+      "hits": 1,
       "misses": 0,
       "modifier": 1
     }
@@ -3473,9 +3478,45 @@
       "lessonNote": "亞盤走水不計勝負；全場大細：未中，半大：未中。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 16:42:57 HKT"
+    },
+    "3134113": {
+      "matchId": "3134113",
+      "league": "埃塞高女聯",
+      "matchLabel": "科斯FC女足 vs 凱杜斯喬吉斯女足",
+      "score": "3-0",
+      "htScore": "1-0",
+      "tier": "B",
+      "predictedAh": "科斯FC女足 讓一球 (-1) @0.81",
+      "predictedOu": "即時大球 2/2.5 球 @0.81",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 17:33:28 HKT"
     }
   },
   "recentPostMortems": [
+    {
+      "matchId": "3134113",
+      "league": "埃塞高女聯",
+      "matchLabel": "科斯FC女足 vs 凱杜斯喬吉斯女足",
+      "score": "3-0",
+      "htScore": "1-0",
+      "tier": "B",
+      "predictedAh": "科斯FC女足 讓一球 (-1) @0.81",
+      "predictedOu": "即時大球 2/2.5 球 @0.81",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 17:33:28 HKT"
+    },
     {
       "matchId": "3134097",
       "league": "印德聯",
@@ -4007,24 +4048,6 @@
       "htStatus": "命中",
       "rootCauseTag": "預測命中 · 強化有效因子",
       "lessonNote": "命中覆盤：聰明錢基準、反向誘盤修正、早盤初預測錨點 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 05:46:03 HKT"
-    },
-    {
-      "matchId": "3002155",
-      "league": "蘇超",
-      "matchLabel": "登地聯 vs 些路迪",
-      "score": "1-2",
-      "htScore": "1-1",
-      "tier": "A",
-      "predictedAh": "登地聯 受讓一/球半 (+1.25) @0.88",
-      "predictedOu": "即時大球 3.5 球 @0.87",
-      "predictedHt": "半大 1.5 球",
-      "ahStatus": "走水",
-      "ouStatus": "未中",
-      "htStatus": "命中",
-      "rootCauseTag": "盤口走水（平手退本）",
-      "lessonNote": "亞盤走水不計勝負；全場大細：未中，半大：命中。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 05:46:03 HKT"
     }
