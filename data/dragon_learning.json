@@ -1,25 +1,25 @@
 {
   "version": 3,
-  "generation": 59,
-  "updatedAt": "2026-12-31 19:13:01 HKT",
+  "generation": 60,
+  "updatedAt": "2026-12-31 20:37:05 HKT",
   "weights": {
-    "sharp": 1.09,
-    "crossMarket": 0.849,
-    "drift": 1.105,
-    "reverseTrap": 0.816,
-    "fundamentals": 0.636,
-    "initAnchor": 1.605
+    "sharp": 1.078,
+    "crossMarket": 0.84,
+    "drift": 1.058,
+    "reverseTrap": 0.807,
+    "fundamentals": 0.629,
+    "initAnchor": 1.588
   },
   "totals": {
-    "reviewedMatches": 176,
+    "reviewedMatches": 177,
     "ahHits": 96,
-    "ahMisses": 58,
+    "ahMisses": 59,
     "ahPushes": 22,
     "saHits": 39,
     "saMisses": 21,
     "ouHits": 88,
-    "ouMisses": 75,
-    "htHits": 82,
+    "ouMisses": 76,
+    "htHits": 83,
     "htMisses": 77
   },
   "leagueStats": {
@@ -300,7 +300,7 @@
     },
     "埃塞高聯": {
       "hits": 0,
-      "misses": 0,
+      "misses": 1,
       "modifier": 1
     },
     "埃塞高女聯": {
@@ -3506,6 +3506,26 @@
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 16:42:57 HKT"
     },
+    "3134098": {
+      "matchId": "3134098",
+      "league": "埃塞高聯",
+      "matchLabel": "利德塔次城 vs 亞的斯克特馬",
+      "score": "1-2",
+      "htScore": "1-1",
+      "tier": "B",
+      "predictedAh": "利德塔次城 讓平/半 (-0.25) @0.77",
+      "predictedOu": "即時細球 2/2.5 球 @0.78",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "未中",
+      "ouStatus": "未中",
+      "htStatus": "命中",
+      "rootCauseTag": "臨場追水過熱陷阱",
+      "lessonNote": "覆盤錯因：臨場水位急跌屬散戶追熱假象，已下調「13家水位異動」權重並提升反方向有效因子（13家水位異動 1.10→1.07）。",
+      "weightAdjustments": [
+        "13家水位異動 1.10→1.07"
+      ],
+      "reviewedAt": "2026-12-31 20:37:05 HKT"
+    },
     "3134110": {
       "matchId": "3134110",
       "league": "埃塞高聯",
@@ -3582,6 +3602,26 @@
     }
   },
   "recentPostMortems": [
+    {
+      "matchId": "3134098",
+      "league": "埃塞高聯",
+      "matchLabel": "利德塔次城 vs 亞的斯克特馬",
+      "score": "1-2",
+      "htScore": "1-1",
+      "tier": "B",
+      "predictedAh": "利德塔次城 讓平/半 (-0.25) @0.77",
+      "predictedOu": "即時細球 2/2.5 球 @0.78",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "未中",
+      "ouStatus": "未中",
+      "htStatus": "命中",
+      "rootCauseTag": "臨場追水過熱陷阱",
+      "lessonNote": "覆盤錯因：臨場水位急跌屬散戶追熱假象，已下調「13家水位異動」權重並提升反方向有效因子（13家水位異動 1.10→1.07）。",
+      "weightAdjustments": [
+        "13家水位異動 1.10→1.07"
+      ],
+      "reviewedAt": "2026-12-31 20:37:05 HKT"
+    },
     {
       "matchId": "3130827",
       "league": "馬來A1聯",
@@ -4120,24 +4160,6 @@
       "weightAdjustments": [
         "13家水位異動 1.07→1.01"
       ],
-      "reviewedAt": "2026-12-31 05:46:03 HKT"
-    },
-    {
-      "matchId": "3011692",
-      "league": "北愛超",
-      "matchLabel": "卡域克流浪 vs 格倫杜蘭",
-      "score": "2-2",
-      "htScore": "2-2",
-      "tier": "B",
-      "predictedAh": "格倫杜蘭 平手 (0) @0.80",
-      "predictedOu": "即時大球 2.5/3 球 @0.75",
-      "predictedHt": "半細 1/1.5 球",
-      "ahStatus": "走水",
-      "ouStatus": "命中",
-      "htStatus": "未中",
-      "rootCauseTag": "盤口走水（平手退本）",
-      "lessonNote": "亞盤走水不計勝負；全場大細：命中，半大：未中。",
-      "weightAdjustments": [],
       "reviewedAt": "2026-12-31 05:46:03 HKT"
     }
   ]
