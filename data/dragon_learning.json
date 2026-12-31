@@ -1,26 +1,26 @@
 {
   "version": 3,
-  "generation": 54,
-  "updatedAt": "2026-12-31 07:42:35 HKT",
+  "generation": 55,
+  "updatedAt": "2026-12-31 08:14:12 HKT",
   "weights": {
-    "sharp": 1.015,
-    "crossMarket": 0.932,
-    "drift": 1.006,
-    "reverseTrap": 0.829,
+    "sharp": 1.041,
+    "crossMarket": 0.903,
+    "drift": 1.032,
+    "reverseTrap": 0.83,
     "fundamentals": 0.666,
-    "initAnchor": 1.603
+    "initAnchor": 1.604
   },
   "totals": {
-    "reviewedMatches": 161,
-    "ahHits": 88,
-    "ahMisses": 53,
+    "reviewedMatches": 163,
+    "ahHits": 89,
+    "ahMisses": 54,
     "ahPushes": 20,
-    "saHits": 37,
-    "saMisses": 20,
-    "ouHits": 83,
-    "ouMisses": 66,
-    "htHits": 77,
-    "htMisses": 68
+    "saHits": 38,
+    "saMisses": 21,
+    "ouHits": 84,
+    "ouMisses": 67,
+    "htHits": 78,
+    "htMisses": 69
   },
   "leagueStats": {
     "千里甲": {
@@ -29,9 +29,9 @@
       "modifier": 1
     },
     "球會友誼": {
-      "hits": 5,
-      "misses": 1,
-      "modifier": 1.09
+      "hits": 6,
+      "misses": 2,
+      "modifier": 1.065
     },
     "澳女聯": {
       "hits": 1,
@@ -3145,6 +3145,26 @@
       "weightAdjustments": [],
       "reviewedAt": "2026-12-30 21:46:04 HKT"
     },
+    "3133873": {
+      "matchId": "3133873",
+      "league": "球會友誼",
+      "matchLabel": "伊斯特里拉 vs 費羅維里亞ES",
+      "score": "0-0",
+      "htScore": "0-0",
+      "tier": "S",
+      "predictedAh": "費羅維里亞ES 讓平/半 (-0.25) @0.85",
+      "predictedOu": "即時大球 2.5 球 @0.85",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "未中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.93→0.88）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 0.93→0.88"
+      ],
+      "reviewedAt": "2026-12-31 08:14:12 HKT"
+    },
     "3133874": {
       "matchId": "3133874",
       "league": "球會友誼",
@@ -3182,6 +3202,24 @@
       "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 04:24:39 HKT"
+    },
+    "3133877": {
+      "matchId": "3133877",
+      "league": "球會友誼",
+      "matchLabel": "ABC納泰 vs 坎派恩斯",
+      "score": "2-0",
+      "htScore": "2-0",
+      "tier": "A",
+      "predictedAh": "ABC納泰 讓半/一 (-0.75) @0.88",
+      "predictedOu": "即時細球 2.5 球 @0.83",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "命中",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：聰明錢基準、歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 08:14:12 HKT"
     },
     "3134081": {
       "matchId": "3134081",
@@ -3275,6 +3313,44 @@
     }
   },
   "recentPostMortems": [
+    {
+      "matchId": "3133877",
+      "league": "球會友誼",
+      "matchLabel": "ABC納泰 vs 坎派恩斯",
+      "score": "2-0",
+      "htScore": "2-0",
+      "tier": "A",
+      "predictedAh": "ABC納泰 讓半/一 (-0.75) @0.88",
+      "predictedOu": "即時細球 2.5 球 @0.83",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "命中",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：聰明錢基準、歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 08:14:12 HKT"
+    },
+    {
+      "matchId": "3133873",
+      "league": "球會友誼",
+      "matchLabel": "伊斯特里拉 vs 費羅維里亞ES",
+      "score": "0-0",
+      "htScore": "0-0",
+      "tier": "S",
+      "predictedAh": "費羅維里亞ES 讓平/半 (-0.25) @0.85",
+      "predictedOu": "即時大球 2.5 球 @0.85",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "未中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.93→0.88）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 0.93→0.88"
+      ],
+      "reviewedAt": "2026-12-31 08:14:12 HKT"
+    },
     {
       "matchId": "3133399",
       "league": "球會友誼",
@@ -3786,48 +3862,6 @@
       "rootCauseTag": "預測命中 · 強化有效因子",
       "lessonNote": "命中覆盤：歐亞跨市場一致 方向準確，已微幅強化權重。",
       "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 05:07:30 HKT"
-    },
-    {
-      "matchId": "3056816",
-      "league": "阿爾甲",
-      "matchLabel": "貝魯扎達 vs CS康桑汰",
-      "score": "1-1",
-      "htScore": "0-0",
-      "tier": "C",
-      "predictedAh": "貝魯扎達 讓一球 (-1) @0.80",
-      "predictedOu": "即時細球 2/2.5 球 @0.75",
-      "predictedHt": "半大 0.5/1 球（穩健）",
-      "ahStatus": "未中",
-      "ouStatus": "走水",
-      "htStatus": "未中",
-      "rootCauseTag": "歐亞盤口脫節",
-      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.85→0.81，聰明錢基準 0.99→1.01，13家水位異動 1.03→1.06）。",
-      "weightAdjustments": [
-        "歐亞跨市場一致 0.85→0.81",
-        "聰明錢基準 0.99→1.01",
-        "13家水位異動 1.03→1.06"
-      ],
-      "reviewedAt": "2026-12-31 05:07:30 HKT"
-    },
-    {
-      "matchId": "3001693",
-      "league": "以超",
-      "matchLabel": "特拉維夫馬卡比 vs 貝爾謝巴工人",
-      "score": "3-1",
-      "htScore": "2-1",
-      "tier": "A",
-      "predictedAh": "貝爾謝巴工人 受讓半/一 (+0.75) @0.87",
-      "predictedOu": "即時大球 3/3.5 球 @0.90",
-      "predictedHt": "半大 1/1.5 球",
-      "ahStatus": "未中",
-      "ouStatus": "命中",
-      "htStatus": "命中",
-      "rootCauseTag": "歐亞盤口脫節",
-      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.91→0.86）。",
-      "weightAdjustments": [
-        "歐亞跨市場一致 0.91→0.86"
-      ],
       "reviewedAt": "2026-12-31 05:07:30 HKT"
     }
   ]
