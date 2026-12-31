@@ -1,25 +1,25 @@
 {
   "version": 3,
   "generation": 57,
-  "updatedAt": "2026-12-31 14:34:43 HKT",
+  "updatedAt": "2026-12-31 15:52:24 HKT",
   "weights": {
-    "sharp": 1.072,
-    "crossMarket": 0.818,
-    "drift": 1.063,
+    "sharp": 1.097,
+    "crossMarket": 0.843,
+    "drift": 1.088,
     "reverseTrap": 0.816,
     "fundamentals": 0.654,
     "initAnchor": 1.576
   },
   "totals": {
-    "reviewedMatches": 168,
-    "ahHits": 91,
+    "reviewedMatches": 169,
+    "ahHits": 92,
     "ahMisses": 56,
     "ahPushes": 21,
-    "saHits": 38,
+    "saHits": 39,
     "saMisses": 21,
-    "ouHits": 85,
+    "ouHits": 86,
     "ouMisses": 70,
-    "htHits": 80,
+    "htHits": 81,
     "htMisses": 71
   },
   "leagueStats": {
@@ -34,7 +34,7 @@
       "modifier": 1.05
     },
     "澳女聯": {
-      "hits": 1,
+      "hits": 2,
       "misses": 0,
       "modifier": 1
     },
@@ -1410,6 +1410,24 @@
       "lessonNote": "命中覆盤：盤口與臨場走向一致，維持現有權重平衡。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-30 21:46:04 HKT"
+    },
+    "3071447": {
+      "matchId": "3071447",
+      "league": "澳女聯",
+      "matchLabel": "中岸水手女足 vs 墨爾本城女足",
+      "score": "0-1",
+      "htScore": "0-0",
+      "tier": "S",
+      "predictedAh": "墨爾本城女足 讓半/一 (-0.75) @0.87",
+      "predictedOu": "即時細球 2.5 球 @0.86",
+      "predictedHt": "半細 1 球",
+      "ahStatus": "命中",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：聰明錢基準、歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 15:52:24 HKT"
     },
     "3072020": {
       "matchId": "3072020",
@@ -3418,6 +3436,24 @@
   },
   "recentPostMortems": [
     {
+      "matchId": "3071447",
+      "league": "澳女聯",
+      "matchLabel": "中岸水手女足 vs 墨爾本城女足",
+      "score": "0-1",
+      "htScore": "0-0",
+      "tier": "S",
+      "predictedAh": "墨爾本城女足 讓半/一 (-0.75) @0.87",
+      "predictedOu": "即時細球 2.5 球 @0.86",
+      "predictedHt": "半細 1 球",
+      "ahStatus": "命中",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：聰明錢基準、歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2026-12-31 15:52:24 HKT"
+    },
+    {
       "matchId": "3134096",
       "league": "印展聯U21",
       "matchLabel": "比達納加爾U21 vs 旁遮普U21",
@@ -3948,24 +3984,6 @@
       "htStatus": "命中",
       "rootCauseTag": "紅牌突發事件（豁免懲罰）",
       "lessonNote": "比賽出現紅牌（主1/客0）打破賽前戰力平衡，屬不可控突發事件，系統保留現有權重避免過度擬合。",
-      "weightAdjustments": [],
-      "reviewedAt": "2026-12-31 05:46:03 HKT"
-    },
-    {
-      "matchId": "3004026",
-      "league": "英超",
-      "matchLabel": "曼聯 vs 新特蘭",
-      "score": "2-0",
-      "htScore": "1-0",
-      "tier": "A",
-      "predictedAh": "曼聯 讓一球 (-1) @0.85",
-      "predictedOu": "即時大球 2.5/3 球 @0.93",
-      "predictedHt": "半細 1/1.5 球",
-      "ahStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "命中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：聰明錢基準、歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 05:46:03 HKT"
     }
