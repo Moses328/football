@@ -755,9 +755,19 @@
   }
 
   /**
-   * Dedicated First-Half Over/Under Analysis (半大 / 半場入球大細分析)
+   * Nonlinear Log-Odds 1X2 -> Fair Asian Handicap converter (Skellam/Poisson calibrated).
    */
-  function analyzeHalfTimeOver(match, bk, fund, totalXg, surveillance) {
+  function euToImpliedHandicap(pHome, pAway) {
+    const ph = clamp(num(pHome) ?? 0.33, 0.03, 0.94);
+    const pa = clamp(num(pAway) ?? 0.33, 0.03, 0.94);
+    const raw = Math.log(ph / pa) * 0.72;
+    return Math.round(clamp(raw, -3.5, 3.5) * 4) / 4;
+  }
+
+  /**
+   * Dedicated First-Half Over/Under Analysis (半大 / 半場入球大細分析 · 龍帥 v3.1 獨立權重)
+   */
+  function analyzeHalfTimeOver(match, bk, fund, totalXg, surveillance, learnedProfile = null) {
     const isLive = match.status && match.status.group === 'live';
     const isFirstHalf = isLive && match.status.code === 1;
     const isSecondHalf = isLive && (match.status.code === 2 || match.status.code === 3);
@@ -768,6 +778,14 @@
     const htOpenUnder = bk.openHtUnderWater;
     const htLiveOver = bk.liveHtOverWater;
     const htLiveUnder = bk.liveHtUnderWater;
+
+    const htw = (learnedProfile && learnedProfile.htWeights) || {};
+    const wHtWater = num(htw.waterEdge) ?? 1.0;
+    const wHtLine = num(htw.lineShift) ?? 1.0;
+    const wHtXg = num(htw.xgGap) ?? 1.0;
+    const wHtHist = num(htw.histRate) ?? 1.0;
+    const wHtRev = num(htw.reverseTrap) ?? 1.0;
+    const htBias = num(htw.bias) ?? 0;
 
     // Derive expected 1st-half goals (typically ~45% of FT xG, adjusted by real HT panlu & HT market line)
     const baseHtXg = totalXg * 0.455;
@@ -780,14 +798,32 @@
     const pOver05 = Math.round((1 - pZero) * 1000) / 10;
     const pOver15 = Math.round((1 - pZero - pOne) * 1000) / 10;
 
-    let htScore = (htLiveUnder - htLiveOver) * 2.1 + (htLine - htOpenLine) * 1.4;
-    htScore += (bk.htOverDropCount - bk.htUnderDropCount) * 0.08;
-    htScore += (htXg - htLine) * 0.85;
-    if (fund.htOver05RateEst !== null) {
-      htScore += ((fund.htOver05RateEst - 65) / 100) * 0.75;
-    }
-    if (surveillance.ouTrapType === 'FAKE_UNDER_TRUE_OVER') htScore += 0.28;
-    if (surveillance.ouTrapType === 'FAKE_OVER_TRUE_UNDER') htScore -= 0.28;
+    const fWater = (htLiveUnder - htLiveOver) * 2.1;
+    const fLine = (htLine - htOpenLine) * 1.4 + (bk.htOverDropCount - bk.htUnderDropCount) * 0.08;
+    const fXg = (htXg - htLine) * 0.85;
+    const fHist = fund.htOver05RateEst !== null ? ((fund.htOver05RateEst - 65) / 100) * 0.75 : 0;
+    const fRev =
+      surveillance.ouTrapType === 'FAKE_UNDER_TRUE_OVER'
+        ? 0.28
+        : surveillance.ouTrapType === 'FAKE_OVER_TRUE_UNDER'
+        ? -0.28
+        : 0;
+
+    const htFactorVector = {
+      waterEdge: Math.round(fWater * 1000) / 1000,
+      lineShift: Math.round(fLine * 1000) / 1000,
+      xgGap: Math.round(fXg * 1000) / 1000,
+      histRate: Math.round(fHist * 1000) / 1000,
+      reverseTrap: Math.round(fRev * 1000) / 1000,
+    };
+
+    const htScore =
+      fWater * wHtWater +
+      fLine * wHtLine +
+      fXg * wHtXg +
+      fHist * wHtHist +
+      fRev * wHtRev +
+      htBias;
 
     const pickHtOver = htScore >= 0.05;
     const htConfidence = Math.round(clamp(59 + Math.abs(htScore) * 34 + (bk.htOuCount >= 6 ? 5 : 0), 58, 91));
@@ -839,6 +875,7 @@
       pOver15,
       histHtOver05Rate: fund.htOver05RateEst,
       htTopScores: htScores,
+      htFactorVector,
       summary: liveWindowTip,
     };
   }
@@ -872,8 +909,8 @@
     const hkjcBk = bk.byKey.hkjc;
     const pinBk = bk.byKey.pinnacle;
 
-    // Cross-market check: De-vigged 1X2 implied fair handicap vs actual AH opening line
-    const euOpenImpliedLine = Math.round(((bk.openConsensus1x2.pHome - bk.openConsensus1x2.pAway) * 1.92) * 4) / 4;
+    // Cross-market check: Nonlinear log-odds 1X2 implied fair handicap vs actual AH opening line
+    const euOpenImpliedLine = euToImpliedHandicap(bk.openConsensus1x2.pHome, bk.openConsensus1x2.pAway);
     const anchorFairLine = fund.hasDeepIntel
       ? fund.rawFairHandicap * 0.45 + euOpenImpliedLine * 0.55
       : euOpenImpliedLine;
@@ -882,8 +919,8 @@
     // Multi-factor weighted initial score
     let initHomeScore =
       openWaterAdvantageHome * 1.55 +
-      clamp(euOpenImpliedLine - openLine, -0.45, 0.45) * 0.95 + // Positive if 1X2 supports Home stronger than AH line
-      clamp(openingDepthDelta, -0.4, 0.4) * 0.45;
+      clamp(euOpenImpliedLine - openLine, -0.35, 0.35) * 0.65 +
+      clamp(openingDepthDelta, -0.35, 0.35) * 0.38;
 
     let macauOpenNote = '';
     if (macauBk && macauBk.ah && num(macauBk.ah.openHome) !== null && num(macauBk.ah.openAway) !== null) {
@@ -995,16 +1032,20 @@
     const liveOverWater = isLive && num(ouObj.runOver) !== null ? num(ouObj.runOver) : bk.liveOverWater;
     const liveUnderWater = isLive && num(ouObj.runUnder) !== null ? num(ouObj.runUnder) : bk.liveUnderWater;
 
-    const euLiveImpliedLine = Math.round(((bk.liveConsensus1x2.pHome - bk.liveConsensus1x2.pAway) * 1.92) * 4) / 4;
-    const crossMarketEdgeHome = clamp(euLiveImpliedLine - bk.liveLine, -0.5, 0.5);
+    const euLiveImpliedLine = euToImpliedHandicap(bk.liveConsensus1x2.pHome, bk.liveConsensus1x2.pAway);
+    const hasRealAh = num(ahObj.liveLine) !== null || bk.activeCount >= 4;
+    const deepLineDamp = Math.abs(bk.liveLine) >= 1.25 ? 0.55 : 1.0;
+    const crossMarketEdgeHome = hasRealAh
+      ? clamp((euLiveImpliedLine - bk.liveLine) * deepLineDamp, -0.35, 0.35)
+      : 0;
 
     const lineDelta = bk.liveLine - bk.openLine;
     const homeWaterDelta = bk.liveHomeWater - bk.openHomeWater;
     const euHomeProbShift = bk.liveConsensus1x2.pHome - bk.openConsensus1x2.pHome;
 
-    // 6-Dimension Learned-Weight Cross-Verification Score (龍帥 v3 動態權重)
+    // 6-Dimension Learned-Weight Cross-Verification Score (龍帥 v3.1 動態權重)
     const dim1Sharp = (avg(bk.camps.sharp.ahShifts) ?? 0) * 1.85 + (bk.sharpLive1x2 ? (bk.sharpLive1x2.pHome - bk.liveConsensus1x2.pHome) * 4.5 : 0);
-    const dim2CrossMarket = crossMarketEdgeHome * 0.95 + (liveAwayWater - liveHomeWater) * 1.45;
+    const dim2CrossMarket = crossMarketEdgeHome * 0.62 + (liveAwayWater - liveHomeWater) * 1.25;
     const dim3Drift = clamp(lineDelta * 1.15 - homeWaterDelta * 1.8 + euHomeProbShift * 2.8, -0.85, 0.85);
     const dim4ReverseAdjust = surveillance.ahCorrection;
     const dim5Fundamentals = fund.hasDeepIntel
@@ -1105,10 +1146,18 @@
 
     let tier = 'C';
     let tierLabel = 'C級 · 觀察場次';
-    if (liveConfidence >= 83 && agreeCount >= 5 && bk.activeCount >= 8) {
+    const isQualityLeague = Boolean(match.isHkjc || match.isFocusLeague || bk.activeCount >= 11);
+    if (
+      liveConfidence >= 84 &&
+      agreeCount >= 5 &&
+      bk.activeCount >= 9 &&
+      bk.ahDispersion <= 0.065 &&
+      leagueMod >= 0.94 &&
+      isQualityLeague
+    ) {
       tier = 'S';
       tierLabel = 'S級 · 長勝重心膽';
-    } else if (liveConfidence >= 75 && agreeCount >= 4 && bk.activeCount >= 6) {
+    } else if (liveConfidence >= 75 && agreeCount >= 4 && bk.activeCount >= 6 && leagueMod >= 0.90) {
       tier = 'A';
       tierLabel = 'A級 · 高勝率精選';
     } else if (liveConfidence >= 67) {
@@ -1122,13 +1171,36 @@
       ? `滾球 ${fmtTeamPickLine(livePickTeam, livePickHome, liveLine)} @${(livePickHome ? liveHomeWater : liveAwayWater).toFixed(2)}`
       : `${fmtTeamPickLine(livePickTeam, livePickHome, liveLine)} @${(livePickHome ? liveHomeWater : liveAwayWater).toFixed(2)}`;
 
-    // Upgraded O/U Verdict WITH Reverse-Trap Correction (如果莊家反向誘細，自動修正推大波!)
+    // Upgraded v3.1 O/U Verdict WITH Learned O/U Weights + Reverse-Trap Correction
+    const ouw = (learnedProfile && learnedProfile.ouWeights) || {};
+    const wOuWater = num(ouw.waterEdge) ?? 1.0;
+    const wOuLine = num(ouw.lineShift) ?? 1.0;
+    const wOuDrop = num(ouw.dropConsensus) ?? 1.0;
+    const wOuFund = num(ouw.fundamentals) ?? 1.0;
+    const wOuRev = num(ouw.reverseTrap) ?? 1.0;
+    const ouBias = num(ouw.bias) ?? 0;
+
+    const fOuWater = (liveUnderWater - liveOverWater) * 1.75;
+    const fOuLine = (bk.liveOuLine - bk.openOuLine) * 1.25;
+    const fOuDrop = (bk.overDropCount - bk.underDropCount) * 0.07;
+    const fOuFund = fund.overTendency * 0.75;
+    const fOuRev = surveillance.ouCorrection * 1.45;
+
+    const ouFactorVector = {
+      waterEdge: Math.round(fOuWater * 1000) / 1000,
+      lineShift: Math.round(fOuLine * 1000) / 1000,
+      dropConsensus: Math.round(fOuDrop * 1000) / 1000,
+      fundamentals: Math.round(fOuFund * 1000) / 1000,
+      reverseTrap: Math.round(fOuRev * 1000) / 1000,
+    };
+
     let liveOuScore =
-      (liveUnderWater - liveOverWater) * 1.75 +
-      (bk.liveOuLine - bk.openOuLine) * 1.25 +
-      (bk.overDropCount - bk.underDropCount) * 0.07 +
-      fund.overTendency * 0.75 * wFund +
-      surveillance.ouCorrection * 1.45 * wRev;
+      fOuWater * wOuWater +
+      fOuLine * wOuLine +
+      fOuDrop * wOuDrop +
+      fOuFund * wOuFund +
+      fOuRev * wOuRev +
+      ouBias;
     if (isLive && liveStats && (liveStats.homeShotsOnTarget || 0) + (liveStats.awayShotsOnTarget || 0) >= 6) {
       liveOuScore += 0.3;
     }
@@ -1188,8 +1260,15 @@
       alignmentTone = 'flip';
     }
 
-    // Dedicated First-Half Over/Under (半大分析)
-    const halfTimeAnalysis = analyzeHalfTimeOver(match, bk, fund, isLive ? (curHomeGoals + curAwayGoals + liveTotalRemXg) : liveTotalRemXg, surveillance);
+    // Dedicated First-Half Over/Under (半大分析 · 接入龍帥 v3.1 權重)
+    const halfTimeAnalysis = analyzeHalfTimeOver(
+      match,
+      bk,
+      fund,
+      isLive ? (curHomeGoals + curAwayGoals + liveTotalRemXg) : liveTotalRemXg,
+      surveillance,
+      learnedProfile
+    );
 
     const instantPrediction = {
       stageLabel: isLive ? '即時預測 · 滾球操盤狙擊' : isFinished ? '終盤預測 · 收盤六維定案' : '即時預測 · 六維交叉裁決',
@@ -1198,6 +1277,7 @@
       agreeCount,
       crossChecks,
       factorVector,
+      ouFactorVector,
       learningGeneration: (learnedProfile && learnedProfile.generation) || 1,
       traderSignalTag,
       alignmentStatus,

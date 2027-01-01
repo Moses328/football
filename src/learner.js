@@ -13,6 +13,24 @@ const DEFAULT_WEIGHTS = {
   initAnchor: 1.0,
 };
 
+const DEFAULT_OU_WEIGHTS = {
+  waterEdge: 1.0,
+  lineShift: 1.0,
+  dropConsensus: 1.0,
+  fundamentals: 1.0,
+  reverseTrap: 1.0,
+  bias: 0.0,
+};
+
+const DEFAULT_HT_WEIGHTS = {
+  waterEdge: 1.0,
+  lineShift: 1.0,
+  xgGap: 1.0,
+  histRate: 1.0,
+  reverseTrap: 1.0,
+  bias: 0.0,
+};
+
 const WEIGHT_LABELS = {
   sharp: '聰明錢基準',
   crossMarket: '歐亞跨市場一致',
@@ -22,12 +40,31 @@ const WEIGHT_LABELS = {
   initAnchor: '早盤初預測錨點',
 };
 
+const WEIGHT_MIN = 0.65;
+const WEIGHT_MAX = 1.40;
+const BIAS_MAX = 0.35;
+const L2_DECAY = 0.97; // Gently pulls weights toward 1.0 each update to prevent single-factor runaway
+
 function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
 }
 
 function round3(v) {
   return Math.round(v * 1000) / 1000;
+}
+
+function normalizeAndRegularize(weightObj, keys) {
+  // Apply mild L2 shrinkage toward 1.0, then re-normalize mean to 1.0 within [WEIGHT_MIN, WEIGHT_MAX]
+  for (const k of keys) {
+    const cur = Number(weightObj[k]) || 1.0;
+    weightObj[k] = 1.0 + (cur - 1.0) * L2_DECAY;
+  }
+  const meanW = keys.reduce((acc, k) => acc + weightObj[k], 0) / keys.length;
+  if (meanW > 0) {
+    for (const k of keys) {
+      weightObj[k] = round3(clamp(weightObj[k] / meanW, WEIGHT_MIN, WEIGHT_MAX));
+    }
+  }
 }
 
 function parseHtGoals(htScore) {
@@ -57,10 +94,12 @@ class DragonLearner {
 
   _defaultState() {
     return {
-      version: 3,
+      version: 3.1,
       generation: 1,
       updatedAt: '',
       weights: { ...DEFAULT_WEIGHTS },
+      ouWeights: { ...DEFAULT_OU_WEIGHTS },
+      htWeights: { ...DEFAULT_HT_WEIGHTS },
       totals: {
         reviewedMatches: 0,
         ahHits: 0,
@@ -84,12 +123,24 @@ class DragonLearner {
       if (fs.existsSync(this.storePath)) {
         const parsed = JSON.parse(fs.readFileSync(this.storePath, 'utf8'));
         if (parsed && parsed.weights && parsed.totals) {
-          return {
+          const merged = {
             ...this._defaultState(),
             ...parsed,
             weights: { ...DEFAULT_WEIGHTS, ...parsed.weights },
+            ouWeights: { ...DEFAULT_OU_WEIGHTS, ...(parsed.ouWeights || {}) },
+            htWeights: { ...DEFAULT_HT_WEIGHTS, ...(parsed.htWeights || {}) },
             totals: { ...this._defaultState().totals, ...parsed.totals },
           };
+          // One-time v3.1 migration: soft-rebalance legacy v3 runaway weights back into healthy range
+          if ((Number(parsed.version) || 3) < 3.1) {
+            const ahKeys = Object.keys(DEFAULT_WEIGHTS);
+            for (const k of ahKeys) {
+              merged.weights[k] = round3(clamp(1.0 + (merged.weights[k] - 1.0) * 0.45, WEIGHT_MIN, WEIGHT_MAX));
+            }
+            normalizeAndRegularize(merged.weights, ahKeys);
+            merged.version = 3.1;
+          }
+          return merged;
         }
       }
     } catch (_e) {
@@ -100,7 +151,6 @@ class DragonLearner {
 
   save() {
     try {
-      // Keep reviewedIds bounded to last 500 matches
       const idEntries = Object.entries(this.state.reviewedIds || {});
       if (idEntries.length > 500) {
         this.state.reviewedIds = Object.fromEntries(idEntries.slice(-500));
@@ -125,9 +175,12 @@ class DragonLearner {
     }
 
     return {
+      version: this.state.version || 3.1,
       generation: this.state.generation,
       updatedAt: this.state.updatedAt,
       weights: { ...this.state.weights },
+      ouWeights: { ...this.state.ouWeights },
+      htWeights: { ...this.state.htWeights },
       weightItems: Object.keys(DEFAULT_WEIGHTS).map((k) => ({
         key: k,
         label: WEIGHT_LABELS[k],
@@ -154,7 +207,44 @@ class DragonLearner {
   }
 
   /**
-   * Automatically diagnose WHY a finished match hit or missed, and perform online weight optimization.
+   * Online weight + bias update helper for O/U and HT-O/U tracks.
+   */
+  _updateGoalTrack(weightObj, factorKeys, factorVec, status, actualSign, pickSign) {
+    if (!status || status === '走水' || !actualSign) return;
+    const lr = status === '未中' ? 0.032 : 0.015;
+    if (status === '未中') {
+      // Shift bias slightly toward actual outcome (prevents systematic Over/Under drift)
+      weightObj.bias = round3(clamp((weightObj.bias || 0) + actualSign * 0.022, -BIAS_MAX, BIAS_MAX));
+      if (factorVec) {
+        let worstK = null;
+        let worstMag = 0;
+        for (const k of factorKeys) {
+          const fv = Number(factorVec[k]) || 0;
+          if (fv * pickSign > 0.03 && Math.abs(fv) > worstMag) {
+            worstMag = Math.abs(fv);
+            worstK = k;
+          }
+          if (fv * actualSign > 0.03) {
+            weightObj[k] = round3(clamp(weightObj[k] + lr * 0.65, WEIGHT_MIN, WEIGHT_MAX));
+          }
+        }
+        if (worstK) {
+          weightObj[worstK] = round3(clamp(weightObj[worstK] - lr, WEIGHT_MIN, WEIGHT_MAX));
+        }
+      }
+    } else if (status === '命中' && factorVec) {
+      for (const k of factorKeys) {
+        const fv = Number(factorVec[k]) || 0;
+        if (fv * actualSign > 0.03) {
+          weightObj[k] = round3(clamp(weightObj[k] + lr, WEIGHT_MIN, WEIGHT_MAX));
+        }
+      }
+    }
+    normalizeAndRegularize(weightObj, factorKeys);
+  }
+
+  /**
+   * Automatically diagnose WHY a finished match hit or missed, and perform 3-track online optimization.
    */
   reviewSingleFinishedMatch(match) {
     if (!match || !match.id || match.status?.group !== 'finished') return null;
@@ -235,11 +325,10 @@ class DragonLearner {
     const lgTot = this.state.leagueStats[lgName].hits + this.state.leagueStats[lgName].misses;
     if (lgTot >= 3) {
       const lgRate = this.state.leagueStats[lgName].hits / lgTot;
-      // Gently dampen confidence on volatile leagues (<45% hit rate), boost consistent ones (>65%)
       this.state.leagueStats[lgName].modifier = round3(clamp(0.84 + lgRate * 0.30, 0.85, 1.12));
     }
 
-    // 4. Root-Cause Diagnosis + Bounded Online Weight Optimization
+    // 4. Root-Cause Diagnosis + 3-Track Online Weight Optimization with L2 Decay
     const actualSign = ahSettle?.side === 'home' ? 1 : ahSettle?.side === 'away' ? -1 : 0;
     const pickSign = inst.pickSide === 'home' ? 1 : -1;
     const hasRedCard = (match.homeRed || 0) + (match.awayRed || 0) > 0;
@@ -248,29 +337,63 @@ class DragonLearner {
     let rootCauseTag = '模型共振命中';
     let lessonNote = '';
 
+    // Track 2 & Track 3: Independent O/U & HT-O/U learning (exempt red-card anomalies)
+    if (!hasRedCard) {
+      if (ouSettle && ouSettle.code !== 'PUSH') {
+        const ouActualSign = ouSettle.code.startsWith('OVER') ? 1 : -1;
+        const ouPickSign = inst.ouPickSide === 'over' ? 1 : -1;
+        this._updateGoalTrack(
+          this.state.ouWeights,
+          ['waterEdge', 'lineShift', 'dropConsensus', 'fundamentals', 'reverseTrap'],
+          inst.ouFactorVector,
+          ouStatus,
+          ouActualSign,
+          ouPickSign
+        );
+      }
+      if (ht && htStatus && htStatus !== '走水') {
+        const htGoals = parseHtGoals(match.htScore);
+        const htLn = safeFloat(ht.htLiveLine);
+        if (htGoals !== null && htLn !== null) {
+          const htActualSign = htGoals > htLn ? 1 : -1;
+          const htPickSign = ht.pickSide === 'over' ? 1 : -1;
+          this._updateGoalTrack(
+            this.state.htWeights,
+            ['waterEdge', 'lineShift', 'xgGap', 'histRate', 'reverseTrap'],
+            ht.htFactorVector,
+            htStatus,
+            htActualSign,
+            htPickSign
+          );
+        }
+      }
+    }
+
+    // Track 1: Asian Handicap learning + Root-Cause Diagnosis
+    const ahKeys = Object.keys(DEFAULT_WEIGHTS);
     if (ahStatus === '命中') {
       rootCauseTag = '預測命中 · 強化有效因子';
       const winners = [];
-      for (const k of Object.keys(DEFAULT_WEIGHTS)) {
+      for (const k of ahKeys) {
         const fv = Number(factors[k]) || 0;
         if (fv * actualSign > 0.04) {
-          this.state.weights[k] = round3(clamp(this.state.weights[k] + 0.025, 0.55, 1.65));
+          this.state.weights[k] = round3(clamp(this.state.weights[k] + 0.02, WEIGHT_MIN, WEIGHT_MAX));
           winners.push(WEIGHT_LABELS[k]);
         }
       }
+      normalizeAndRegularize(this.state.weights, ahKeys);
       lessonNote = winners.length
-        ? `命中覆盤：${winners.slice(0, 3).join('、')} 方向準確，已微幅強化權重。`
+        ? `命中覆盤：${winners.slice(0, 3).join('、')} 方向準確，已微幅強化並 L2 平衡權重。`
         : `命中覆盤：盤口與臨場走向一致，維持現有權重平衡。`;
     } else if (ahStatus === '未中') {
       if (hasRedCard) {
         rootCauseTag = '紅牌突發事件（豁免懲罰）';
         lessonNote = `比賽出現紅牌（主${match.homeRed || 0}/客${match.awayRed || 0}）打破賽前戰力平衡，屬不可控突發事件，系統保留現有權重避免過度擬合。`;
       } else {
-        // Identify strongest misleading factor vs strongest correct factor
         let worstKey = null;
         let worstMag = 0;
         const correctKeys = [];
-        for (const k of Object.keys(DEFAULT_WEIGHTS)) {
+        for (const k of ahKeys) {
           const fv = Number(factors[k]) || 0;
           if (fv * pickSign > 0.04 && Math.abs(fv) > worstMag) {
             worstMag = Math.abs(fv);
@@ -281,15 +404,15 @@ class DragonLearner {
           }
         }
 
-        const lr = isSa ? 0.055 : 0.035;
+        const lr = isSa ? 0.048 : 0.032;
         if (worstKey) {
           const oldW = this.state.weights[worstKey];
-          this.state.weights[worstKey] = round3(clamp(oldW - lr, 0.55, 1.65));
+          this.state.weights[worstKey] = round3(clamp(oldW - lr, WEIGHT_MIN, WEIGHT_MAX));
           weightAdjustments.push(`${WEIGHT_LABELS[worstKey]} ${oldW.toFixed(2)}→${this.state.weights[worstKey].toFixed(2)}`);
         }
         for (const ck of correctKeys.slice(0, 2)) {
           const oldW = this.state.weights[ck];
-          this.state.weights[ck] = round3(clamp(oldW + lr * 0.7, 0.55, 1.65));
+          this.state.weights[ck] = round3(clamp(oldW + lr * 0.7, WEIGHT_MIN, WEIGHT_MAX));
           weightAdjustments.push(`${WEIGHT_LABELS[ck]} ${oldW.toFixed(2)}→${this.state.weights[ck].toFixed(2)}`);
         }
 
@@ -305,23 +428,16 @@ class DragonLearner {
         } else if (init && init.pickSide === ahSettle?.side && inst.pickSide !== init.pickSide) {
           rootCauseTag = '初盤正確但臨場誤轉向';
           const oldInit = this.state.weights.initAnchor;
-          this.state.weights.initAnchor = round3(clamp(oldInit + 0.04, 0.55, 1.65));
-          lessonNote = `覆盤錯因：初預測原本命中但臨場轉向失手，已提高「早盤初預測錨點」權重至 ${this.state.weights.initAnchor.toFixed(2)}。`;
+          this.state.weights.initAnchor = round3(clamp(oldInit + 0.035, WEIGHT_MIN, WEIGHT_MAX));
+          lessonNote = `覆盤錯因：初預測原本命中但臨場轉向失手，已微調「早盤初預測錨點」權重至 ${this.state.weights.initAnchor.toFixed(2)}。`;
         } else {
           rootCauseTag = '賽果爆冷／臨門偏差';
           lessonNote = `覆盤錯因：賽果偏離主流定價預期（實果 ${match.homeScore}-${match.awayScore}），${weightAdjustments.length ? `已微調權重（${weightAdjustments.join('，')}）` : '已納入聯賽波動率校準'}。`;
         }
-      }
 
-      // Re-normalize average weight back to ~1.0 so total score scale never drifts
-      const keys = Object.keys(DEFAULT_WEIGHTS);
-      const meanW = keys.reduce((acc, k) => acc + this.state.weights[k], 0) / keys.length;
-      if (meanW > 0) {
-        for (const k of keys) {
-          this.state.weights[k] = round3(clamp(this.state.weights[k] / meanW, 0.55, 1.65));
-        }
+        normalizeAndRegularize(this.state.weights, ahKeys);
+        this.state.generation += 1;
       }
-      this.state.generation += 1;
     } else {
       rootCauseTag = '盤口走水（平手退本）';
       lessonNote = `亞盤走水不計勝負；全場大細：${ouStatus || '—'}，半大：${htStatus || '—'}。`;
@@ -377,5 +493,7 @@ class DragonLearner {
 module.exports = {
   DragonLearner,
   DEFAULT_WEIGHTS,
+  DEFAULT_OU_WEIGHTS,
+  DEFAULT_HT_WEIGHTS,
   WEIGHT_LABELS,
 };

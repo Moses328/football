@@ -301,7 +301,62 @@ test('DragonLearner v3 auto-diagnoses misses, exempts red-card anomalies, dedupl
   const report = analyzeMatch(sampleUpcoming, null, learnedProfile);
   assert.equal(report.instantPrediction.learningGeneration, learnedProfile.generation);
   assert.ok(report.instantPrediction.factorVector && typeof report.instantPrediction.factorVector.sharp === 'number');
+  assert.ok(report.instantPrediction.ouFactorVector && typeof report.instantPrediction.ouFactorVector.waterEdge === 'number');
+  assert.ok(report.halfTimeAnalysis.htFactorVector && typeof report.halfTimeAnalysis.htFactorVector.xgGap === 'number');
 });
+
+test('DragonLearner v3.1 soft-rebalances legacy runaway weights and independently learns O/U & HT-O/U biases', () => {
+  const os = require('node:os');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'football-v31-'));
+  // Seed a legacy v3 store with runaway initAnchor=1.65 and fundamentals=0.551
+  fs.writeFileSync(
+    path.join(tmpDir, 'dragon_learning.json'),
+    JSON.stringify({
+      version: 3,
+      generation: 85,
+      weights: { sharp: 1.142, crossMarket: 0.693, drift: 1.369, reverseTrap: 0.684, fundamentals: 0.551, initAnchor: 1.65 },
+      totals: { reviewedMatches: 240, ahHits: 131, ahMisses: 84, ahPushes: 25, saHits: 50, saMisses: 27, ouHits: 118, ouMisses: 103, htHits: 116, htMisses: 100 },
+    }),
+    'utf8'
+  );
+
+  const { DragonLearner } = require('../src/learner');
+  const learner = new DragonLearner({ dataDir: tmpDir });
+  const prof = learner.getModelProfile();
+  assert.equal(prof.version, 3.1);
+  assert.ok(prof.weights.initAnchor <= 1.40, 'Legacy runaway initAnchor must be soft-rebalanced <= 1.40');
+  assert.ok(prof.weights.fundamentals >= 0.65, 'Legacy collapsed fundamentals must be lifted >= 0.65');
+
+  // Verify O/U and HT-O/U miss updates ouWeights.bias and htWeights.bias
+  const ouMissMatch = {
+    id: '99101',
+    leagueHk: '英超',
+    homeHk: '利物浦',
+    awayHk: '曼城',
+    homeScore: 0,
+    awayScore: 0,
+    htScore: '0-0',
+    homeRed: 0,
+    awayRed: 0,
+    status: { group: 'finished', label: '完場' },
+    odds: { ah: { liveLine: 0 }, ou: { liveLine: 2.5 } },
+    agentReport: {
+      halfTimeAnalysis: { pickSide: 'over', htLiveLine: 1.0, htFactorVector: { waterEdge: 0.2, lineShift: 0.1, xgGap: 0.2, histRate: 0.1, reverseTrap: 0 } },
+      instantPrediction: {
+        tier: 'A',
+        pickSide: 'home',
+        ouPickSide: 'over',
+        factorVector: { sharp: 0, crossMarket: 0, drift: 0, reverseTrap: 0, fundamentals: 0, initAnchor: 0 },
+        ouFactorVector: { waterEdge: 0.2, lineShift: 0.1, dropConsensus: 0.1, fundamentals: 0.1, reverseTrap: 0 },
+      },
+    },
+  };
+  learner.reviewBatch([ouMissMatch]);
+  const after = learner.getModelProfile();
+  assert.ok(after.ouWeights.bias < 0, 'O/U Over miss must shift ouWeights.bias negative');
+  assert.ok(after.htWeights.bias < 0, 'HT Over miss must shift htWeights.bias negative');
+});
+
 
 
 

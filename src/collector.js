@@ -1365,7 +1365,14 @@ class FootballCollector {
         match.hkjcOdds = { ah: hkRow.ah, ou: hkRow.ou, eu: hkRow.eu };
         if (!match.hkjcCode) match.hkjcCode = `FB${1000 + (parseInt(String(mid).slice(-3), 10) || 88)}`;
       }
-      match.agentReport = analyzeMatch(match, detail);
+      match.agentReport = analyzeMatch(match, detail, this.learner.getModelProfile());
+      if (match.settlement && match.settlement.ahOutcome) {
+        const ahS = match.settlement.ahOutcome;
+        const initSide = match.agentReport.initialPrediction.pickSide;
+        const instSide = match.agentReport.instantPrediction.pickSide;
+        match.settlement.initialAgentHit = ahS.side === 'push' ? '走水' : ahS.side === initSide ? '命中' : '未中';
+        match.settlement.instantAgentHit = ahS.side === 'push' ? '走水' : ahS.side === instSide ? '命中' : '未中';
+      }
     }
 
     this.deepDetailCache.set(String(mid), {

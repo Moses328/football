@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.3.1';
+  const APP_VERSION = '2.4.0';
   const AUTO_UPDATE_INTERVAL_SEC = 20;
 
   function getDisplayNames(m) {
@@ -617,12 +617,12 @@
         <div class="dl-head">
           <div>
             <div class="dl-title-row">
-              <strong style="font-size:14.5px;color:var(--ios-amber)">龍帥 v3 自我進化 · 自動背景覆盤</strong>
+              <strong style="font-size:14.5px;color:var(--ios-amber)">龍帥 v3.1 三線自我進化 · 自動背景覆盤</strong>
               <span class="dl-gen-pill">第 ${dl.generation || 1} 代權重</span>
               <span class="hkjc-pill">已自動覆盤 ${wr.reviewedMatches || 0} 場</span>
             </div>
             <div style="font-size:11.5px;color:var(--text-secondary);margin-top:3px">
-              完場後自動比對預測 vs 實果、豁免紅牌突發噪訊、懲罰誤導因子並動態強化高命中權重
+              亞盤＋大小球＋半大三線獨立學習、非線性歐亞折算、L2防爆頂平衡與紅牌噪訊豁免
             </div>
           </div>
           ${dl.updatedAt ? `<span style="font-size:11px;color:var(--text-muted)">最近覆盤 ${esc(dl.updatedAt)}</span>` : ''}
