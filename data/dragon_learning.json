@@ -9209,6 +9209,156 @@
           "causeTag": ""
         }
       ]
+    },
+    "2027-01-02::parlay-1::3071451:ah|3004032:ah": {
+      "ticketKey": "2027-01-02::parlay-1::3071451:ah|3004032:ah",
+      "date": "2027-01-02",
+      "id": "parlay-1",
+      "badge": "過關 ① · 穩膽 2串1",
+      "title": "長勝雙膽防守組合",
+      "tone": "safe",
+      "totalOdds": 3.33,
+      "createdAt": "2027-01-02 06:28:12 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3071451",
+          "league": "澳女聯",
+          "matchLabel": "西悉尼流浪者女足 vs 阿德萊德聯女足",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "home",
+          "line": -0.25,
+          "pick": "西悉尼流浪者女足 受讓平/半 (+0.25) @0.79",
+          "odds": 1.79,
+          "confidence": 93,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3004032",
+          "league": "英超",
+          "matchLabel": "布萊頓 vs 曼彻斯特聯",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "away",
+          "line": 0.75,
+          "pick": "曼彻斯特聯 受讓半/一 (+0.75) @0.86",
+          "odds": 1.86,
+          "confidence": 93,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-02::parlay-2::2997811:ah|3041429:ht|3007301:ou": {
+      "ticketKey": "2027-01-02::parlay-2::2997811:ah|3041429:ht|3007301:ou",
+      "date": "2027-01-02",
+      "id": "parlay-2",
+      "badge": "過關 ② · 實戰 3串1",
+      "title": "讓球 × 半大 × 大細混合過關",
+      "tone": "balanced",
+      "totalOdds": 5.67,
+      "createdAt": "2027-01-02 06:28:12 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "2997811",
+          "league": "法乙",
+          "matchLabel": "格勒諾布爾 vs 索肖",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "home",
+          "line": 0.25,
+          "pick": "格勒諾布爾 讓平/半 (-0.25) @0.76",
+          "odds": 1.76,
+          "confidence": 93,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3041429",
+          "league": "澳職",
+          "matchLabel": "悉尼FC vs 布里斯班獅吼",
+          "marketType": "ht",
+          "marketTag": "半大精選",
+          "pickSide": "over",
+          "line": 1,
+          "pick": "半大 1 球",
+          "odds": 1.79,
+          "confidence": 91,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3007301",
+          "league": "英甲",
+          "matchLabel": "普利茅夫 vs 卢頓",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "under",
+          "line": 3,
+          "pick": "即時細球 3 球 @0.90",
+          "odds": 1.8,
+          "confidence": 91,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-02::parlay-3::2997808:ah|3041428:ou": {
+      "ticketKey": "2027-01-02::parlay-3::2997808:ah|3041428:ou",
+      "date": "2027-01-02",
+      "id": "parlay-3",
+      "badge": "過關 ③ · 狙擊 2串1",
+      "title": "操盤手反誘盤高值博組合",
+      "tone": "sniper",
+      "totalOdds": 3.49,
+      "createdAt": "2027-01-02 06:28:12 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "2997808",
+          "league": "法乙",
+          "matchLabel": "克萊蒙 vs 波城",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "away",
+          "line": -0.25,
+          "pick": "波城 讓平/半 (-0.25) @0.81",
+          "odds": 1.81,
+          "confidence": 94,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3041428",
+          "league": "澳職",
+          "matchLabel": "惠灵頓鳳凰 vs 紐卡斯爾噴射機",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "over",
+          "line": 3.5,
+          "pick": "即時大球 3.5 球 @0.85",
+          "odds": 1.93,
+          "confidence": 67,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
     }
   },
   "recentParlayReviews": [
