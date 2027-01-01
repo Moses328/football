@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.5.0';
+  const APP_VERSION = '2.5.1';
   const AUTO_UPDATE_INTERVAL_SEC = 20;
 
   function getDisplayNames(m) {

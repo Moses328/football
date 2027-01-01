@@ -1134,12 +1134,13 @@
     const agreeCount = crossChecks.filter((c) => c.pass).length;
 
     // Disciplined Confidence & S/A/B/C Tiering (with Learned League Volatility Calibration)
+    const trapAlignedWithPick = !surveillance.ahTrapDetected || surveillance.ahCorrection * sgn > 0;
     const rawConf =
       (52 +
         Math.min(Math.abs(liveHomeScore) * 26, 22) +
         (agreeCount - 3) * 4.5 +
         (bk.activeCount >= 10 ? 5 : bk.activeCount >= 6 ? 2 : -6) +
-        (surveillance.ahTrapDetected ? 3 : 0) -
+        (surveillance.ahTrapDetected ? (trapAlignedWithPick ? 3 : -6) : 0) -
         (bk.ahDispersion > 0.085 ? 6 : 0)) *
       leagueMod;
     const liveConfidence = Math.round(clamp(rawConf, 53, 94));
@@ -1234,7 +1235,16 @@
       liveHadPick = livePickHome ? '讓球主勝 / 和局' : '讓球客勝 / 和局';
     }
 
-    let traderSignalTag = surveillance.hasReverseTrap ? surveillance.trapHeadline : '三派水位平穩正路受注';
+    let traderSignalTag =
+      surveillance.ahTrapDetected && trapAlignedWithPick
+        ? surveillance.trapHeadline
+        : surveillance.ahTrapDetected && !trapAlignedWithPick
+        ? isLive
+          ? `滾球退盤／實戰數據蓋過賽前誘盤 · 轉撐${livePickTeam}`
+          : `臨場主盤退守蓋過單項誘盤 · 綜合轉撐${livePickTeam}`
+        : surveillance.ouTrapDetected
+        ? surveillance.trapHeadline
+        : '三派水位平穩正路受注';
     if (!surveillance.hasReverseTrap) {
       if (isLive) {
         traderSignalTag = liveHomeWater < liveAwayWater - 0.06 ? '滾球低水主攻壓制' : liveAwayWater < liveHomeWater - 0.06 ? '滾球客方反擊受捧' : '滾球盤口均勢拉鋸';
@@ -1256,7 +1266,12 @@
       alignmentStatus = '初即六維共振 · 重心強化';
       alignmentTone = 'boost';
     } else if (!sameDirection) {
-      alignmentStatus = surveillance.hasReverseTrap ? '識破反向誘盤 · 操盤轉向修正' : '臨場變水異動 · 操盤轉向警號';
+      alignmentStatus =
+        surveillance.ahTrapDetected && trapAlignedWithPick
+          ? '識破反向誘盤 · 操盤轉向修正'
+          : isLive
+          ? '滾球盤口退守 · 實戰轉向修正'
+          : '臨場變水異動 · 操盤轉向警號';
       alignmentTone = 'flip';
     }
 
