@@ -1,7 +1,7 @@
 {
   "version": 3.1,
   "generation": 103,
-  "updatedAt": "2027-01-01 23:04:03 HKT",
+  "updatedAt": "2027-01-01 23:19:13 HKT",
   "weights": {
     "sharp": 1,
     "crossMarket": 0.935,
@@ -27,15 +27,15 @@
     "bias": -0.044
   },
   "totals": {
-    "reviewedMatches": 297,
+    "reviewedMatches": 298,
     "ahHits": 163,
-    "ahMisses": 106,
+    "ahMisses": 107,
     "ahPushes": 28,
     "saHits": 56,
     "saMisses": 32,
-    "ouHits": 144,
+    "ouHits": 145,
     "ouMisses": 132,
-    "htHits": 146,
+    "htHits": 147,
     "htMisses": 122
   },
   "leagueStats": {
@@ -452,6 +452,11 @@
     "埃塞女超": {
       "hits": 1,
       "misses": 0,
+      "modifier": 1
+    },
+    "卡亲王盃": {
+      "hits": 0,
+      "misses": 1,
       "modifier": 1
     }
   },
@@ -3162,6 +3167,24 @@
       "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 00:28:24 HKT"
+    },
+    "3126395": {
+      "matchId": "3126395",
+      "league": "卡亲王盃",
+      "matchLabel": "穆艾塔羅 vs 艾梅西美",
+      "score": "1-4",
+      "htScore": "0-2",
+      "tier": "B",
+      "predictedAh": "穆艾塔羅 讓半/一 (-0.75) @0.90",
+      "predictedOu": "即時大球 3 球 @0.81",
+      "predictedHt": "半大 1/1.5 球",
+      "ahStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "紅牌突發事件（豁免懲罰）",
+      "lessonNote": "比賽出現紅牌（主1/客0）打破賽前戰力平衡，屬不可控突發事件，系統保留現有權重避免過度擬合。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-01 23:19:13 HKT"
     },
     "3126687": {
       "matchId": "3126687",
@@ -5989,6 +6012,24 @@
   },
   "recentPostMortems": [
     {
+      "matchId": "3126395",
+      "league": "卡亲王盃",
+      "matchLabel": "穆艾塔羅 vs 艾梅西美",
+      "score": "1-4",
+      "htScore": "0-2",
+      "tier": "B",
+      "predictedAh": "穆艾塔羅 讓半/一 (-0.75) @0.90",
+      "predictedOu": "即時大球 3 球 @0.81",
+      "predictedHt": "半大 1/1.5 球",
+      "ahStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "紅牌突發事件（豁免懲罰）",
+      "lessonNote": "比賽出現紅牌（主1/客0）打破賽前戰力平衡，屬不可控突發事件，系統保留現有權重避免過度擬合。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-01 23:19:13 HKT"
+    },
+    {
       "matchId": "3134149",
       "league": "約盾盃U21",
       "matchLabel": "多格拉U21(中) vs 連姆沙U21",
@@ -6532,24 +6573,6 @@
         "歐亞跨市場一致 1.01→0.98"
       ],
       "reviewedAt": "2027-01-01 22:29:52 HKT"
-    },
-    {
-      "matchId": "3134242",
-      "league": "以丙",
-      "matchLabel": "貝塔爾佩塔提克瓦 vs 夏普爾霍德",
-      "score": "1-2",
-      "htScore": "0-1",
-      "tier": "C",
-      "predictedAh": "夏普爾霍德 讓平/半 (-0.25) @0.75",
-      "predictedOu": "即時大球 3/3.5 球 @0.71",
-      "predictedHt": "半大 1/1.5 球",
-      "ahStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "未中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-01 21:40:28 HKT"
     }
   ],
   "parlayTotals": {
@@ -6721,6 +6744,156 @@
           "pick": "般尼 受讓平/半 (+0.25) @0.82",
           "odds": 1.82,
           "confidence": 84,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-01::parlay-1::3008442:ah|3004034:ah": {
+      "ticketKey": "2027-01-01::parlay-1::3008442:ah|3004034:ah",
+      "date": "2027-01-01",
+      "id": "parlay-1",
+      "badge": "過關 ① · 穩膽 2串1",
+      "title": "長勝雙膽防守組合",
+      "tone": "safe",
+      "totalOdds": 3.35,
+      "createdAt": "2027-01-01 23:19:13 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3008442",
+          "league": "英冠",
+          "matchLabel": "般尼 vs 錫菲聯",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "home",
+          "line": -0.25,
+          "pick": "般尼 受讓平/半 (+0.25) @0.80",
+          "odds": 1.8,
+          "confidence": 94,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3004034",
+          "league": "英超",
+          "matchLabel": "列斯聯 vs 愛華頓",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "home",
+          "line": 0.5,
+          "pick": "列斯聯 讓半球 (-0.5) @0.86",
+          "odds": 1.86,
+          "confidence": 87,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-01::parlay-2::3047081:ah|3008442:ht|3134127:ou": {
+      "ticketKey": "2027-01-01::parlay-2::3047081:ah|3008442:ht|3134127:ou",
+      "date": "2027-01-01",
+      "id": "parlay-2",
+      "badge": "過關 ② · 實戰 3串1",
+      "title": "讓球 × 半大 × 大細混合過關",
+      "tone": "balanced",
+      "totalOdds": 6.53,
+      "createdAt": "2027-01-01 23:19:13 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3047081",
+          "league": "沙地聯",
+          "matchLabel": "艾納斯 vs 希拉爾",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "away",
+          "line": -0.75,
+          "pick": "希拉爾 讓半/一 (-0.75) @0.93",
+          "odds": 1.93,
+          "confidence": 83,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3008442",
+          "league": "英冠",
+          "matchLabel": "般尼 vs 錫菲聯",
+          "marketType": "ht",
+          "marketTag": "半大精選",
+          "pickSide": "over",
+          "line": 1,
+          "pick": "半大 1 球",
+          "odds": 1.78,
+          "confidence": 86,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3134127",
+          "league": "塞利昂超",
+          "matchLabel": "明蒂黑池 vs 鑽石星塵",
+          "marketType": "ou",
+          "marketTag": "入球大細",
+          "pickSide": "under",
+          "line": 1.75,
+          "pick": "即時細球 1.5/2 球 @0.69",
+          "odds": 1.9,
+          "confidence": 83,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-01::parlay-3::3009081:ah|3126394:ah": {
+      "ticketKey": "2027-01-01::parlay-3::3009081:ah|3126394:ah",
+      "date": "2027-01-01",
+      "id": "parlay-3",
+      "badge": "過關 ③ · 狙擊 2串1",
+      "title": "操盤手反誘盤高值博組合",
+      "tone": "sniper",
+      "totalOdds": 3.33,
+      "createdAt": "2027-01-01 23:19:13 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3009081",
+          "league": "北愛冠",
+          "matchLabel": "紐維城 vs 拉夫利蘭流浪者",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "home",
+          "line": 1,
+          "pick": "紐維城 讓一球 (-1) @0.80",
+          "odds": 1.8,
+          "confidence": 78,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3126394",
+          "league": "卡亲王盃",
+          "matchLabel": "庫拉提爾特 vs 瓦爾巴",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "home",
+          "line": 0.25,
+          "pick": "庫拉提爾特 讓平/半 (-0.25) @0.85",
+          "odds": 1.85,
+          "confidence": 70,
           "status": "pending",
           "score": "",
           "causeTag": ""
