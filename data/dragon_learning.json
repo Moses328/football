@@ -8873,6 +8873,51 @@
           "causeTag": ""
         }
       ]
+    },
+    "2027-01-02::parlay-3::3071450:ou|3004029:ah": {
+      "ticketKey": "2027-01-02::parlay-3::3071450:ou|3004029:ah",
+      "date": "2027-01-02",
+      "id": "parlay-3",
+      "badge": "過關 ③ · 狙擊 2串1",
+      "title": "操盤手反誘盤高值博組合",
+      "tone": "sniper",
+      "totalOdds": 3.65,
+      "createdAt": "2027-01-02 04:45:17 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3071450",
+          "league": "澳女聯",
+          "matchLabel": "堪培拉聯女足 vs 墨爾本勝利女足",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "over",
+          "line": 2.25,
+          "pick": "即時大球 2/2.5 球 @0.83",
+          "odds": 1.9,
+          "confidence": 79,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3004029",
+          "league": "英超",
+          "matchLabel": "伯恩茅斯 vs 阿斯頓維拉",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "away",
+          "line": 0.25,
+          "pick": "阿斯頓維拉 受讓平/半 (+0.25) @0.92",
+          "odds": 1.92,
+          "confidence": 84,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
     }
   },
   "recentParlayReviews": [
