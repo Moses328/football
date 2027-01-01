@@ -1,25 +1,25 @@
 {
   "version": 3,
   "generation": 85,
-  "updatedAt": "2027-01-01 15:52:55 HKT",
+  "updatedAt": "2027-01-01 16:41:50 HKT",
   "weights": {
     "sharp": 1.142,
-    "crossMarket": 0.668,
+    "crossMarket": 0.693,
     "drift": 1.369,
     "reverseTrap": 0.684,
     "fundamentals": 0.551,
-    "initAnchor": 1.637
+    "initAnchor": 1.65
   },
   "totals": {
-    "reviewedMatches": 238,
-    "ahHits": 130,
+    "reviewedMatches": 240,
+    "ahHits": 131,
     "ahMisses": 84,
-    "ahPushes": 24,
+    "ahPushes": 25,
     "saHits": 50,
     "saMisses": 27,
-    "ouHits": 117,
+    "ouHits": 118,
     "ouMisses": 103,
-    "htHits": 114,
+    "htHits": 116,
     "htMisses": 100
   },
   "leagueStats": {
@@ -379,6 +379,11 @@
       "modifier": 1
     },
     "粤冠": {
+      "hits": 1,
+      "misses": 0,
+      "modifier": 1
+    },
+    "川超": {
       "hits": 1,
       "misses": 0,
       "modifier": 1
@@ -1739,6 +1744,24 @@
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 15:52:24 HKT"
     },
+    "3071448": {
+      "matchId": "3071448",
+      "league": "澳女聯",
+      "matchLabel": "紐卡素噴射機女足 vs 威靈頓鳳凰女足",
+      "score": "1-2",
+      "htScore": "1-1",
+      "tier": "A",
+      "predictedAh": "威靈頓鳳凰女足 讓一/球半 (-1.25) @0.96",
+      "predictedOu": "即時大球 3 球 @0.87",
+      "predictedHt": "半大 1/1.5 球",
+      "ahStatus": "走水",
+      "ouStatus": "走水",
+      "htStatus": "命中",
+      "rootCauseTag": "盤口走水（平手退本）",
+      "lessonNote": "亞盤走水不計勝負；全場大細：走水，半大：命中。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-01 16:41:50 HKT"
+    },
     "3072018": {
       "matchId": "3072018",
       "league": "伊拉聯",
@@ -2320,6 +2343,24 @@
       "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 23:28:15 HKT"
+    },
+    "3115638": {
+      "matchId": "3115638",
+      "league": "川超",
+      "matchLabel": "阿壩州隊 vs 宜賓隊",
+      "score": "0-2",
+      "htScore": "0-0",
+      "tier": "B",
+      "predictedAh": "宜賓隊 平手 (0) @0.92",
+      "predictedOu": "即時大球 1/1.5 球 @0.70",
+      "predictedHt": "半細 0.5/1 球",
+      "ahStatus": "命中",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-01 16:41:50 HKT"
     },
     "3117679": {
       "matchId": "3117679",
@@ -4820,6 +4861,42 @@
   },
   "recentPostMortems": [
     {
+      "matchId": "3115638",
+      "league": "川超",
+      "matchLabel": "阿壩州隊 vs 宜賓隊",
+      "score": "0-2",
+      "htScore": "0-0",
+      "tier": "B",
+      "predictedAh": "宜賓隊 平手 (0) @0.92",
+      "predictedOu": "即時大球 1/1.5 球 @0.70",
+      "predictedHt": "半細 0.5/1 球",
+      "ahStatus": "命中",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-01 16:41:50 HKT"
+    },
+    {
+      "matchId": "3071448",
+      "league": "澳女聯",
+      "matchLabel": "紐卡素噴射機女足 vs 威靈頓鳳凰女足",
+      "score": "1-2",
+      "htScore": "1-1",
+      "tier": "A",
+      "predictedAh": "威靈頓鳳凰女足 讓一/球半 (-1.25) @0.96",
+      "predictedOu": "即時大球 3 球 @0.87",
+      "predictedHt": "半大 1/1.5 球",
+      "ahStatus": "走水",
+      "ouStatus": "走水",
+      "htStatus": "命中",
+      "rootCauseTag": "盤口走水（平手退本）",
+      "lessonNote": "亞盤走水不計勝負；全場大細：走水，半大：命中。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-01 16:41:50 HKT"
+    },
+    {
       "matchId": "3134322",
       "league": "粤冠",
       "matchLabel": "五華華京 vs 陽江隊",
@@ -5347,42 +5424,6 @@
       "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
       "weightAdjustments": [],
       "reviewedAt": "2027-01-01 02:21:04 HKT"
-    },
-    {
-      "matchId": "3074748",
-      "league": "以乙北",
-      "matchLabel": "提拉特卡爾邁勒 vs 米格代爾哈曼",
-      "score": "1-4",
-      "htScore": "1-0",
-      "tier": "C",
-      "predictedAh": "提拉特卡爾邁勒 受讓平/半 (+0.25) @0.87",
-      "predictedOu": "即時細球 3 球 @0.82",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "未中",
-      "ouStatus": "未中",
-      "htStatus": "走水",
-      "rootCauseTag": "紅牌突發事件（豁免懲罰）",
-      "lessonNote": "比賽出現紅牌（主1/客0）打破賽前戰力平衡，屬不可控突發事件，系統保留現有權重避免過度擬合。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-01 02:21:04 HKT"
-    },
-    {
-      "matchId": "3134105",
-      "league": "布法乙",
-      "matchLabel": "聖卡米爾豹子 vs 薩赫勒FC",
-      "score": "0-2",
-      "htScore": "0-2",
-      "tier": "B",
-      "predictedAh": "薩赫勒FC 受讓平/半 (+0.25) @0.71",
-      "predictedOu": "即時大球 1.5/2 球 @0.77",
-      "predictedHt": "半大 0.5/1 球（穩健）",
-      "ahStatus": "命中",
-      "ouStatus": "命中",
-      "htStatus": "命中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-01 01:40:17 HKT"
     }
   ]
 }
