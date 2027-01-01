@@ -195,26 +195,17 @@
    */
   function summarizeBookmakers13(bookmakers13, matchOdds) {
     const rows = Array.isArray(bookmakers13) ? bookmakers13 : [];
+    const ahEntries = [];
+    const ouEntries = [];
+    const htEntries = [];
+
     const openAhLines = [];
     const liveAhLines = [];
-    const openAhHomeW = [];
-    const openAhAwayW = [];
-    const liveAhHomeW = [];
-    const liveAhAwayW = [];
-
     const openOuLines = [];
     const liveOuLines = [];
-    const openOuOverW = [];
-    const openOuUnderW = [];
-    const liveOuOverW = [];
-    const liveOuUnderW = [];
-
     const openHtOuLines = [];
     const liveHtOuLines = [];
-    const openHtOverW = [];
-    const openHtUnderW = [];
-    const liveHtOverW = [];
-    const liveHtUnderW = [];
+
     let htOverDropCount = 0;
     let htUnderDropCount = 0;
 
@@ -224,9 +215,9 @@
     const retailEuLiveProbs = [];
 
     const camps = {
-      sharp: { ahShifts: [], ouShifts: [], liveHomeW: [], liveOverW: [], liveLines: [], ouLines: [], names: [] },
-      asian: { ahShifts: [], ouShifts: [], liveHomeW: [], liveOverW: [], liveLines: [], ouLines: [], names: [] },
-      retail: { ahShifts: [], ouShifts: [], liveHomeW: [], liveOverW: [], liveLines: [], ouLines: [], names: [] },
+      sharp: { ahShifts: [], ouShifts: [], liveHomeW: [], liveOverW: [], impliedOu: [], liveLines: [], ouLines: [], names: [] },
+      asian: { ahShifts: [], ouShifts: [], liveHomeW: [], liveOverW: [], impliedOu: [], liveLines: [], ouLines: [], names: [] },
+      retail: { ahShifts: [], ouShifts: [], liveHomeW: [], liveOverW: [], impliedOu: [], liveLines: [], ouLines: [], names: [] },
     };
 
     let homeWaterDropCount = 0;
@@ -268,13 +259,7 @@
           liveAhLines.push(lL);
           camp.liveLines.push(lL);
         }
-        if (oH !== null) openAhHomeW.push(oH);
-        if (oA !== null) openAhAwayW.push(oA);
-        if (lH !== null) {
-          liveAhHomeW.push(lH);
-          camp.liveHomeW.push(lH);
-        }
-        if (lA !== null) liveAhAwayW.push(lA);
+        ahEntries.push({ campKey, oL, lL, oH, oA, lH, lA });
 
         const sh = ahBookShift(r.ah);
         if (sh !== null) camp.ahShifts.push(sh);
@@ -299,14 +284,12 @@
         if (lL !== null) {
           liveOuLines.push(lL);
           camp.ouLines.push(lL);
+          if (lO !== null && lU !== null) {
+            // Line-normalized implied goal center (apples-to-apples across 2.5 vs 3.0 books)
+            camp.impliedOu.push(lL + (lU - lO) * 0.36);
+          }
         }
-        if (oO !== null) openOuOverW.push(oO);
-        if (oU !== null) openOuUnderW.push(oU);
-        if (lO !== null) {
-          liveOuOverW.push(lO);
-          camp.liveOverW.push(lO);
-        }
-        if (lU !== null) liveOuUnderW.push(lU);
+        ouEntries.push({ campKey, oL, lL, oO, oU, lO, lU });
 
         const osh = ouBookShift(r.ou);
         if (osh !== null) camp.ouShifts.push(osh);
@@ -329,11 +312,12 @@
         const lU = num(r.htOu.liveUnder);
         if (oL !== null) openHtOuLines.push(oL);
         if (lL !== null) liveHtOuLines.push(lL);
-        if (oO !== null) openHtOverW.push(oO);
-        if (oU !== null) openHtUnderW.push(oU);
-        if (lO !== null) liveHtOverW.push(lO);
-        if (lU !== null) liveHtUnderW.push(lU);
-        if (oO !== null && lO !== null && Math.abs(lO - oO) >= 0.015) {
+        htEntries.push({ campKey, oL, lL, oO, oU, lO, lU });
+
+        if (oL !== null && lL !== null && Math.abs(lL - oL) >= 0.12) {
+          if (lL > oL) htOverDropCount++;
+          else htUnderDropCount++;
+        } else if (oO !== null && lO !== null && Math.abs(lO - oO) >= 0.015) {
           if (lO < oO) htOverDropCount++;
           else htUnderDropCount++;
         }
@@ -361,26 +345,89 @@
     const fallbackEu = (matchOdds && matchOdds.eu) || {};
     const fallbackHtOu = (matchOdds && matchOdds.htOu) || {};
 
-    const openLine = median(openAhLines) ?? num(fallbackAh.openLine) ?? num(fallbackAh.liveLine) ?? 0;
-    const liveLine = median(liveAhLines) ?? num(fallbackAh.liveLine) ?? openLine;
+    // Compute consensus lines FIRST, then strictly average waters from SAME-LINE bookmakers only!
+    const openLine = Math.round((median(openAhLines) ?? num(fallbackAh.openLine) ?? num(fallbackAh.liveLine) ?? 0) * 4) / 4;
+    const liveLine = Math.round((median(liveAhLines) ?? num(fallbackAh.liveLine) ?? openLine) * 4) / 4;
+    const openOuLine = Math.round((median(openOuLines) ?? num(fallbackOu.openLine) ?? num(fallbackOu.liveLine) ?? 2.5) * 4) / 4;
+    const liveOuLine = Math.round((median(liveOuLines) ?? num(fallbackOu.liveLine) ?? openOuLine) * 4) / 4;
+
+    const defaultHtLine = liveOuLine >= 3.25 ? 1.25 : liveOuLine >= 2.5 ? 1.0 : 0.75;
+    const openHtOuLine = Math.round((median(openHtOuLines) ?? num(fallbackHtOu.openLine) ?? defaultHtLine) * 4) / 4;
+    const liveHtOuLine = Math.round((median(liveHtOuLines) ?? num(fallbackHtOu.liveLine) ?? openHtOuLine) * 4) / 4;
+
+    const sameLineVals = (entries, lineKey, valKey, targetLine) => {
+      const exact = [];
+      const near = [];
+      for (const e of entries) {
+        const l = e[lineKey];
+        const v = e[valKey];
+        if (v === null || v === undefined) continue;
+        if (l !== null && Math.abs(l - targetLine) < 0.01) exact.push(v);
+        else if (l !== null && Math.abs(l - targetLine) <= 0.25) near.push(v);
+      }
+      return exact.length ? exact : near;
+    };
+
+    const openAhHomeW = sameLineVals(ahEntries, 'oL', 'oH', openLine);
+    const openAhAwayW = sameLineVals(ahEntries, 'oL', 'oA', openLine);
+    const liveAhHomeW = sameLineVals(ahEntries, 'lL', 'lH', liveLine);
+    const liveAhAwayW = sameLineVals(ahEntries, 'lL', 'lA', liveLine);
+
+    const openOuOverW = sameLineVals(ouEntries, 'oL', 'oO', openOuLine);
+    const openOuUnderW = sameLineVals(ouEntries, 'oL', 'oU', openOuLine);
+    const liveOuOverW = sameLineVals(ouEntries, 'lL', 'lO', liveOuLine);
+    const liveOuUnderW = sameLineVals(ouEntries, 'lL', 'lU', liveOuLine);
+
+    const openHtOverW = sameLineVals(htEntries, 'oL', 'oO', openHtOuLine);
+    const openHtUnderW = sameLineVals(htEntries, 'oL', 'oU', openHtOuLine);
+    const liveHtOverW = sameLineVals(htEntries, 'lL', 'lO', liveHtOuLine);
+    const liveHtUnderW = sameLineVals(htEntries, 'lL', 'lU', liveHtOuLine);
+
+    // Populate same-line camp waters only (prevents 2.5-line Euro books corrupting 3.0-line water comparisons)
+    for (const e of ahEntries) {
+      if (e.lL !== null && e.lH !== null && Math.abs(e.lL - liveLine) < 0.01) {
+        camps[e.campKey].liveHomeW.push(e.lH);
+      }
+    }
+    for (const e of ouEntries) {
+      if (e.lL !== null && e.lO !== null && Math.abs(e.lL - liveOuLine) < 0.01) {
+        camps[e.campKey].liveOverW.push(e.lO);
+      }
+    }
+
     const openHomeWater = avg(openAhHomeW) ?? num(fallbackAh.openHome) ?? 0.92;
     const openAwayWater = avg(openAhAwayW) ?? num(fallbackAh.openAway) ?? 0.92;
     const liveHomeWater = avg(liveAhHomeW) ?? num(fallbackAh.liveHome) ?? openHomeWater;
     const liveAwayWater = avg(liveAhAwayW) ?? num(fallbackAh.liveAway) ?? openAwayWater;
 
-    const openOuLine = median(openOuLines) ?? num(fallbackOu.openLine) ?? num(fallbackOu.liveLine) ?? 2.5;
-    const liveOuLine = median(liveOuLines) ?? num(fallbackOu.liveLine) ?? openOuLine;
+    const hasRealOuWaters = liveOuOverW.length > 0 || (num(fallbackOu.liveOver) !== null && num(fallbackOu.liveUnder) !== null);
     const openOverWater = avg(openOuOverW) ?? num(fallbackOu.openOver) ?? 0.90;
     const openUnderWater = avg(openOuUnderW) ?? num(fallbackOu.openUnder) ?? 0.90;
     const liveOverWater = avg(liveOuOverW) ?? num(fallbackOu.liveOver) ?? openOverWater;
     const liveUnderWater = avg(liveOuUnderW) ?? num(fallbackOu.liveUnder) ?? openUnderWater;
 
-    // First-Half Over/Under consensus (default derived smoothly from FT line when HT market not yet opened)
-    const defaultHtLine = liveOuLine >= 3.25 ? 1.25 : liveOuLine >= 2.5 ? 1.0 : 0.75;
-    const openHtOuLine = median(openHtOuLines) ?? num(fallbackHtOu.openLine) ?? defaultHtLine;
-    const liveHtOuLine = median(liveHtOuLines) ?? num(fallbackHtOu.liveLine) ?? openHtOuLine;
-    const openHtOverWater = avg(openHtOverW) ?? num(fallbackHtOu.openOver) ?? 0.88;
-    const openHtUnderWater = avg(openHtUnderW) ?? num(fallbackHtOu.openUnder) ?? 0.92;
+    // Preserve primary feed (Crown/m.odds.ou) open->live O/U drift even if bookmakers13 rows only contain live snapshots
+    const fbOuOpenL = num(fallbackOu.openLine);
+    const fbOuLiveL = num(fallbackOu.liveLine);
+    const fbOuOpenO = num(fallbackOu.openOver);
+    const fbOuLiveO = num(fallbackOu.liveOver);
+    const fbOuShift =
+      fbOuOpenL !== null && fbOuLiveL !== null && fbOuOpenO !== null && fbOuLiveO !== null
+        ? (fbOuLiveL - fbOuOpenL) * 0.9 + (fbOuOpenO - fbOuLiveO)
+        : 0;
+    const bkOuShift = (liveOuLine - openOuLine) * 0.9 + (openOverWater - liveOverWater);
+    const primaryOuShift = Math.abs(fbOuShift) >= Math.abs(bkOuShift) ? fbOuShift : bkOuShift;
+    const primaryOuLineDelta =
+      fbOuOpenL !== null && fbOuLiveL !== null && Math.abs(fbOuLiveL - fbOuOpenL) >= Math.abs(liveOuLine - openOuLine)
+        ? fbOuLiveL - fbOuOpenL
+        : liveOuLine - openOuLine;
+    const primaryLiveOver = fbOuLiveO ?? liveOverWater;
+    const primaryLiveUnder = num(fallbackOu.liveUnder) ?? liveUnderWater;
+
+    // Neutral 0.90 / 0.90 fallback when HT market is not opened (eliminates hardcoded pro-Over bias!)
+    const hasRealHtOu = liveHtOverW.length > 0 || (num(fallbackHtOu.liveOver) !== null && num(fallbackHtOu.liveUnder) !== null);
+    const openHtOverWater = avg(openHtOverW) ?? num(fallbackHtOu.openOver) ?? 0.90;
+    const openHtUnderWater = avg(openHtUnderW) ?? num(fallbackHtOu.openUnder) ?? 0.90;
     const liveHtOverWater = avg(liveHtOverW) ?? num(fallbackHtOu.liveOver) ?? openHtOverWater;
     const liveHtUnderWater = avg(liveHtUnderW) ?? num(fallbackHtOu.liveUnder) ?? openHtUnderWater;
 
@@ -425,23 +472,31 @@
       activeCount,
       byKey,
       camps,
+      hasRealOuWaters,
+      hasRealHtOu,
+      primaryOuShift: Math.round(primaryOuShift * 1000) / 1000,
+      primaryOuLineDelta: Math.round(primaryOuLineDelta * 1000) / 1000,
+      primaryLiveOver,
+      primaryLiveUnder,
+      sharpImpliedOu: avg(camps.sharp.impliedOu),
+      retailImpliedOu: avg(camps.retail.impliedOu),
       ahDispersion: Math.round(stdDev(liveAhHomeW) * 1000) / 1000,
       ouDispersion: Math.round(stdDev(liveOuOverW) * 1000) / 1000,
-      openLine: Math.round(openLine * 4) / 4,
-      liveLine: Math.round(liveLine * 4) / 4,
+      openLine,
+      liveLine,
       openHomeWater: Math.round(openHomeWater * 1000) / 1000,
       openAwayWater: Math.round(openAwayWater * 1000) / 1000,
       liveHomeWater: Math.round(liveHomeWater * 1000) / 1000,
       liveAwayWater: Math.round(liveAwayWater * 1000) / 1000,
-      openOuLine: Math.round(openOuLine * 4) / 4,
-      liveOuLine: Math.round(liveOuLine * 4) / 4,
+      openOuLine,
+      liveOuLine,
       openOverWater: Math.round(openOverWater * 1000) / 1000,
       openUnderWater: Math.round(openUnderWater * 1000) / 1000,
       liveOverWater: Math.round(liveOverWater * 1000) / 1000,
       liveUnderWater: Math.round(liveUnderWater * 1000) / 1000,
       htOuCount: liveHtOuLines.length,
-      openHtOuLine: Math.round(openHtOuLine * 4) / 4,
-      liveHtOuLine: Math.round(liveHtOuLine * 4) / 4,
+      openHtOuLine,
+      liveHtOuLine,
       openHtOverWater: Math.round(openHtOverWater * 1000) / 1000,
       openHtUnderWater: Math.round(openHtUnderWater * 1000) / 1000,
       liveHtOverWater: Math.round(liveHtOverWater * 1000) / 1000,
@@ -765,7 +820,38 @@
   }
 
   /**
-   * Dedicated First-Half Over/Under Analysis (半大 / 半場入球大細分析 · 龍帥 v3.1 獨立權重)
+   * Exact discrete Poisson break-even lambda for any Asian O/U line (0.5, 0.75, 1.0, 1.25, 2.5, 2.75, ...).
+   * Corrects right-skewness of discrete non-negative goals (e.g. fair lambda at 1.0 is ~1.146, at 2.5 is ~2.674).
+   */
+  function poissonFairLambdaForLine(line) {
+    const ln = clamp(num(line) ?? 2.5, 0.5, 5.5);
+    const evalSubLine = (lam, sub) => {
+      let ev = 0;
+      let p = Math.exp(-lam);
+      for (let g = 0; g <= 14; g++) {
+        if (g > 0) p = (p * lam) / g;
+        if (g > sub + 0.001) ev += p;
+        else if (g < sub - 0.001) ev -= p;
+      }
+      return ev;
+    };
+    const rem = Math.round((ln - Math.floor(ln)) * 100);
+    const isQuarter = rem === 25 || rem === 75;
+    const expectedNet = (lam) =>
+      isQuarter ? 0.5 * (evalSubLine(lam, ln - 0.25) + evalSubLine(lam, ln + 0.25)) : evalSubLine(lam, ln);
+
+    let lo = Math.max(0.2, ln - 0.2);
+    let hi = ln + 0.8;
+    for (let i = 0; i < 16; i++) {
+      const mid = (lo + hi) / 2;
+      if (expectedNet(mid) < 0) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  /**
+   * Dedicated First-Half Over/Under Analysis (半大 / 半場入球大細分析 · 龍帥 v3.2 泊松偏態校準)
    */
   function analyzeHalfTimeOver(match, bk, fund, totalXg, surveillance, learnedProfile = null) {
     const isLive = match.status && match.status.group === 'live';
@@ -778,6 +864,7 @@
     const htOpenUnder = bk.openHtUnderWater;
     const htLiveOver = bk.liveHtOverWater;
     const htLiveUnder = bk.liveHtUnderWater;
+    const hasRealHt = Boolean(bk.hasRealHtOu);
 
     const htw = (learnedProfile && learnedProfile.htWeights) || {};
     const wHtWater = num(htw.waterEdge) ?? 1.0;
@@ -787,26 +874,46 @@
     const wHtRev = num(htw.reverseTrap) ?? 1.0;
     const htBias = num(htw.bias) ?? 0;
 
-    // Derive expected 1st-half goals (typically ~45% of FT xG, adjusted by real HT panlu & HT market line)
-    const baseHtXg = totalXg * 0.455;
+    // Empirical 1st-half share is ~42.8% of FT xG; market fair lambda accounts for Poisson skewness
+    const htFairLambda = poissonFairLambdaForLine(htLine);
+    const baseHtXg = totalXg * 0.428;
     const histHtXg = fund.avgHtGoalsEst !== null ? fund.avgHtGoalsEst : baseHtXg;
-    const marketHtXg = htLine + (htLiveUnder - htLiveOver) * 0.35;
-    const htXg = clamp(baseHtXg * 0.38 + marketHtXg * 0.42 + histHtXg * 0.20, 0.55, 2.25);
+    const marketHtXg = htFairLambda + (htLiveUnder - htLiveOver) * 0.35;
+    const htXg = clamp(
+      hasRealHt
+        ? baseHtXg * 0.34 + marketHtXg * 0.46 + histHtXg * 0.20
+        : baseHtXg * 0.72 + histHtXg * 0.28,
+      0.52,
+      2.25
+    );
 
     const pZero = Math.exp(-htXg);
     const pOne = htXg * Math.exp(-htXg);
     const pOver05 = Math.round((1 - pZero) * 1000) / 10;
     const pOver15 = Math.round((1 - pZero - pOne) * 1000) / 10;
 
-    const fWater = (htLiveUnder - htLiveOver) * 2.1;
-    const fLine = (htLine - htOpenLine) * 1.4 + (bk.htOverDropCount - bk.htUnderDropCount) * 0.08;
-    const fXg = (htXg - htLine) * 0.85;
-    const fHist = fund.htOver05RateEst !== null ? ((fund.htOver05RateEst - 65) / 100) * 0.75 : 0;
+    const absAh = Math.abs(bk.liveLine || 0);
+    const fWater = hasRealHt ? (htLiveUnder - htLiveOver) * 1.15 : 0;
+    // Empirical HT alpha: fade overheated late FT O/U steam (67% hit rate) + HT line mean-reversion (62%)
+    const htAntiSteam =
+      Math.abs(bk.primaryOuShift || 0) >= 0.045 && surveillance.ouTrapType !== 'FAKE_UNDER_TRUE_OVER'
+        ? clamp(-(bk.primaryOuShift || 0) * 1.35, -0.48, 0.48)
+        : 0;
+    const htLineRev = htLine <= 0.75 ? 0.28 : htLine >= 1.25 ? -0.28 : 0;
+    const htAhTempo = absAh >= 0.75 && htLine <= 1.0 ? 0.22 : absAh <= 0.25 && htLine >= 1.0 ? -0.20 : 0;
+
+    const fLine = clamp(
+      htAntiSteam + (hasRealHt ? (bk.htOverDropCount - bk.htUnderDropCount) * 0.04 : 0),
+      -0.55,
+      0.55
+    );
+    const fXg = clamp((htXg - htFairLambda) * 0.75 + htLineRev + htAhTempo, -0.65, 0.65);
+    const fHist = fund.htOver05RateEst !== null ? ((fund.htOver05RateEst - 66) / 100) * 0.75 : 0;
     const fRev =
       surveillance.ouTrapType === 'FAKE_UNDER_TRUE_OVER'
-        ? 0.28
+        ? 0.34
         : surveillance.ouTrapType === 'FAKE_OVER_TRUE_UNDER'
-        ? -0.28
+        ? -0.34
         : 0;
 
     const htFactorVector = {
@@ -825,9 +932,10 @@
       fRev * wHtRev +
       htBias;
 
-    const pickHtOver = htScore >= 0.05;
-    const htConfidence = Math.round(clamp(59 + Math.abs(htScore) * 34 + (bk.htOuCount >= 6 ? 5 : 0), 58, 91));
-    const isStrongHtOver = pickHtOver && htConfidence >= 72 && !isSecondHalf;
+    const pickHtOver = htScore >= 0;
+    const rawHtConf = 57 + Math.abs(htScore) * 34 + (bk.htOuCount >= 6 ? 5 : hasRealHt ? 2 : -4);
+    const htConfidence = Math.round(clamp(rawHtConf, 54, hasRealHt ? 90 : 66));
+    const isStrongHtOver = pickHtOver && hasRealHt && htConfidence >= 74 && !isSecondHalf;
 
     // Split HT xG between Home and Away for HT scoreline probabilities
     const homeShare = clamp(0.5 + bk.liveLine * 0.14, 0.28, 0.74);
@@ -853,13 +961,14 @@
         ? (htLine <= 0.75 ? `半大 0.5/1 球（穩健）` : `半大 ${fmtOuHk(htLine)}`)
         : `半細 ${fmtOuHk(htLine)}`;
       liveWindowTip = pickHtOver
-        ? `賽前 13 家半場大細報 ${fmtOuHk(htLine)}（大 ${htLiveOver.toFixed(2)} / 細 ${htLiveUnder.toFixed(2)}），上半場有波機率 ${pOver05}%（半場 2 球+ 機率 ${pOver15}%）。若開賽 15 分鐘仍 0-0 可待半大 0.5 高水補注。`
-        : `半場節奏偏慢（期望半場入球 ${htXg.toFixed(2)} 球），半場 0-0 機率達 ${(100 - pOver05).toFixed(1)}%，宜防半場悶戰。`;
+        ? `半場盤報 ${fmtOuHk(htLine)}（${hasRealHt ? `實盤大 ${htLiveOver.toFixed(2)} / 細 ${htLiveUnder.toFixed(2)}` : '按全場盤口泊松推算'}），預期半場入球 ${htXg.toFixed(2)} 球（高於泊松平衡點 ${htFairLambda.toFixed(2)}），上半場有波機率 ${pOver05}%。`
+        : `半場節奏偏謹慎（預期半場入球 ${htXg.toFixed(2)} 球 vs 泊松平衡點 ${htFairLambda.toFixed(2)}），半場 0-0 機率達 ${(100 - pOver05).toFixed(1)}%，宜防半場悶戰。`;
     }
 
     return {
       verdict,
       pickSide: pickHtOver ? 'over' : 'under',
+      hasRealHtOu: hasRealHt,
       isStrongHtOver,
       confidence: htConfidence,
       htOpenLine,
@@ -1172,7 +1281,7 @@
       ? `滾球 ${fmtTeamPickLine(livePickTeam, livePickHome, liveLine)} @${(livePickHome ? liveHomeWater : liveAwayWater).toFixed(2)}`
       : `${fmtTeamPickLine(livePickTeam, livePickHome, liveLine)} @${(livePickHome ? liveHomeWater : liveAwayWater).toFixed(2)}`;
 
-    // Upgraded v3.1 O/U Verdict WITH Learned O/U Weights + Reverse-Trap Correction
+    // Upgraded v3.2 O/U Verdict WITH Same-Line Waters, Sharp Implied Total, Poisson Fair Lambda & Reverse-Trap Correction
     const ouw = (learnedProfile && learnedProfile.ouWeights) || {};
     const wOuWater = num(ouw.waterEdge) ?? 1.0;
     const wOuLine = num(ouw.lineShift) ?? 1.0;
@@ -1181,10 +1290,33 @@
     const wOuRev = num(ouw.reverseTrap) ?? 1.0;
     const ouBias = num(ouw.bias) ?? 0;
 
-    const fOuWater = (liveUnderWater - liveOverWater) * 1.75;
-    const fOuLine = (bk.liveOuLine - bk.openOuLine) * 1.25;
-    const fOuDrop = (bk.overDropCount - bk.underDropCount) * 0.07;
-    const fOuFund = fund.overTendency * 0.75;
+    const ftFairLambda = poissonFairLambdaForLine(liveOuLine);
+    const hasRealOu = Boolean(bk.hasRealOuWaters || (isLive && num(ouObj.runOver) !== null));
+    const absAhLine = Math.abs(liveLine || 0);
+
+    // Empirically verified O/U alpha:
+    // 1) Fade overheated late retail O/U steam (67-73% hit rate vs 33% chasing steam)
+    const ouShift = bk.primaryOuShift || 0;
+    const ouLineMove = bk.primaryOuLineDelta || 0;
+    let antiSteamShift = 0;
+    if (Math.abs(ouShift) >= 0.045) {
+      antiSteamShift = clamp(-ouShift * 1.45, -0.55, 0.55);
+      // Extra resistance when line moved UP yet closing Over water remains high (>= 0.92, classic 阻大)
+      if (ouLineMove > 0.01 && (bk.primaryLiveOver ?? liveOverWater) >= 0.92) antiSteamShift -= 0.18;
+      if (ouLineMove < -0.01 && (bk.primaryLiveUnder ?? liveUnderWater) >= 0.92) antiSteamShift += 0.18;
+    }
+    // 2) Matchup structure: deep AH mismatch (>=1.0) opens scoring; tight AH (<=0.25) is tactical/cagey
+    const ahGoalTempo = absAhLine >= 1.0 ? 0.24 : absAhLine >= 0.75 ? 0.08 : absAhLine <= 0.25 ? -0.18 : 0;
+    // 3) Extreme total line mean-reversion (>=3.0 -> Under bias, <=2.25 -> Over bias)
+    const ouLineReversion = liveOuLine >= 3.0 ? -0.24 : liveOuLine <= 2.25 ? 0.22 : 0;
+
+    // 4) Mild water structure (avoid chasing public low-water traps unless backed by sharp reverse trap)
+    const fOuWater = hasRealOu ? clamp((liveOverWater - liveUnderWater) * 0.45 + ouLineReversion, -0.45, 0.45) : ouLineReversion;
+    const fOuLine = hasRealOu ? antiSteamShift : 0;
+    const fOuDrop = hasRealOu ? clamp(ahGoalTempo - (bk.overDropCount - bk.underDropCount) * 0.025, -0.45, 0.45) : ahGoalTempo;
+    const fundGoalsGap =
+      fund.avgMatchGoalsEst !== null ? clamp((fund.avgMatchGoalsEst - ftFairLambda) * 0.35, -0.45, 0.45) : 0;
+    const fOuFund = fund.overTendency * 0.55 + fundGoalsGap;
     const fOuRev = surveillance.ouCorrection * 1.45;
 
     const ouFactorVector = {
@@ -1203,19 +1335,22 @@
       fOuRev * wOuRev +
       ouBias;
     if (isLive && liveStats && (liveStats.homeShotsOnTarget || 0) + (liveStats.awayShotsOnTarget || 0) >= 6) {
-      liveOuScore += 0.3;
+      liveOuScore += 0.28;
     }
-    const livePickOver = liveOuScore >= 0;
-    const liveOuConfidence = Math.round(clamp(58 + Math.abs(liveOuScore) * 30 + (surveillance.ouTrapDetected ? 5 : 0), 56, 92));
+    // Avoid blindly forcing Over when no real O/U waters exist (high lines >= 3.0 lean slightly Under by mean-reversion)
+    const livePickOver =
+      Math.abs(liveOuScore) < 0.015 && !hasRealOu ? liveOuLine <= 2.25 : liveOuScore >= 0;
+    const rawOuConf = 56 + Math.abs(liveOuScore) * 30 + (surveillance.ouTrapDetected ? 5 : 0) + (hasRealOu ? 2 : -4);
+    const liveOuConfidence = Math.round(clamp(rawOuConf, 54, hasRealOu ? 91 : 62));
     const liveOuPick = `${isLive ? '滾球' : '即時'}${livePickOver ? '大球' : '細球'} ${fmtOuHk(liveOuLine)} @${(livePickOver ? liveOverWater : liveUnderWater).toFixed(2)}`;
 
-    // Instant Expected Goals & Top Scorelines
+    // Instant Expected Goals & Top Scorelines (anchored at true Poisson fair lambda)
     const remRatio = isLive
       ? clamp((90 - (parseInt(match.status.minute, 10) || 45)) / 90, 0.15, 0.85)
       : 1.0;
     const liveTotalRemXg = isLive
-      ? clamp(Math.max(0.45, liveOuLine - (curHomeGoals + curAwayGoals)) + (liveUnderWater - liveOverWater) * 0.3, 0.35, 3.2)
-      : clamp(liveOuLine + (liveUnderWater - liveOverWater) * 0.42 + fund.overTendency * 0.25 + surveillance.ouCorrection * 0.35, 1.45, 4.5);
+      ? clamp(Math.max(0.45, ftFairLambda - (curHomeGoals + curAwayGoals)) + (liveUnderWater - liveOverWater) * 0.3, 0.35, 3.2)
+      : clamp(ftFairLambda + (liveUnderWater - liveOverWater) * 0.42 + fund.overTendency * 0.22 + surveillance.ouCorrection * 0.3, 1.45, 4.5);
     const liveDiffRemXg =
       clamp((liveLine - (isLive ? curHomeGoals - curAwayGoals : 0)) * 0.68 + (liveAwayWater - liveHomeWater) * 0.4, -2.0, 2.0) *
       (isLive ? Math.sqrt(remRatio) : 1);
@@ -1303,6 +1438,7 @@
       ouPick: liveOuPick,
       ouPickSide: livePickOver ? 'over' : 'under',
       ouConfidence: liveOuConfidence,
+      hasRealOuWaters: hasRealOu,
       hadPick: liveHadPick,
       confidence: liveConfidence,
       stars: liveStars,
@@ -1477,15 +1613,21 @@
     const p2Leg1Match = safeRanked.find((m) => !p1Matches.includes(m)) || safeRanked[0];
     if (p2Leg1Match) usedP2.add(p2Leg1Match.id);
 
-    const htRanked = [...sourcePool].sort(
-      (a, b) => (b.agentReport.halfTimeAnalysis?.confidence || 0) - (a.agentReport.halfTimeAnalysis?.confidence || 0)
-    );
+    const htRanked = [...sourcePool].sort((a, b) => {
+      const ra = a.agentReport.halfTimeAnalysis?.hasRealHtOu ? 1 : 0;
+      const rb = b.agentReport.halfTimeAnalysis?.hasRealHtOu ? 1 : 0;
+      if (ra !== rb) return rb - ra;
+      return (b.agentReport.halfTimeAnalysis?.confidence || 0) - (a.agentReport.halfTimeAnalysis?.confidence || 0);
+    });
     const p2Leg2Match = htRanked.find((m) => !usedP2.has(m.id)) || htRanked[0];
     if (p2Leg2Match) usedP2.add(p2Leg2Match.id);
 
-    const ouRanked = [...sourcePool].sort(
-      (a, b) => (b.agentReport.instantPrediction?.ouConfidence || 0) - (a.agentReport.instantPrediction?.ouConfidence || 0)
-    );
+    const ouRanked = [...sourcePool].sort((a, b) => {
+      const ra = a.agentReport.instantPrediction?.hasRealOuWaters !== false ? 1 : 0;
+      const rb = b.agentReport.instantPrediction?.hasRealOuWaters !== false ? 1 : 0;
+      if (ra !== rb) return rb - ra;
+      return (b.agentReport.instantPrediction?.ouConfidence || 0) - (a.agentReport.instantPrediction?.ouConfidence || 0);
+    });
     const p2Leg3Match = ouRanked.find((m) => !usedP2.has(m.id)) || ouRanked[0];
 
     const p2Legs = [

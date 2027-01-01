@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.5.1';
+  const APP_VERSION = '2.6.0';
   const AUTO_UPDATE_INTERVAL_SEC = 20;
 
   function getDisplayNames(m) {
@@ -538,7 +538,7 @@
           </div>
           <span style="font-size:11.5px;color:var(--text-secondary)">
             穩膽2串1: ${ps.byTone?.safe?.hit || 0}中${ps.byTone?.safe?.miss || 0}斷 ｜
-            混合3串1: ${ps.byTone?.hybrid?.hit || 0}中${ps.byTone?.hybrid?.miss || 0}斷 ｜
+            混合3串1: ${ps.byTone?.balanced?.hit || 0}中${ps.byTone?.balanced?.miss || 0}斷 ｜
             狙擊2串1: ${ps.byTone?.sniper?.hit || 0}中${ps.byTone?.sniper?.miss || 0}斷
           </span>
         </div>

@@ -94,7 +94,7 @@ class DragonLearner {
 
   _defaultState() {
     return {
-      version: 3.1,
+      version: 3.2,
       generation: 1,
       updatedAt: '',
       weights: { ...DEFAULT_WEIGHTS },
@@ -126,7 +126,7 @@ class DragonLearner {
         legsPush: 0,
         byTone: {
           safe: { hit: 0, miss: 0 },
-          hybrid: { hit: 0, miss: 0 },
+          balanced: { hit: 0, miss: 0 },
           sniper: { hit: 0, miss: 0 },
         },
       },
@@ -159,14 +159,20 @@ class DragonLearner {
             parlayTickets: parsed.parlayTickets || {},
             recentParlayReviews: Array.isArray(parsed.recentParlayReviews) ? parsed.recentParlayReviews : [],
           };
+          const oldVer = Number(parsed.version) || 3;
           // One-time v3.1 migration: soft-rebalance legacy v3 runaway weights back into healthy range
-          if ((Number(parsed.version) || 3) < 3.1) {
+          if (oldVer < 3.1) {
             const ahKeys = Object.keys(DEFAULT_WEIGHTS);
             for (const k of ahKeys) {
               merged.weights[k] = round3(clamp(1.0 + (merged.weights[k] - 1.0) * 0.45, WEIGHT_MIN, WEIGHT_MAX));
             }
             normalizeAndRegularize(merged.weights, ahKeys);
-            merged.version = 3.1;
+          }
+          // One-time v3.2 migration: reset O/U & HT bias after removing hardcoded pro-Over & mixed-line water bugs
+          if (oldVer < 3.2) {
+            merged.ouWeights.bias = 0;
+            merged.htWeights.bias = 0;
+            merged.version = 3.2;
           }
           return merged;
         }
@@ -213,7 +219,7 @@ class DragonLearner {
     }
 
     return {
-      version: this.state.version || 3.1,
+      version: this.state.version || 3.2,
       generation: this.state.generation,
       updatedAt: this.state.updatedAt,
       weights: { ...this.state.weights },
@@ -245,7 +251,10 @@ class DragonLearner {
         pendingCount: pendingTickets.length,
         byTone: {
           safe: pt.byTone?.safe || { hit: 0, miss: 0 },
-          hybrid: pt.byTone?.hybrid || { hit: 0, miss: 0 },
+          balanced: {
+            hit: (pt.byTone?.balanced?.hit || 0) + (pt.byTone?.hybrid?.hit || 0),
+            miss: (pt.byTone?.balanced?.miss || 0) + (pt.byTone?.hybrid?.miss || 0),
+          },
           sniper: pt.byTone?.sniper || { hit: 0, miss: 0 },
         },
         recentParlayReviews: (this.state.recentParlayReviews || []).slice(0, 12),

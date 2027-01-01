@@ -323,7 +323,7 @@ test('DragonLearner v3.1 soft-rebalances legacy runaway weights and independentl
   const { DragonLearner } = require('../src/learner');
   const learner = new DragonLearner({ dataDir: tmpDir });
   const prof = learner.getModelProfile();
-  assert.equal(prof.version, 3.1);
+  assert.equal(prof.version, 3.2);
   assert.ok(prof.weights.initAnchor <= 1.40, 'Legacy runaway initAnchor must be soft-rebalanced <= 1.40');
   assert.ok(prof.weights.fundamentals >= 0.65, 'Legacy collapsed fundamentals must be lifted >= 0.65');
 
@@ -409,6 +409,43 @@ test('DragonLearner tracks daily parlays, computes ticket/leg win rates, and dia
   assert.equal(settleRes.parlayStats.byTone.sniper.miss, 1);
   assert.ok(settleRes.parlayStats.recentParlayReviews.some((r) => r.status === '斷關未中' && r.postMortemNote.includes('第2關')));
 });
+
+test('Same-line O/U filtering prevents 2.5-line Euro books from corrupting 3.0-line water and stops unpriced HT-Over bias', () => {
+  const { summarizeBookmakers13 } = require('../src/agent');
+  const mixedMatch = {
+    id: '99201',
+    leagueHk: '澳女職',
+    homeHk: '悉尼女足',
+    awayHk: '獅吼女足',
+    status: { group: 'upcoming', label: '未開賽' },
+    odds: {
+      ah: { openHome: 0.90, openLine: 0.25, openAway: 0.90, liveHome: 0.90, liveLine: 0.25, liveAway: 0.90 },
+      ou: { openOver: 0.95, openLine: 3.0, openUnder: 0.85, liveOver: 0.98, liveLine: 3.0, liveUnder: 0.82 },
+    },
+    bookmakers13: [
+      { key: 'hkjc', nameHk: '香港馬會', ou: { openLine: 2.5, liveLine: 2.5, openOver: 0.55, openUnder: 1.25, liveOver: 0.55, liveUnder: 1.25 } },
+      { key: 'ladbrokes', nameHk: '立博', ou: { openLine: 2.5, liveLine: 2.5, openOver: 0.53, openUnder: 1.37, liveOver: 0.53, liveUnder: 1.37 } },
+      { key: 'williamhill', nameHk: '威廉希爾', ou: { openLine: 2.5, liveLine: 2.5, openOver: 0.53, openUnder: 1.38, liveOver: 0.53, liveUnder: 1.38 } },
+      { key: 'crown', nameHk: '皇冠', ou: { openLine: 3.0, liveLine: 3.0, openOver: 0.95, openUnder: 0.85, liveOver: 0.98, liveUnder: 0.82 } },
+      { key: 'pinnacle', nameHk: '平博', ou: { openLine: 3.0, liveLine: 3.0, openOver: 0.94, openUnder: 0.86, liveOver: 0.96, liveUnder: 0.84 } },
+      { key: 'sbobet', nameHk: '利記', ou: { openLine: 3.0, liveLine: 3.0, openOver: 0.95, openUnder: 0.85, liveOver: 0.97, liveUnder: 0.83 } },
+      { key: 'bet365', nameHk: 'Bet365', ou: { openLine: 3.0, liveLine: 3.0, openOver: 0.95, openUnder: 0.85, liveOver: 0.97, liveUnder: 0.83 } },
+    ],
+  };
+
+  const bk = summarizeBookmakers13(mixedMatch.bookmakers13, mixedMatch.odds);
+  assert.equal(bk.liveOuLine, 3.0);
+  assert.ok(bk.liveOverWater >= 0.96, `3.0-line Over water must NOT be dragged down by 2.5-line books (got ${bk.liveOverWater})`);
+  assert.ok(bk.liveUnderWater <= 0.85, `3.0-line Under water must NOT be inflated by 2.5-line books (got ${bk.liveUnderWater})`);
+  assert.equal(bk.hasRealHtOu, false);
+  assert.equal(bk.liveHtOverWater, 0.90);
+  assert.equal(bk.liveHtUnderWater, 0.90);
+
+  const report = analyzeMatch(mixedMatch, null);
+  assert.equal(report.instantPrediction.ouPickSide, 'under', 'High 0.97 Over / low 0.83 Under at 3.0 must pick Under');
+  assert.equal(report.halfTimeAnalysis.isStrongHtOver, false, 'Unpriced HT market must NEVER be flagged as strong 半大精選');
+});
+
 
 
 
