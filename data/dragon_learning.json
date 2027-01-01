@@ -1,42 +1,42 @@
 {
   "version": 3.1,
   "generation": 123,
-  "updatedAt": "2027-01-02 04:04:29 HKT",
+  "updatedAt": "2027-01-02 05:58:12 HKT",
   "weights": {
-    "sharp": 0.948,
-    "crossMarket": 1.001,
-    "drift": 1.02,
-    "reverseTrap": 0.95,
-    "fundamentals": 0.928,
-    "initAnchor": 1.153
+    "sharp": 0.955,
+    "crossMarket": 1.004,
+    "drift": 1.022,
+    "reverseTrap": 0.957,
+    "fundamentals": 0.917,
+    "initAnchor": 1.145
   },
   "ouWeights": {
-    "waterEdge": 0.865,
-    "lineShift": 1.029,
-    "dropConsensus": 0.998,
-    "fundamentals": 1.054,
-    "reverseTrap": 1.054,
+    "waterEdge": 0.879,
+    "lineShift": 1.034,
+    "dropConsensus": 0.973,
+    "fundamentals": 1.057,
+    "reverseTrap": 1.057,
     "bias": 0
   },
   "htWeights": {
-    "waterEdge": 1.072,
-    "lineShift": 0.948,
-    "xgGap": 1.111,
-    "histRate": 0.934,
-    "reverseTrap": 0.934,
+    "waterEdge": 1.019,
+    "lineShift": 0.963,
+    "xgGap": 1.118,
+    "histRate": 0.95,
+    "reverseTrap": 0.95,
     "bias": -0.088
   },
   "totals": {
-    "reviewedMatches": 347,
-    "ahHits": 188,
+    "reviewedMatches": 349,
+    "ahHits": 190,
     "ahMisses": 127,
     "ahPushes": 32,
-    "saHits": 64,
+    "saHits": 65,
     "saMisses": 38,
     "ouHits": 161,
-    "ouMisses": 163,
+    "ouMisses": 165,
     "htHits": 176,
-    "htMisses": 134
+    "htMisses": 136
   },
   "leagueStats": {
     "千里甲": {
@@ -125,9 +125,9 @@
       "modifier": 1
     },
     "英超": {
-      "hits": 4,
+      "hits": 5,
       "misses": 4,
-      "modifier": 0.99
+      "modifier": 1.007
     },
     "英冠": {
       "hits": 13,
@@ -360,9 +360,9 @@
       "modifier": 0.99
     },
     "北愛冠": {
-      "hits": 3,
+      "hits": 4,
       "misses": 1,
-      "modifier": 1.065
+      "modifier": 1.08
     },
     "布法乙": {
       "hits": 2,
@@ -1439,6 +1439,24 @@
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 05:46:03 HKT"
     },
+    "3004034": {
+      "matchId": "3004034",
+      "league": "英超",
+      "matchLabel": "列斯聯 vs 愛華頓",
+      "score": "3-1",
+      "htScore": "3-0",
+      "tier": "A",
+      "predictedAh": "列斯聯 讓半球 (-0.5) @0.94",
+      "predictedOu": "即時細球 2/2.5 球 @0.92",
+      "predictedHt": "半細 1 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動、反向誘盤修正 方向準確，已微幅強化並 L2 平衡權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-02 05:58:12 HKT"
+    },
     "3007295": {
       "matchId": "3007295",
       "league": "英甲",
@@ -2026,6 +2044,24 @@
       "lessonNote": "命中覆盤：13家水位異動 方向準確，已微幅強化並 L2 平衡權重。",
       "weightAdjustments": [],
       "reviewedAt": "2027-01-02 00:10:18 HKT"
+    },
+    "3009078": {
+      "matchId": "3009078",
+      "league": "北愛冠",
+      "matchLabel": "勞夫哥爾 vs 皇後大學",
+      "score": "2-0",
+      "htScore": "1-0",
+      "tier": "B",
+      "predictedAh": "勞夫哥爾 讓半球 (-0.5) @0.93",
+      "predictedOu": "即時大球 3 球 @0.87",
+      "predictedHt": "半大 1/1.5 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：聰明錢基準 方向準確，已微幅強化並 L2 平衡權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-02 05:58:12 HKT"
     },
     "3009080": {
       "matchId": "3009080",
@@ -6968,6 +7004,42 @@
   },
   "recentPostMortems": [
     {
+      "matchId": "3004034",
+      "league": "英超",
+      "matchLabel": "列斯聯 vs 愛華頓",
+      "score": "3-1",
+      "htScore": "3-0",
+      "tier": "A",
+      "predictedAh": "列斯聯 讓半球 (-0.5) @0.94",
+      "predictedOu": "即時細球 2/2.5 球 @0.92",
+      "predictedHt": "半細 1 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動、反向誘盤修正 方向準確，已微幅強化並 L2 平衡權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-02 05:58:12 HKT"
+    },
+    {
+      "matchId": "3009078",
+      "league": "北愛冠",
+      "matchLabel": "勞夫哥爾 vs 皇後大學",
+      "score": "2-0",
+      "htScore": "1-0",
+      "tier": "B",
+      "predictedAh": "勞夫哥爾 讓半球 (-0.5) @0.93",
+      "predictedOu": "即時大球 3 球 @0.87",
+      "predictedHt": "半大 1/1.5 球",
+      "ahStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：聰明錢基準 方向準確，已微幅強化並 L2 平衡權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-02 05:58:12 HKT"
+    },
+    {
       "matchId": "3134102",
       "league": "毛里甲",
       "matchLabel": "努瓦克肖特國王 vs ASC扎伊丹",
@@ -7502,69 +7574,33 @@
       "lessonNote": "命中覆盤：聰明錢基準、13家水位異動 方向準確，已微幅強化並 L2 平衡權重。",
       "weightAdjustments": [],
       "reviewedAt": "2027-01-02 01:29:32 HKT"
-    },
-    {
-      "matchId": "3008443",
-      "league": "英冠",
-      "matchLabel": "打比郡 vs 布力般流浪",
-      "score": "1-1",
-      "htScore": "0-1",
-      "tier": "C",
-      "predictedAh": "布力般流浪 受讓平/半 (+0.25) @0.90",
-      "predictedOu": "即時細球 2.5 球 @0.89",
-      "predictedHt": "半細 1 球",
-      "ahStatus": "命中",
-      "ouStatus": "命中",
-      "htStatus": "走水",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動 方向準確，已微幅強化並 L2 平衡權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-02 01:29:32 HKT"
-    },
-    {
-      "matchId": "3008441",
-      "league": "英冠",
-      "matchLabel": "布里斯托城 vs 韋斯咸",
-      "score": "1-2",
-      "htScore": "0-1",
-      "tier": "C",
-      "predictedAh": "韋斯咸 讓半/一 (-0.75) @0.91",
-      "predictedOu": "即時大球 2.5/3 球 @0.91",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "走水",
-      "ouStatus": "命中",
-      "htStatus": "走水",
-      "rootCauseTag": "盤口走水（平手退本）",
-      "lessonNote": "亞盤走水不計勝負；全場大細：命中，半大：走水。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-02 01:29:32 HKT"
     }
   ],
   "parlayTotals": {
-    "ticketsSettled": 2,
-    "ticketsHit": 1,
-    "ticketsMissed": 1,
+    "ticketsSettled": 6,
+    "ticketsHit": 3,
+    "ticketsMissed": 3,
     "ticketsPush": 0,
-    "legsSettled": 5,
-    "legsHit": 4,
-    "legsMissed": 1,
+    "legsSettled": 14,
+    "legsHit": 11,
+    "legsMissed": 3,
     "legsPush": 0,
     "byTone": {
       "safe": {
-        "hit": 0,
-        "miss": 0
+        "hit": 1,
+        "miss": 1
       },
       "hybrid": {
         "hit": 0,
         "miss": 0
       },
       "sniper": {
-        "hit": 1,
+        "hit": 2,
         "miss": 0
       },
       "balanced": {
         "hit": 0,
-        "miss": 1
+        "miss": 2
       }
     }
   },
@@ -7578,9 +7614,9 @@
       "tone": "safe",
       "totalOdds": 3.31,
       "createdAt": "2027-01-01 23:04:03 HKT",
-      "status": "pending",
-      "settledAt": "",
-      "postMortemNote": "",
+      "status": "斷關未中",
+      "settledAt": "2027-01-02 05:58:12 HKT",
+      "postMortemNote": "斷關覆盤（1/2 關命中）：第2關 庫拉提爾特 vs 瓦爾巴（讓球重心 · 實果 2-1 · 預測命中 · 強化有效因子）。系統已將斷關因子納入權重校準。",
       "legs": [
         {
           "matchId": "3004034",
@@ -7593,9 +7629,9 @@
           "pick": "列斯聯 讓半球 (-0.5) @0.86",
           "odds": 1.86,
           "confidence": 88,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
+          "status": "命中",
+          "score": "3-1",
+          "causeTag": "預測命中 · 強化有效因子"
         },
         {
           "matchId": "3126394",
@@ -7623,9 +7659,9 @@
       "tone": "balanced",
       "totalOdds": 5.67,
       "createdAt": "2027-01-01 23:04:03 HKT",
-      "status": "pending",
-      "settledAt": "",
-      "postMortemNote": "",
+      "status": "斷關未中",
+      "settledAt": "2027-01-02 05:58:12 HKT",
+      "postMortemNote": "斷關覆盤（2/3 關命中）：第3關 勞夫哥爾 vs 皇後大學（入球大細 · 實果 2-0 · 預測命中 · 強化有效因子）。系統已將斷關因子納入權重校準。",
       "legs": [
         {
           "matchId": "3008442",
@@ -7668,9 +7704,9 @@
           "pick": "即時大球 3 球 @0.79",
           "odds": 1.79,
           "confidence": 76,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
+          "status": "未中",
+          "score": "2-0",
+          "causeTag": "預測命中 · 強化有效因子"
         }
       ]
     },
@@ -7683,9 +7719,9 @@
       "tone": "sniper",
       "totalOdds": 3.4,
       "createdAt": "2027-01-01 23:04:03 HKT",
-      "status": "pending",
-      "settledAt": "",
-      "postMortemNote": "",
+      "status": "過關命中",
+      "settledAt": "2027-01-02 05:58:12 HKT",
+      "postMortemNote": "過關全中！共 2 關命中，有效回報約 3.40x，策略共振驗證成功。",
       "legs": [
         {
           "matchId": "3009078",
@@ -7698,9 +7734,9 @@
           "pick": "勞夫哥爾 讓半球 (-0.5) @0.87",
           "odds": 1.87,
           "confidence": 85,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
+          "status": "命中",
+          "score": "2-0",
+          "causeTag": "預測命中 · 強化有效因子"
         },
         {
           "matchId": "3008442",
@@ -7728,9 +7764,9 @@
       "tone": "safe",
       "totalOdds": 3.35,
       "createdAt": "2027-01-01 23:19:13 HKT",
-      "status": "pending",
-      "settledAt": "",
-      "postMortemNote": "",
+      "status": "過關命中",
+      "settledAt": "2027-01-02 05:58:12 HKT",
+      "postMortemNote": "過關全中！共 2 關命中，有效回報約 3.35x，策略共振驗證成功。",
       "legs": [
         {
           "matchId": "3008442",
@@ -7758,9 +7794,9 @@
           "pick": "列斯聯 讓半球 (-0.5) @0.86",
           "odds": 1.86,
           "confidence": 87,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
+          "status": "命中",
+          "score": "3-1",
+          "causeTag": "預測命中 · 強化有效因子"
         }
       ]
     },
@@ -8103,9 +8139,9 @@
           "pick": "半細 1 球",
           "odds": 1.83,
           "confidence": 91,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
+          "status": "未中",
+          "score": "3-1",
+          "causeTag": "預測命中 · 強化有效因子"
         },
         {
           "matchId": "3002163",
@@ -8193,9 +8229,9 @@
           "pick": "列斯聯 讓半球 (-0.5) @0.88",
           "odds": 1.88,
           "confidence": 94,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
+          "status": "命中",
+          "score": "3-1",
+          "causeTag": "預測命中 · 強化有效因子"
         },
         {
           "matchId": "3002163",
@@ -8343,9 +8379,9 @@
           "pick": "列斯聯 讓半球 (-0.5) @0.89",
           "odds": 1.89,
           "confidence": 94,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
+          "status": "命中",
+          "score": "3-1",
+          "causeTag": "預測命中 · 強化有效因子"
         },
         {
           "matchId": "3041428",
@@ -8553,9 +8589,9 @@
           "pick": "半細 1 球",
           "odds": 1.82,
           "confidence": 91,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
+          "status": "未中",
+          "score": "3-1",
+          "causeTag": "預測命中 · 強化有效因子"
         },
         {
           "matchId": "3071449",
@@ -9068,9 +9104,301 @@
           "causeTag": ""
         }
       ]
+    },
+    "2027-01-02::parlay-2::3004032:ah|3002160:ht|3101744:ou": {
+      "ticketKey": "2027-01-02::parlay-2::3004032:ah|3002160:ht|3101744:ou",
+      "date": "2027-01-02",
+      "id": "parlay-2",
+      "badge": "過關 ② · 實戰 3串1",
+      "title": "讓球 × 半大 × 大細混合過關",
+      "tone": "balanced",
+      "totalOdds": 6.3,
+      "createdAt": "2027-01-02 05:58:12 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3004032",
+          "league": "英超",
+          "matchLabel": "布萊頓 vs 曼彻斯特聯",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "away",
+          "line": 0.75,
+          "pick": "曼彻斯特聯 受讓半/一 (+0.75) @0.83",
+          "odds": 1.83,
+          "confidence": 92,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3002160",
+          "league": "蘇超",
+          "matchLabel": "邓迪FC vs 邓迪聯",
+          "marketType": "ht",
+          "marketTag": "半大精選",
+          "pickSide": "under",
+          "line": 1.25,
+          "pick": "半細 1/1.5 球",
+          "odds": 1.87,
+          "confidence": 91,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3101744",
+          "league": "阿聯酋超",
+          "matchLabel": "迪哈夫拉 vs 阿治曼",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "over",
+          "line": 3,
+          "pick": "即時大球 3 球 @0.80",
+          "odds": 1.84,
+          "confidence": 85,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-02::parlay-3::2997809:ah|2997815:ah": {
+      "ticketKey": "2027-01-02::parlay-3::2997809:ah|2997815:ah",
+      "date": "2027-01-02",
+      "id": "parlay-3",
+      "badge": "過關 ③ · 狙擊 2串1",
+      "title": "操盤手反誘盤高值博組合",
+      "tone": "sniper",
+      "totalOdds": 3.46,
+      "createdAt": "2027-01-02 05:58:12 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "2997809",
+          "league": "法乙",
+          "matchLabel": "第戎 vs 南特",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "away",
+          "line": -0.25,
+          "pick": "南特 讓平/半 (-0.25) @0.84",
+          "odds": 1.84,
+          "confidence": 90,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "2997815",
+          "league": "法乙",
+          "matchLabel": "羅德兹 vs 红星",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "away",
+          "line": 0,
+          "pick": "红星 平手 (0) @0.88",
+          "odds": 1.88,
+          "confidence": 87,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
     }
   },
   "recentParlayReviews": [
+    {
+      "ticketKey": "2027-01-01::parlay-1::3008442:ah|3004034:ah",
+      "date": "2027-01-01",
+      "badge": "過關 ① · 穩膽 2串1",
+      "title": "長勝雙膽防守組合",
+      "tone": "safe",
+      "totalOdds": 3.35,
+      "status": "過關命中",
+      "settledAt": "2027-01-02 05:58:12 HKT",
+      "postMortemNote": "過關全中！共 2 關命中，有效回報約 3.35x，策略共振驗證成功。",
+      "legs": [
+        {
+          "matchId": "3008442",
+          "league": "英冠",
+          "matchLabel": "般尼 vs 錫菲聯",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "home",
+          "line": -0.25,
+          "pick": "般尼 受讓平/半 (+0.25) @0.80",
+          "odds": 1.8,
+          "confidence": 94,
+          "status": "命中",
+          "score": "4-2",
+          "causeTag": "預測命中 · 強化有效因子"
+        },
+        {
+          "matchId": "3004034",
+          "league": "英超",
+          "matchLabel": "列斯聯 vs 愛華頓",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "home",
+          "line": 0.5,
+          "pick": "列斯聯 讓半球 (-0.5) @0.86",
+          "odds": 1.86,
+          "confidence": 87,
+          "status": "命中",
+          "score": "3-1",
+          "causeTag": "預測命中 · 強化有效因子"
+        }
+      ]
+    },
+    {
+      "ticketKey": "2027-01-01::parlay-3::3009078:ah|3008442:ah",
+      "date": "2027-01-01",
+      "badge": "過關 ③ · 狙擊 2串1",
+      "title": "操盤手反誘盤高值博組合",
+      "tone": "sniper",
+      "totalOdds": 3.4,
+      "status": "過關命中",
+      "settledAt": "2027-01-02 05:58:12 HKT",
+      "postMortemNote": "過關全中！共 2 關命中，有效回報約 3.40x，策略共振驗證成功。",
+      "legs": [
+        {
+          "matchId": "3009078",
+          "league": "北愛冠",
+          "matchLabel": "勞夫哥爾 vs 皇後大學",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "home",
+          "line": 0.5,
+          "pick": "勞夫哥爾 讓半球 (-0.5) @0.87",
+          "odds": 1.87,
+          "confidence": 85,
+          "status": "命中",
+          "score": "2-0",
+          "causeTag": "預測命中 · 強化有效因子"
+        },
+        {
+          "matchId": "3008442",
+          "league": "英冠",
+          "matchLabel": "般尼 vs 錫菲聯",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "home",
+          "line": -0.25,
+          "pick": "般尼 受讓平/半 (+0.25) @0.82",
+          "odds": 1.82,
+          "confidence": 84,
+          "status": "命中",
+          "score": "4-2",
+          "causeTag": "預測命中 · 強化有效因子"
+        }
+      ]
+    },
+    {
+      "ticketKey": "2027-01-01::parlay-2::3008442:ah|3019629:ht|3009078:ou",
+      "date": "2027-01-01",
+      "badge": "過關 ② · 實戰 3串1",
+      "title": "讓球 × 半大 × 大細混合過關",
+      "tone": "balanced",
+      "totalOdds": 5.67,
+      "status": "斷關未中",
+      "settledAt": "2027-01-02 05:58:12 HKT",
+      "postMortemNote": "斷關覆盤（2/3 關命中）：第3關 勞夫哥爾 vs 皇後大學（入球大細 · 實果 2-0 · 預測命中 · 強化有效因子）。系統已將斷關因子納入權重校準。",
+      "legs": [
+        {
+          "matchId": "3008442",
+          "league": "英冠",
+          "matchLabel": "般尼 vs 錫菲聯",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "home",
+          "line": -0.25,
+          "pick": "般尼 受讓平/半 (+0.25) @0.82",
+          "odds": 1.82,
+          "confidence": 84,
+          "status": "命中",
+          "score": "4-2",
+          "causeTag": "預測命中 · 強化有效因子"
+        },
+        {
+          "matchId": "3019629",
+          "league": "威超",
+          "matchLabel": "科爾溫灣 vs 卡納芬",
+          "marketType": "ht",
+          "marketTag": "半大精選",
+          "pickSide": "over",
+          "line": 1,
+          "pick": "半大 1 球",
+          "odds": 1.74,
+          "confidence": 91,
+          "status": "命中",
+          "score": "3-0",
+          "causeTag": "歐亞盤口脫節"
+        },
+        {
+          "matchId": "3009078",
+          "league": "北愛冠",
+          "matchLabel": "勞夫哥爾 vs 皇後大學",
+          "marketType": "ou",
+          "marketTag": "入球大細",
+          "pickSide": "over",
+          "line": 3,
+          "pick": "即時大球 3 球 @0.79",
+          "odds": 1.79,
+          "confidence": 76,
+          "status": "未中",
+          "score": "2-0",
+          "causeTag": "預測命中 · 強化有效因子"
+        }
+      ]
+    },
+    {
+      "ticketKey": "2027-01-01::parlay-1::3004034:ah|3126394:ah",
+      "date": "2027-01-01",
+      "badge": "過關 ① · 穩膽 2串1",
+      "title": "長勝雙膽防守組合",
+      "tone": "safe",
+      "totalOdds": 3.31,
+      "status": "斷關未中",
+      "settledAt": "2027-01-02 05:58:12 HKT",
+      "postMortemNote": "斷關覆盤（1/2 關命中）：第2關 庫拉提爾特 vs 瓦爾巴（讓球重心 · 實果 2-1 · 預測命中 · 強化有效因子）。系統已將斷關因子納入權重校準。",
+      "legs": [
+        {
+          "matchId": "3004034",
+          "league": "英超",
+          "matchLabel": "列斯聯 vs 愛華頓",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "home",
+          "line": 0.5,
+          "pick": "列斯聯 讓半球 (-0.5) @0.86",
+          "odds": 1.86,
+          "confidence": 88,
+          "status": "命中",
+          "score": "3-1",
+          "causeTag": "預測命中 · 強化有效因子"
+        },
+        {
+          "matchId": "3126394",
+          "league": "卡亲王盃",
+          "matchLabel": "庫拉提爾特 vs 瓦爾巴",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "away",
+          "line": 0.25,
+          "pick": "瓦爾巴 受讓平/半 (+0.25) @0.78",
+          "odds": 1.78,
+          "confidence": 87,
+          "status": "未中",
+          "score": "2-1",
+          "causeTag": "預測命中 · 強化有效因子"
+        }
+      ]
+    },
     {
       "ticketKey": "2027-01-01::parlay-2::3047081:ah|3008442:ht|3134127:ou",
       "date": "2027-01-01",
