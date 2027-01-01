@@ -357,6 +357,60 @@ test('DragonLearner v3.1 soft-rebalances legacy runaway weights and independentl
   assert.ok(after.htWeights.bias < 0, 'HT Over miss must shift htWeights.bias negative');
 });
 
+test('DragonLearner tracks daily parlays, computes ticket/leg win rates, and diagnoses broken legs automatically', () => {
+  const os = require('node:os');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'football-parlay-rev-'));
+  const { DragonLearner } = require('../src/learner');
+  const learner = new DragonLearner({ dataDir: tmpDir });
+
+  const parlays = [
+    {
+      id: 'safe_double',
+      badge: '穩膽 2 串 1',
+      title: 'S/A級高勝率穩膽雙串',
+      tone: 'safe',
+      totalOdds: 3.42,
+      legs: [
+        { matchId: '501', league: '英超', matchLabel: '阿仙奴 vs 狼隊', marketType: 'ah', marketTag: '讓球重心', pickSide: 'home', line: 0.5, pick: '阿仙奴 -0.5', odds: 1.85, confidence: 86 },
+        { matchId: '502', league: '英超', matchLabel: '利物浦 vs 富咸', marketType: 'ah', marketTag: '讓球重心', pickSide: 'home', line: 0.5, pick: '利物浦 -0.5', odds: 1.85, confidence: 84 },
+      ],
+    },
+    {
+      id: 'sniper_double',
+      badge: '狙擊 2 串 1',
+      title: '反向誘盤狙擊雙串',
+      tone: 'sniper',
+      totalOdds: 3.61,
+      legs: [
+        { matchId: '503', league: '西甲', matchLabel: '皇馬 vs 貝迪斯', marketType: 'ou', marketTag: '入球大細', pickSide: 'over', line: 2.5, pick: '大球 2.5 球', odds: 1.9, confidence: 79 },
+        { matchId: '504', league: '德甲', matchLabel: '拜仁 vs 雲達不萊梅', marketType: 'ht', marketTag: '半大精選', pickSide: 'over', line: 1.0, pick: '半大 1 球', odds: 1.9, confidence: 80 },
+      ],
+    },
+  ];
+
+  // Lock tickets before matches finish
+  const lockRes = learner.trackAndReviewParlays(parlays, []);
+  assert.equal(lockRes.parlayStats.pendingCount, 2);
+
+  // Settle matches: ticket 1 wins both legs (過關命中); ticket 2 misses leg 2 (斷關未中)
+  const finishedMatches = [
+    { id: '501', status: { group: 'finished' }, homeScore: 2, awayScore: 0, htScore: '1-0' },
+    { id: '502', status: { group: 'finished' }, homeScore: 3, awayScore: 1, htScore: '2-0' },
+    { id: '503', status: { group: 'finished' }, homeScore: 2, awayScore: 1, htScore: '1-1' },
+    { id: '504', status: { group: 'finished' }, homeScore: 2, awayScore: 0, htScore: '0-0' },
+  ];
+
+  const settleRes = learner.trackAndReviewParlays([], finishedMatches);
+  assert.equal(settleRes.newlySettledTickets, 2);
+  assert.equal(settleRes.parlayStats.pendingCount, 0);
+  assert.equal(settleRes.parlayStats.ticketHitRate, 50); // 1 hit, 1 miss
+  assert.equal(settleRes.parlayStats.legHitRate, 75);    // 3 hit, 1 miss
+  assert.equal(settleRes.parlayStats.byTone.safe.hit, 1);
+  assert.equal(settleRes.parlayStats.byTone.sniper.miss, 1);
+  assert.ok(settleRes.parlayStats.recentParlayReviews.some((r) => r.status === '斷關未中' && r.postMortemNote.includes('第2關')));
+});
+
+
 
 
 

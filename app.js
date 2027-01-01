@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.4.0';
+  const APP_VERSION = '2.5.0';
   const AUTO_UPDATE_INTERVAL_SEC = 20;
 
   function getDisplayNames(m) {
@@ -526,10 +526,35 @@
       return;
     }
 
+    const ps = state.overview.dragonLearning?.parlayStats || null;
+    const fmtPct = (v) => (v === null || v === undefined ? '待結算' : `${v}%`);
+    const parlayStatsBar = ps
+      ? `
+      <section class="parlay-stats-strip ios-glass tabular" aria-label="每日過關勝率總覽">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+            <strong style="font-size:13.5px;color:var(--ios-green)">每日過關實戰勝率與自動覆盤</strong>
+            <span class="hkjc-pill">追蹤中 ${ps.pendingCount || 0} 票</span>
+          </div>
+          <span style="font-size:11.5px;color:var(--text-secondary)">
+            穩膽2串1: ${ps.byTone?.safe?.hit || 0}中${ps.byTone?.safe?.miss || 0}斷 ｜
+            混合3串1: ${ps.byTone?.hybrid?.hit || 0}中${ps.byTone?.hybrid?.miss || 0}斷 ｜
+            狙擊2串1: ${ps.byTone?.sniper?.hit || 0}中${ps.byTone?.sniper?.miss || 0}斷
+          </span>
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px">
+          <div>過關全中勝率：<strong style="color:var(--ios-green);font-size:14px">${fmtPct(ps.ticketHitRate)}</strong> <span style="color:var(--text-muted)">(${esc(ps.ticketRecord || '0中 0斷')})</span></div>
+          <div>過關單關命中率：<strong style="color:var(--ios-amber);font-size:14px">${fmtPct(ps.legHitRate)}</strong> <span style="color:var(--text-muted)">(${esc(ps.legRecord || '0中 0失')})</span></div>
+        </div>
+      </section>`
+      : '';
+
     deck.hidden = false;
-    deck.innerHTML = parlays
-      .map(
-        (p) => `
+    deck.innerHTML =
+      parlayStatsBar +
+      parlays
+        .map(
+          (p) => `
       <section class="parlay-card ios-glass tabular is-${esc(p.tone || 'safe')}" aria-label="${esc(p.badge)}">
         <div class="parlay-head">
           <div>
@@ -554,7 +579,7 @@
                 <div style="font-size:11.5px;color:var(--text-secondary)">${esc(leg.reason)}</div>
               </div>
               <div class="parlay-leg-right">
-                <div style="font-size:12.5px;font-weight:800;color:var(--ios-amber)">${esc(leg.pick)}</div>
+                <div style="font-size:13px;font-weight:800;color:var(--ios-amber)">${esc(leg.pick)}</div>
                 <div style="font-size:11px;color:var(--text-muted)">${esc(leg.marketTag)} · @${fmtNum(leg.odds)} · 信心 ${leg.confidence}%</div>
               </div>
             </div>`
@@ -562,8 +587,8 @@
             .join('')}
         </div>
       </section>`
-      )
-      .join('');
+        )
+        .join('');
   }
 
   function renderDragonLearningCard() {
@@ -578,6 +603,7 @@
     }
 
     const wr = dl.winRates || {};
+    const ps = dl.parlayStats || {};
     const fmtRate = (v) => (v === null || v === undefined ? '—' : `${v}%`);
     const weightsHtml = (dl.weightItems || [])
       .map((w) => {
@@ -586,9 +612,55 @@
       })
       .join('');
 
+    const parlayReviews = (ps.recentParlayReviews || []).slice(0, 4);
+    const parlayReviewHtml = parlayReviews.length
+      ? `
+        <div style="margin:10px 0 6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <strong style="font-size:12.5px;color:var(--ios-green)">每日過關自動覆盤紀錄（全中 ${fmtRate(ps.ticketHitRate)} · 單關 ${fmtRate(ps.legHitRate)}）</strong>
+          <span style="font-size:11px;color:var(--text-muted)">${esc(ps.ticketRecord || '0中 0斷')} ｜ 待結算 ${ps.pendingCount || 0} 票</span>
+        </div>
+        <div class="parlay-review-list">
+          ${parlayReviews
+            .map((pr) => {
+              const isHit = pr.status === '過關命中';
+              const isMiss = pr.status === '斷關未中';
+              const cls = isHit ? 'is-hit' : isMiss ? 'is-miss' : '';
+              const badgeCls = isHit ? 'is-hit' : isMiss ? 'is-miss' : 'is-push';
+              return `
+                <div class="parlay-review-card ${cls}">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                    <div style="font-size:12px;font-weight:800">
+                      <span class="hkjc-pill" style="margin-right:4px">${esc(pr.badge)}</span>
+                      ${esc(pr.title)} <span style="font-weight:600;color:var(--text-muted)">(${esc(pr.date)} · ${fmtNum(pr.totalOdds)}x)</span>
+                    </div>
+                    <span class="dl-pm-cause ${badgeCls}">${esc(pr.status)}</span>
+                  </div>
+                  <div class="parlay-review-legs">
+                    ${(pr.legs || [])
+                      .map((lg, idx) => {
+                        const lCls = lg.status === '命中' ? 'is-hit' : lg.status === '未中' ? 'is-miss' : 'is-push';
+                        return `
+                          <div class="parlay-review-leg-row" data-select-mid="${esc(lg.matchId)}">
+                            <span>第${idx + 1}關 · ${esc(lg.matchLabel)} (${esc(lg.score || '—')}) · <strong>${esc(lg.pick)}</strong></span>
+                            <span class="dl-pm-cause ${lCls}">${esc(lg.status)}</span>
+                          </div>`;
+                      })
+                      .join('')}
+                  </div>
+                  <div style="font-size:11.5px;color:var(--text-secondary)">${esc(pr.postMortemNote)}</div>
+                </div>`;
+            })
+            .join('')}
+        </div>`
+      : `
+        <div style="margin:8px 0;padding:8px 10px;border-radius:11px;background:var(--surface-subtle);font-size:11.5px;color:var(--text-secondary)">
+          <strong style="color:var(--ios-green)">每日過關自動追蹤中</strong>（現有 ${ps.pendingCount || 0} 票待全數完場結算）：每當過關各關完場，系統會自動計算過關全中勝率、單關命中率並標出斷關原因。
+        </div>`;
+
     const recent = (dl.recentPostMortems || []).slice(0, 5);
     const recentHtml = recent.length
-      ? `<div class="dl-pm-list">
+      ? `<div style="margin:10px 0 6px;font-size:12.5px;font-weight:800;color:var(--text-primary)">最近單場自動覆盤摘要</div>
+        <div class="dl-pm-list">
           ${recent
             .map((pm) => {
               const cls = pm.ahStatus === '命中' ? 'is-hit' : pm.ahStatus === '未中' ? 'is-miss' : 'is-push';
@@ -613,16 +685,16 @@
 
     host.hidden = false;
     host.innerHTML = `
-      <section class="dragon-learning-card ios-glass tabular" aria-label="龍帥 v3 自我進化與自動覆盤儀表板">
+      <section class="dragon-learning-card ios-glass tabular" aria-label="龍帥 v3.1 自我進化與過關覆盤儀表板">
         <div class="dl-head">
           <div>
             <div class="dl-title-row">
-              <strong style="font-size:14.5px;color:var(--ios-amber)">龍帥 v3.1 三線自我進化 · 自動背景覆盤</strong>
+              <strong style="font-size:14.5px;color:var(--ios-amber)">龍帥 v3.1 三線自我進化 · 過關與單場自動覆盤</strong>
               <span class="dl-gen-pill">第 ${dl.generation || 1} 代權重</span>
               <span class="hkjc-pill">已自動覆盤 ${wr.reviewedMatches || 0} 場</span>
             </div>
             <div style="font-size:11.5px;color:var(--text-secondary);margin-top:3px">
-              亞盤＋大小球＋半大三線獨立學習、非線性歐亞折算、L2防爆頂平衡與紅牌噪訊豁免
+              亞盤＋大小球＋半大三線獨立學習、過關自動結算拆解斷關原因、非線性歐亞折算與 L2 防爆頂平衡
             </div>
           </div>
           ${dl.updatedAt ? `<span style="font-size:11px;color:var(--text-muted)">最近覆盤 ${esc(dl.updatedAt)}</span>` : ''}
@@ -635,23 +707,24 @@
             <div class="dl-metric-sub">${esc(wr.saRecord || '0中 0失')}</div>
           </div>
           <div class="dl-metric-card">
+            <div class="dl-metric-label">過關全中 / 單關</div>
+            <div class="dl-metric-val" style="color:var(--ios-amber)">${fmtRate(ps.ticketHitRate)} / ${fmtRate(ps.legHitRate)}</div>
+            <div class="dl-metric-sub">${esc(ps.ticketRecord || '0中 0斷')} · 待結 ${ps.pendingCount || 0}</div>
+          </div>
+          <div class="dl-metric-card">
             <div class="dl-metric-label">亞盤總勝率</div>
             <div class="dl-metric-val">${fmtRate(wr.ahHitRate)}</div>
             <div class="dl-metric-sub">${esc(wr.ahRecord || '0中 0失')}</div>
           </div>
           <div class="dl-metric-card">
-            <div class="dl-metric-label">全場大小球勝率</div>
-            <div class="dl-metric-val" style="color:var(--ios-blue)">${fmtRate(wr.ouHitRate)}</div>
-            <div class="dl-metric-sub">${esc(wr.ouRecord || '0中 0失')}</div>
-          </div>
-          <div class="dl-metric-card">
-            <div class="dl-metric-label">上半場半大勝率</div>
-            <div class="dl-metric-val" style="color:var(--ios-teal)">${fmtRate(wr.htHitRate)}</div>
-            <div class="dl-metric-sub">${esc(wr.htRecord || '0中 0失')}</div>
+            <div class="dl-metric-label">大細 / 半大勝率</div>
+            <div class="dl-metric-val" style="color:var(--ios-teal)">${fmtRate(wr.ouHitRate)} / ${fmtRate(wr.htHitRate)}</div>
+            <div class="dl-metric-sub">大細 ${esc(wr.ouRecord || '0中 0失')}</div>
           </div>
         </div>
 
         <div class="dl-weight-pills">${weightsHtml}</div>
+        ${parlayReviewHtml}
         ${recentHtml}
       </section>`;
   }
@@ -789,19 +862,42 @@
         const surv = m.agentReport?.traderSurveillance;
         const isFlip = instP?.alignmentTone === 'flip';
 
-        let rightChipsHtml = '';
+        let predictionBarHtml = '';
         if (isFin && m.settlement) {
           const ahOut = m.settlement.ahOutcome?.label || '完場';
           const ouOut = m.settlement.ouOutcome?.label || '';
           const hit = m.settlement.instantAgentHit;
-          rightChipsHtml =
-            `<span class="settle-chip is-win">${esc(ahOut)}${ouOut ? ` · ${esc(ouOut)}` : ''}</span>` +
-            (hit ? `<span class="settle-chip ${hit === '命中' ? 'is-win' : 'is-loss'}">代理人${esc(hit)}</span>` : '');
+          const pmTag = m.postMortem?.rootCauseTag || '';
+          const barCls = hit === '命中' ? 'is-settled-hit' : hit === '未中' ? 'is-settled-miss' : '';
+          predictionBarHtml = `
+            <div class="card-prediction-bar ${barCls}">
+              <div class="card-pred-main">
+                <span class="card-pred-pick" style="color:${hit === '命中' ? 'var(--ios-green)' : hit === '未中' ? 'var(--ios-red)' : 'var(--text-primary)'}">
+                  完場結算：${esc(ahOut)}${ouOut ? ` ｜ ${esc(ouOut)}` : ''}
+                </span>
+                ${hit ? `<span class="settle-chip ${hit === '命中' ? 'is-win' : 'is-loss'}">龍帥${esc(hit)}</span>` : ''}
+              </div>
+              <div class="card-pred-sub">
+                <span>原預測：${esc(instP?.ahPick || '—')}</span>
+                ${pmTag ? `<span class="pred-mini-tag">${esc(pmTag)}</span>` : ''}
+              </div>
+            </div>`;
         } else if (initP && instP) {
-          rightChipsHtml =
-            `<span class="agent-chip-init">初: ${esc(initP.pickTeam)}</span>` +
-            `<span class="agent-chip-inst ${isFlip ? 'agent-chip-flip' : ''}">即: ${esc(instP.pickTeam)} ${instP.confidence}%</span>` +
-            (htA && htA.isStrongHtOver ? `<span class="agent-chip-ht">半大 ${htA.confidence}%</span>` : '');
+          const alignLabel = isFlip ? '臨場轉向' : instP.alignmentTone === 'boost' ? '初即共振' : '初盤一致';
+          predictionBarHtml = `
+            <div class="card-prediction-bar">
+              <div class="card-pred-main">
+                <span class="card-pred-pick">主推：${esc(instP.ahPick)}</span>
+                <span class="card-pred-conf">${esc(instP.tier || 'B')}級 · 信心 ${instP.confidence}%</span>
+              </div>
+              <div class="card-pred-sub">
+                <div class="card-pred-pills">
+                  <span class="pred-mini-tag">${esc(instP.ouPick)}</span>
+                  ${htA && htA.isStrongHtOver ? `<span class="pred-mini-tag is-ht">半大 ${htA.confidence}%</span>` : ''}
+                  <span class="pred-mini-tag ${isFlip ? 'is-flip' : ''}">${esc(alignLabel)}（初:${esc(initP.pickTeam)}）</span>
+                </div>
+              </div>
+            </div>`;
         }
 
         const dispNames = getDisplayNames(m);
@@ -850,8 +946,8 @@
                 </span>
                 <span class="odds-mini-tag">大細 <strong>${esc(dispOuLine)}</strong> ${fmtNum(dispOuO)}</span>
               </div>
-              <div class="agent-dual-chips">${rightChipsHtml}</div>
             </div>
+            ${predictionBarHtml}
           </article>
         `;
       })
@@ -1073,10 +1169,45 @@
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
           <span class="tier-pill is-${esc(instP.tier || 'B')}">${esc(instP.tierLabel || '')}</span>
-          ${instP.learningGeneration ? `<span class="dl-gen-pill">v3 第 ${instP.learningGeneration} 代</span>` : ''}
+          ${instP.learningGeneration ? `<span class="dl-gen-pill">v3.1 第 ${instP.learningGeneration} 代</span>` : ''}
           <span class="alignment-badge ${alignCls}">${esc(instP.alignmentStatus)}</span>
         </div>
       </div>
+
+      <!-- Top Verdict Spotlight: Unmistakable Instant Picks at First Glance -->
+      <section class="verdict-spotlight-card tabular" aria-label="龍帥終極心水總覽">
+        <div class="verdict-spot-head">
+          <strong style="font-size:13.5px;color:var(--text-primary)">龍帥終極心水結論（一眼睇清）</strong>
+          <span style="font-size:11.5px;color:var(--text-secondary)">${esc(instP.agreeCount || 0)}/6 維共振 · ${esc(instP.traderSignalTag || '')}</span>
+        </div>
+        <div class="verdict-primary-box">
+          <div>
+            <div class="verdict-primary-label">首選亞盤重心（即時預測）</div>
+            <div class="verdict-primary-pick">${esc(instP.ahPick)}</div>
+          </div>
+          <div class="verdict-conf-hero">
+            <span class="verdict-conf-big">${instP.confidence}%</span>
+            <span style="font-size:11px;color:var(--ios-amber);font-weight:700">${starsStr(instP.stars)}</span>
+          </div>
+        </div>
+        <div class="verdict-sub-grid">
+          <div class="verdict-sub-cell">
+            <div class="verdict-primary-label">全場大小球重心</div>
+            <div class="verdict-sub-val" style="color:var(--ios-blue)">${esc(instP.ouPick)}</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px">信心 ${instP.ouConfidence || 72}%</div>
+          </div>
+          <div class="verdict-sub-cell">
+            <div class="verdict-primary-label">上半場半大重心</div>
+            <div class="verdict-sub-val" style="color:var(--ios-teal)">${esc(htA ? htA.verdict : '—')}</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px">${htA ? `≥1球 ${htA.pOver05}% · 信心 ${htA.confidence}%` : ''}</div>
+          </div>
+        </div>
+        <div class="verdict-compare-strip">
+          <span><strong>初預測：</strong>${esc(initP.ahPick)} (${initP.confidence}%)</span>
+          <span><strong>主客和：</strong>${esc(instP.hadPick)}</span>
+          <span><strong>波膽：</strong>${(instP.topScores || []).slice(0, 2).map((s) => `${s.score}`).join(' / ')}</span>
+        </div>
+      </section>
 
       ${settleBanner}
       ${postMortemBanner}

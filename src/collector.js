@@ -894,6 +894,7 @@ class FootballCollector {
         const officialMatches = await this.officialApi.fetchTodayOpenMatches(this.learner.getModelProfile());
         if (officialMatches.length > 0) {
           this.learner.reviewBatch(officialMatches);
+          this.learner.trackAndReviewParlays(buildDailyParlays(officialMatches), officialMatches);
           this.activeProvider = 'api_football';
           this.rawScannedCount = officialMatches.length;
           this.matchesById = new Map(officialMatches.map((m) => [m.id, m]));
@@ -1175,6 +1176,7 @@ class FootballCollector {
       enriched.push(matchObj);
     }
     this.learner.reviewBatch(enriched);
+    this.learner.trackAndReviewParlays(buildDailyParlays(enriched), enriched);
     this.resilience.saveSettledStore();
 
     // Sort order: Live In-Play first -> Upcoming by kickoff time -> Finished Results (most recent first)

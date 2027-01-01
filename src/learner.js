@@ -115,6 +115,23 @@ class DragonLearner {
       leagueStats: {}, // leagueName -> { hits, misses, modifier }
       reviewedIds: {}, // matchId -> compact post-mortem summary
       recentPostMortems: [], // newest 30 post-mortem reviews
+      parlayTotals: {
+        ticketsSettled: 0,
+        ticketsHit: 0,
+        ticketsMissed: 0,
+        ticketsPush: 0,
+        legsSettled: 0,
+        legsHit: 0,
+        legsMissed: 0,
+        legsPush: 0,
+        byTone: {
+          safe: { hit: 0, miss: 0 },
+          hybrid: { hit: 0, miss: 0 },
+          sniper: { hit: 0, miss: 0 },
+        },
+      },
+      parlayTickets: {}, // ticketKey -> locked parlay ticket + settlement
+      recentParlayReviews: [], // newest 20 settled parlay post-mortems
     };
   }
 
@@ -123,13 +140,24 @@ class DragonLearner {
       if (fs.existsSync(this.storePath)) {
         const parsed = JSON.parse(fs.readFileSync(this.storePath, 'utf8'));
         if (parsed && parsed.weights && parsed.totals) {
+          const def = this._defaultState();
           const merged = {
-            ...this._defaultState(),
+            ...def,
             ...parsed,
             weights: { ...DEFAULT_WEIGHTS, ...parsed.weights },
             ouWeights: { ...DEFAULT_OU_WEIGHTS, ...(parsed.ouWeights || {}) },
             htWeights: { ...DEFAULT_HT_WEIGHTS, ...(parsed.htWeights || {}) },
-            totals: { ...this._defaultState().totals, ...parsed.totals },
+            totals: { ...def.totals, ...parsed.totals },
+            parlayTotals: {
+              ...def.parlayTotals,
+              ...(parsed.parlayTotals || {}),
+              byTone: {
+                ...def.parlayTotals.byTone,
+                ...(parsed.parlayTotals?.byTone || {}),
+              },
+            },
+            parlayTickets: parsed.parlayTickets || {},
+            recentParlayReviews: Array.isArray(parsed.recentParlayReviews) ? parsed.recentParlayReviews : [],
           };
           // One-time v3.1 migration: soft-rebalance legacy v3 runaway weights back into healthy range
           if ((Number(parsed.version) || 3) < 3.1) {
@@ -155,7 +183,12 @@ class DragonLearner {
       if (idEntries.length > 500) {
         this.state.reviewedIds = Object.fromEntries(idEntries.slice(-500));
       }
+      const tkEntries = Object.entries(this.state.parlayTickets || {});
+      if (tkEntries.length > 80) {
+        this.state.parlayTickets = Object.fromEntries(tkEntries.slice(-80));
+      }
       this.state.recentPostMortems = (this.state.recentPostMortems || []).slice(0, 30);
+      this.state.recentParlayReviews = (this.state.recentParlayReviews || []).slice(0, 20);
       fs.writeFileSync(this.storePath, JSON.stringify(this.state, null, 2), 'utf8');
     } catch (_e) {
       // non-fatal disk write error
@@ -168,6 +201,11 @@ class DragonLearner {
     const saDec = t.saHits + t.saMisses;
     const ouDec = t.ouHits + t.ouMisses;
     const htDec = t.htHits + t.htMisses;
+
+    const pt = this.state.parlayTotals || this._defaultState().parlayTotals;
+    const tkDec = (pt.ticketsHit || 0) + (pt.ticketsMissed || 0);
+    const lgDec = (pt.legsHit || 0) + (pt.legsMissed || 0);
+    const pendingTickets = Object.values(this.state.parlayTickets || {}).filter((x) => x.status === 'pending');
 
     const leagueModifiers = {};
     for (const [lg, st] of Object.entries(this.state.leagueStats || {})) {
@@ -197,6 +235,20 @@ class DragonLearner {
         ouRecord: `${t.ouHits}中 ${t.ouMisses}失`,
         htHitRate: htDec ? Math.round((t.htHits * 100) / htDec) : null,
         htRecord: `${t.htHits}中 ${t.htMisses}失`,
+      },
+      parlayStats: {
+        ticketsSettled: pt.ticketsSettled || 0,
+        ticketHitRate: tkDec ? Math.round(((pt.ticketsHit || 0) * 100) / tkDec) : null,
+        ticketRecord: `${pt.ticketsHit || 0}中 ${pt.ticketsMissed || 0}斷${pt.ticketsPush ? ` ${pt.ticketsPush}走` : ''}`,
+        legHitRate: lgDec ? Math.round(((pt.legsHit || 0) * 100) / lgDec) : null,
+        legRecord: `${pt.legsHit || 0}中 ${pt.legsMissed || 0}失${pt.legsPush ? ` ${pt.legsPush}走` : ''}`,
+        pendingCount: pendingTickets.length,
+        byTone: {
+          safe: pt.byTone?.safe || { hit: 0, miss: 0 },
+          hybrid: pt.byTone?.hybrid || { hit: 0, miss: 0 },
+          sniper: pt.byTone?.sniper || { hit: 0, miss: 0 },
+        },
+        recentParlayReviews: (this.state.recentParlayReviews || []).slice(0, 12),
       },
       recentPostMortems: this.state.recentPostMortems.slice(0, 15),
     };
@@ -487,6 +539,172 @@ class DragonLearner {
       this.save();
     }
     return { newlyReviewed, profile: this.getModelProfile() };
+  }
+
+  /**
+   * Lock newly generated daily parlays and automatically settle & post-mortem any finished tickets.
+   */
+  trackAndReviewParlays(dailyParlays, matches) {
+    let changed = false;
+    const hktNowStr = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ') + ' HKT';
+    const hktDate = hktNowStr.slice(0, 10);
+
+    // 1. Lock new daily parlay tickets (deduplicated by date + parlayId + leg matchIds)
+    for (const p of dailyParlays || []) {
+      if (!p || !Array.isArray(p.legs) || !p.legs.length) continue;
+      const legSig = p.legs.map((l) => `${l.matchId}:${l.marketType || l.marketTag}`).join('|');
+      const ticketKey = `${hktDate}::${p.id || p.tone}::${legSig}`;
+      if (!this.state.parlayTickets[ticketKey]) {
+        this.state.parlayTickets[ticketKey] = {
+          ticketKey,
+          date: hktDate,
+          id: p.id || p.tone || 'parlay',
+          badge: p.badge || '精選過關',
+          title: p.title || '每日過關',
+          tone: p.tone || 'safe',
+          totalOdds: p.totalOdds || 1.85,
+          createdAt: hktNowStr,
+          status: 'pending', // 'pending' | '過關命中' | '斷關未中' | '全數走水'
+          settledAt: '',
+          postMortemNote: '',
+          legs: p.legs.map((l) => ({
+            matchId: String(l.matchId),
+            league: l.league || '',
+            matchLabel: l.matchLabel || '',
+            marketType: l.marketType || (l.marketTag && l.marketTag.includes('半大') ? 'ht' : l.marketTag && l.marketTag.includes('大細') ? 'ou' : 'ah'),
+            marketTag: l.marketTag || '讓球重心',
+            pickSide: l.pickSide || 'home',
+            line: l.line ?? 0,
+            pick: l.pick || '',
+            odds: l.odds || 1.85,
+            confidence: l.confidence || 75,
+            status: 'pending', // 'pending' | '命中' | '未中' | '走水'
+            score: '',
+            causeTag: '',
+          })),
+        };
+        changed = true;
+      }
+    }
+
+    // 2. Build lookup map of finished matches (current batch + reviewedIds history)
+    const finById = new Map();
+    for (const m of matches || []) {
+      if (m && m.status?.group === 'finished' && m.homeScore !== null && m.awayScore !== null) {
+        finById.set(String(m.id), m);
+      }
+    }
+
+    // 3. Settle pending parlay tickets
+    let newlySettledTickets = 0;
+    for (const ticket of Object.values(this.state.parlayTickets || {})) {
+      if (ticket.status !== 'pending') continue;
+
+      let allResolved = true;
+      for (const leg of ticket.legs) {
+        if (leg.status !== 'pending') continue;
+        const m = finById.get(String(leg.matchId));
+        const pm = this.state.reviewedIds[String(leg.matchId)] || m?.postMortem || null;
+
+        if (m) {
+          let st = null;
+          if (leg.marketType === 'ah') {
+            const s = settleAsianHandicap(m.homeScore, m.awayScore, leg.line);
+            st = !s ? null : s.side === 'push' ? '走水' : s.side === leg.pickSide ? '命中' : '未中';
+          } else if (leg.marketType === 'ou') {
+            const s = settleOverUnder(m.homeScore, m.awayScore, leg.line);
+            st = !s
+              ? null
+              : s.code === 'PUSH'
+              ? '走水'
+              : (s.code.startsWith('OVER') && leg.pickSide === 'over') || (s.code.startsWith('UNDER') && leg.pickSide === 'under')
+              ? '命中'
+              : '未中';
+          } else if (leg.marketType === 'ht') {
+            st = settleHtOverUnder(m.htScore, leg.line, leg.pickSide);
+          }
+          if (st) {
+            leg.status = st;
+            leg.score = `${m.homeScore}-${m.awayScore}`;
+            leg.causeTag = pm?.rootCauseTag || '';
+            changed = true;
+          } else {
+            allResolved = false;
+          }
+        } else if (pm) {
+          // Match already rotated out of live feed, recover status from reviewedIds post-mortem
+          const st = leg.marketType === 'ah' ? pm.ahStatus : leg.marketType === 'ou' ? pm.ouStatus : pm.htStatus;
+          if (st && st !== '—') {
+            leg.status = st;
+            leg.score = pm.score || '';
+            leg.causeTag = pm.rootCauseTag || '';
+            changed = true;
+          } else {
+            allResolved = false;
+          }
+        } else {
+          allResolved = false;
+        }
+      }
+
+      if (allResolved) {
+        const missedLegs = ticket.legs.filter((l) => l.status === '未中');
+        const hitLegs = ticket.legs.filter((l) => l.status === '命中');
+        const pushLegs = ticket.legs.filter((l) => l.status === '走水');
+
+        const pt = this.state.parlayTotals;
+        pt.ticketsSettled = (pt.ticketsSettled || 0) + 1;
+        pt.legsSettled = (pt.legsSettled || 0) + ticket.legs.length;
+        pt.legsHit = (pt.legsHit || 0) + hitLegs.length;
+        pt.legsMissed = (pt.legsMissed || 0) + missedLegs.length;
+        pt.legsPush = (pt.legsPush || 0) + pushLegs.length;
+
+        const toneBucket = pt.byTone[ticket.tone] || (pt.byTone[ticket.tone] = { hit: 0, miss: 0 });
+        if (missedLegs.length > 0) {
+          ticket.status = '斷關未中';
+          pt.ticketsMissed = (pt.ticketsMissed || 0) + 1;
+          toneBucket.miss += 1;
+          const brokenSummary = missedLegs
+            .map((bl) => {
+              const idx = ticket.legs.indexOf(bl) + 1;
+              return `第${idx}關 ${bl.matchLabel}（${bl.marketTag} · 實果 ${bl.score}${bl.causeTag ? ` · ${bl.causeTag}` : ''}）`;
+            })
+            .join('；');
+          ticket.postMortemNote = `斷關覆盤（${hitLegs.length}/${ticket.legs.length} 關命中）：${brokenSummary}。系統已將斷關因子納入權重校準。`;
+        } else if (hitLegs.length > 0) {
+          ticket.status = '過關命中';
+          pt.ticketsHit = (pt.ticketsHit || 0) + 1;
+          toneBucket.hit += 1;
+          const effOdds = Math.round(hitLegs.reduce((acc, l) => acc * (l.odds || 1.85), 1) * 100) / 100;
+          ticket.postMortemNote = `過關全中！共 ${hitLegs.length} 關命中${pushLegs.length ? `（${pushLegs.length} 關走水）` : ''}，有效回報約 ${effOdds.toFixed(2)}x，策略共振驗證成功。`;
+        } else {
+          ticket.status = '全數走水';
+          pt.ticketsPush = (pt.ticketsPush || 0) + 1;
+          ticket.postMortemNote = '本票各關全數走水退本，不計入勝負。';
+        }
+
+        ticket.settledAt = hktNowStr;
+        this.state.recentParlayReviews.unshift({
+          ticketKey: ticket.ticketKey,
+          date: ticket.date,
+          badge: ticket.badge,
+          title: ticket.title,
+          tone: ticket.tone,
+          totalOdds: ticket.totalOdds,
+          status: ticket.status,
+          settledAt: ticket.settledAt,
+          postMortemNote: ticket.postMortemNote,
+          legs: ticket.legs,
+        });
+        newlySettledTickets += 1;
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      this.save();
+    }
+    return { newlySettledTickets, parlayStats: this.getModelProfile().parlayStats };
   }
 }
 

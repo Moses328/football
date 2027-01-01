@@ -1164,6 +1164,236 @@ body {
   background: linear-gradient(155deg, rgba(255, 159, 10, 0.08), rgba(48, 209, 88, 0.04));
 }
 
+/* High-Contrast Match Card Prediction Bar (讓每場預測結果一眼睇清) */
+.card-prediction-bar {
+  margin-top: 8px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(255, 159, 10, 0.14), rgba(10, 132, 255, 0.08));
+  border: 1px solid rgba(255, 159, 10, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.card-prediction-bar.is-settled-hit {
+  background: linear-gradient(135deg, rgba(48, 209, 88, 0.14), rgba(48, 209, 88, 0.04));
+  border-color: rgba(48, 209, 88, 0.38);
+}
+
+.card-prediction-bar.is-settled-miss {
+  background: linear-gradient(135deg, rgba(255, 69, 58, 0.12), rgba(255, 159, 10, 0.05));
+  border-color: rgba(255, 69, 58, 0.34);
+}
+
+.card-pred-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.card-pred-pick {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ios-amber);
+  letter-spacing: -0.01em;
+}
+
+.card-pred-conf {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 159, 10, 0.22);
+  color: var(--ios-amber);
+  white-space: nowrap;
+}
+
+.card-pred-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.card-pred-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.pred-mini-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: var(--surface-glass);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+}
+
+.pred-mini-tag.is-ht {
+  color: var(--ios-teal);
+  border-color: rgba(100, 210, 255, 0.35);
+}
+
+.pred-mini-tag.is-flip {
+  color: var(--ios-red);
+  border-color: rgba(255, 69, 58, 0.4);
+}
+
+/* Inspector Top Verdict Spotlight Card (詳情頁頂部龍帥終極心水總覽) */
+.verdict-spotlight-card {
+  margin-bottom: 12px;
+  padding: 14px 15px;
+  border-radius: 18px;
+  background: linear-gradient(150deg, rgba(255, 159, 10, 0.16), rgba(10, 132, 255, 0.1));
+  border: 1.5px solid rgba(255, 159, 10, 0.46);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+}
+
+.verdict-spot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.verdict-primary-box {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-glass-elevated);
+  border: 1px solid rgba(255, 159, 10, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 9px;
+}
+
+.verdict-primary-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.verdict-primary-pick {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--ios-amber);
+  line-height: 1.25;
+  margin-top: 2px;
+}
+
+.verdict-conf-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.verdict-conf-big {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--ios-green);
+  line-height: 1;
+}
+
+.verdict-sub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.verdict-sub-cell {
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+.verdict-sub-val {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.verdict-compare-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: var(--surface-subtle);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+/* Parlay Win Rate & Post-Mortem Review Section */
+.parlay-stats-strip {
+  border-radius: 18px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border: 1px solid rgba(48, 209, 88, 0.34);
+  background: linear-gradient(145deg, rgba(48, 209, 88, 0.1), rgba(10, 132, 255, 0.06));
+}
+
+.parlay-review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.parlay-review-card {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+.parlay-review-card.is-hit {
+  border-color: rgba(48, 209, 88, 0.42);
+}
+
+.parlay-review-card.is-miss {
+  border-color: rgba(255, 69, 58, 0.38);
+}
+
+.parlay-review-legs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 7px 0;
+}
+
+.parlay-review-leg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--surface-glass);
+  cursor: pointer;
+}
+
 @media (max-width: 600px) {
   .top-bar { padding: 9px 11px; gap: 7px; }
   .top-bar-row-main { gap: 6px; }
@@ -1175,6 +1405,8 @@ body {
   .icon-action-btn { padding: 5px 7px; font-size: 11px; gap: 4px; }
   .btn-sync-text { display: none; }
   .dl-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .verdict-primary-pick { font-size: 16px; }
+  .verdict-sub-grid,
   .stage-picks-row,
   .camp-grid,
   .two-col-intel { grid-template-columns: 1fr; }
