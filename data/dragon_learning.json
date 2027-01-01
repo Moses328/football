@@ -1,42 +1,42 @@
 {
   "version": 3.1,
-  "generation": 122,
-  "updatedAt": "2027-01-02 03:26:30 HKT",
+  "generation": 123,
+  "updatedAt": "2027-01-02 04:04:29 HKT",
   "weights": {
-    "sharp": 0.941,
-    "crossMarket": 0.996,
-    "drift": 1.047,
-    "reverseTrap": 0.943,
-    "fundamentals": 0.921,
-    "initAnchor": 1.152
+    "sharp": 0.948,
+    "crossMarket": 1.001,
+    "drift": 1.02,
+    "reverseTrap": 0.95,
+    "fundamentals": 0.928,
+    "initAnchor": 1.153
   },
   "ouWeights": {
-    "waterEdge": 0.849,
-    "lineShift": 1.033,
-    "dropConsensus": 1.001,
-    "fundamentals": 1.059,
-    "reverseTrap": 1.059,
+    "waterEdge": 0.865,
+    "lineShift": 1.029,
+    "dropConsensus": 0.998,
+    "fundamentals": 1.054,
+    "reverseTrap": 1.054,
     "bias": 0
   },
   "htWeights": {
-    "waterEdge": 1.1,
-    "lineShift": 0.941,
-    "xgGap": 1.108,
-    "histRate": 0.926,
-    "reverseTrap": 0.926,
-    "bias": -0.066
+    "waterEdge": 1.072,
+    "lineShift": 0.948,
+    "xgGap": 1.111,
+    "histRate": 0.934,
+    "reverseTrap": 0.934,
+    "bias": -0.088
   },
   "totals": {
-    "reviewedMatches": 346,
+    "reviewedMatches": 347,
     "ahHits": 188,
-    "ahMisses": 126,
+    "ahMisses": 127,
     "ahPushes": 32,
     "saHits": 64,
     "saMisses": 38,
-    "ouHits": 160,
+    "ouHits": 161,
     "ouMisses": 163,
     "htHits": 176,
-    "htMisses": 133
+    "htMisses": 134
   },
   "leagueStats": {
     "千里甲": {
@@ -256,8 +256,8 @@
     },
     "毛里甲": {
       "hits": 3,
-      "misses": 2,
-      "modifier": 1.02
+      "misses": 3,
+      "modifier": 0.99
     },
     "葡甲": {
       "hits": 3,
@@ -6125,6 +6125,26 @@
       ],
       "reviewedAt": "2027-01-02 02:00:43 HKT"
     },
+    "3134102": {
+      "matchId": "3134102",
+      "league": "毛里甲",
+      "matchLabel": "努瓦克肖特國王 vs ASC扎伊丹",
+      "score": "0-1",
+      "htScore": "0-0",
+      "tier": "C",
+      "predictedAh": "努瓦克肖特國王 讓平/半 (-0.25) @0.82",
+      "predictedOu": "即時細球 2 球 @0.79",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "未中",
+      "rootCauseTag": "臨場追水過熱陷阱",
+      "lessonNote": "覆盤錯因：臨場水位急跌屬散戶追熱假象，已下調「13家水位異動」權重並提升反方向有效因子（13家水位異動 1.05→1.01）。",
+      "weightAdjustments": [
+        "13家水位異動 1.05→1.01"
+      ],
+      "reviewedAt": "2027-01-02 04:04:29 HKT"
+    },
     "3134105": {
       "matchId": "3134105",
       "league": "布法乙",
@@ -6948,6 +6968,26 @@
   },
   "recentPostMortems": [
     {
+      "matchId": "3134102",
+      "league": "毛里甲",
+      "matchLabel": "努瓦克肖特國王 vs ASC扎伊丹",
+      "score": "0-1",
+      "htScore": "0-0",
+      "tier": "C",
+      "predictedAh": "努瓦克肖特國王 讓平/半 (-0.25) @0.82",
+      "predictedOu": "即時細球 2 球 @0.79",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "未中",
+      "rootCauseTag": "臨場追水過熱陷阱",
+      "lessonNote": "覆盤錯因：臨場水位急跌屬散戶追熱假象，已下調「13家水位異動」權重並提升反方向有效因子（13家水位異動 1.05→1.01）。",
+      "weightAdjustments": [
+        "13家水位異動 1.05→1.01"
+      ],
+      "reviewedAt": "2027-01-02 04:04:29 HKT"
+    },
+    {
       "matchId": "3008442",
       "league": "英冠",
       "matchLabel": "般尼 vs 錫菲聯",
@@ -7496,24 +7536,6 @@
       "htStatus": "走水",
       "rootCauseTag": "盤口走水（平手退本）",
       "lessonNote": "亞盤走水不計勝負；全場大細：命中，半大：走水。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-02 01:29:32 HKT"
-    },
-    {
-      "matchId": "3008440",
-      "league": "英冠",
-      "matchLabel": "伯明翰 vs 樸茨茅夫",
-      "score": "2-1",
-      "htScore": "0-1",
-      "tier": "B",
-      "predictedAh": "伯明翰 讓半/一 (-0.75) @1.03",
-      "predictedOu": "即時大球 2.5 球 @0.92",
-      "predictedHt": "半細 1/1.5 球",
-      "ahStatus": "走水",
-      "ouStatus": "命中",
-      "htStatus": "命中",
-      "rootCauseTag": "盤口走水（平手退本）",
-      "lessonNote": "亞盤走水不計勝負；全場大細：命中，半大：命中。",
       "weightAdjustments": [],
       "reviewedAt": "2027-01-02 01:29:32 HKT"
     }
@@ -8741,6 +8763,111 @@
           "pick": "即時大球 2/2.5 球 @0.95",
           "odds": 1.93,
           "confidence": 64,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-02::parlay-2::3002162:ah|3002160:ht|3071449:ou": {
+      "ticketKey": "2027-01-02::parlay-2::3002162:ah|3002160:ht|3071449:ou",
+      "date": "2027-01-02",
+      "id": "parlay-2",
+      "badge": "過關 ② · 實戰 3串1",
+      "title": "讓球 × 半大 × 大細混合過關",
+      "tone": "balanced",
+      "totalOdds": 7.03,
+      "createdAt": "2027-01-02 04:04:29 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3002162",
+          "league": "蘇超",
+          "matchLabel": "哈茨 vs 基馬諾克",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "home",
+          "line": 1.5,
+          "pick": "哈茨 讓球半 (-1.5) @0.90",
+          "odds": 1.9,
+          "confidence": 93,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3002160",
+          "league": "蘇超",
+          "matchLabel": "邓迪FC vs 邓迪聯",
+          "marketType": "ht",
+          "marketTag": "半大精選",
+          "pickSide": "under",
+          "line": 1.25,
+          "pick": "半細 1/1.5 球",
+          "odds": 1.87,
+          "confidence": 91,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3071449",
+          "league": "澳女聯",
+          "matchLabel": "悉尼女足 vs 布里斯本獅吼女足",
+          "marketType": "ou",
+          "marketTag": "入球大細",
+          "pickSide": "over",
+          "line": 3,
+          "pick": "即時大球 3 球 @0.81",
+          "odds": 1.98,
+          "confidence": 92,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-02::parlay-3::2997809:ah|3071450:ou": {
+      "ticketKey": "2027-01-02::parlay-3::2997809:ah|3071450:ou",
+      "date": "2027-01-02",
+      "id": "parlay-3",
+      "badge": "過關 ③ · 狙擊 2串1",
+      "title": "操盤手反誘盤高值博組合",
+      "tone": "sniper",
+      "totalOdds": 3.53,
+      "createdAt": "2027-01-02 04:04:29 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "2997809",
+          "league": "法乙",
+          "matchLabel": "第戎 vs 南特",
+          "marketType": "ah",
+          "marketTag": "讓球重心",
+          "pickSide": "away",
+          "line": -0.25,
+          "pick": "南特 讓平/半 (-0.25) @0.84",
+          "odds": 1.84,
+          "confidence": 90,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3071450",
+          "league": "澳女聯",
+          "matchLabel": "堪培拉聯女足 vs 墨爾本勝利女足",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "over",
+          "line": 2.25,
+          "pick": "即時大球 2/2.5 球 @0.83",
+          "odds": 1.92,
+          "confidence": 76,
           "status": "pending",
           "score": "",
           "causeTag": ""
