@@ -1,25 +1,25 @@
 {
   "version": 3,
-  "generation": 85,
-  "updatedAt": "2027-01-01 16:41:50 HKT",
+  "generation": 86,
+  "updatedAt": "2027-01-01 17:32:34 HKT",
   "weights": {
-    "sharp": 1.142,
-    "crossMarket": 0.693,
-    "drift": 1.369,
-    "reverseTrap": 0.684,
-    "fundamentals": 0.551,
-    "initAnchor": 1.65
+    "sharp": 1.125,
+    "crossMarket": 0.683,
+    "drift": 1.349,
+    "reverseTrap": 0.674,
+    "fundamentals": 0.55,
+    "initAnchor": 1.626
   },
   "totals": {
-    "reviewedMatches": 240,
+    "reviewedMatches": 241,
     "ahHits": 131,
-    "ahMisses": 84,
+    "ahMisses": 85,
     "ahPushes": 25,
     "saHits": 50,
-    "saMisses": 27,
+    "saMisses": 28,
     "ouHits": 118,
-    "ouMisses": 103,
-    "htHits": 116,
+    "ouMisses": 104,
+    "htHits": 117,
     "htMisses": 100
   },
   "leagueStats": {
@@ -386,6 +386,11 @@
     "川超": {
       "hits": 1,
       "misses": 0,
+      "modifier": 1
+    },
+    "香港超": {
+      "hits": 0,
+      "misses": 1,
       "modifier": 1
     }
   },
@@ -1631,6 +1636,24 @@
       "lessonNote": "覆盤錯因：賽果偏離主流定價預期（實果 1-0），已納入聯賽波動率校準。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 01:14:21 HKT"
+    },
+    "3049380": {
+      "matchId": "3049380",
+      "league": "香港超",
+      "matchLabel": "北區 vs 東方體育會",
+      "score": "1-0",
+      "htScore": "0-0",
+      "tier": "A",
+      "predictedAh": "東方體育會 受讓半/一 (+0.75) @0.85",
+      "predictedOu": "即時大球 3/3.5 球 @0.81",
+      "predictedHt": "半細 1.5 球",
+      "ahStatus": "未中",
+      "ouStatus": "未中",
+      "htStatus": "命中",
+      "rootCauseTag": "紅牌突發事件（豁免懲罰）",
+      "lessonNote": "比賽出現紅牌（主0/客1）打破賽前戰力平衡，屬不可控突發事件，系統保留現有權重避免過度擬合。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-01 17:32:34 HKT"
     },
     "3056816": {
       "matchId": "3056816",
@@ -4861,6 +4884,24 @@
   },
   "recentPostMortems": [
     {
+      "matchId": "3049380",
+      "league": "香港超",
+      "matchLabel": "北區 vs 東方體育會",
+      "score": "1-0",
+      "htScore": "0-0",
+      "tier": "A",
+      "predictedAh": "東方體育會 受讓半/一 (+0.75) @0.85",
+      "predictedOu": "即時大球 3/3.5 球 @0.81",
+      "predictedHt": "半細 1.5 球",
+      "ahStatus": "未中",
+      "ouStatus": "未中",
+      "htStatus": "命中",
+      "rootCauseTag": "紅牌突發事件（豁免懲罰）",
+      "lessonNote": "比賽出現紅牌（主0/客1）打破賽前戰力平衡，屬不可控突發事件，系統保留現有權重避免過度擬合。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-01 17:32:34 HKT"
+    },
+    {
       "matchId": "3115638",
       "league": "川超",
       "matchLabel": "阿壩州隊 vs 宜賓隊",
@@ -5402,24 +5443,6 @@
       "ahStatus": "命中",
       "ouStatus": "命中",
       "htStatus": "命中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-01 02:21:04 HKT"
-    },
-    {
-      "matchId": "3075055",
-      "league": "以乙南",
-      "matchLabel": "迪莫納體育 vs SC阿什杜德馬卡比",
-      "score": "6-1",
-      "htScore": "2-0",
-      "tier": "B",
-      "predictedAh": "迪莫納體育 讓一球 (-1) @0.84",
-      "predictedOu": "即時大球 2.5/3 球 @0.86",
-      "predictedHt": "半細 1/1.5 球",
-      "ahStatus": "命中",
-      "ouStatus": "命中",
-      "htStatus": "未中",
       "rootCauseTag": "預測命中 · 強化有效因子",
       "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
       "weightAdjustments": [],
