@@ -1,26 +1,26 @@
 {
   "version": 3,
-  "generation": 83,
-  "updatedAt": "2027-01-01 06:20:16 HKT",
+  "generation": 84,
+  "updatedAt": "2027-01-01 11:34:51 HKT",
   "weights": {
-    "sharp": 1.148,
-    "crossMarket": 0.677,
-    "drift": 1.327,
-    "reverseTrap": 0.697,
-    "fundamentals": 0.554,
-    "initAnchor": 1.596
+    "sharp": 1.159,
+    "crossMarket": 0.628,
+    "drift": 1.34,
+    "reverseTrap": 0.704,
+    "fundamentals": 0.559,
+    "initAnchor": 1.611
   },
   "totals": {
-    "reviewedMatches": 234,
+    "reviewedMatches": 235,
     "ahHits": 128,
-    "ahMisses": 82,
+    "ahMisses": 83,
     "ahPushes": 24,
     "saHits": 49,
-    "saMisses": 26,
+    "saMisses": 27,
     "ouHits": 115,
-    "ouMisses": 102,
+    "ouMisses": 103,
     "htHits": 111,
-    "htMisses": 99
+    "htMisses": 100
   },
   "leagueStats": {
     "千里甲": {
@@ -366,6 +366,11 @@
     "桑給盃": {
       "hits": 1,
       "misses": 0,
+      "modifier": 1
+    },
+    "日皇后盃": {
+      "hits": 0,
+      "misses": 1,
       "modifier": 1
     }
   },
@@ -2857,6 +2862,26 @@
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 04:24:39 HKT"
     },
+    "3130643": {
+      "matchId": "3130643",
+      "league": "日皇后盃",
+      "matchLabel": "仙台維加泰女足(中) vs 新潟天鵝女足",
+      "score": "2-1",
+      "htScore": "2-0",
+      "tier": "S",
+      "predictedAh": "新潟天鵝女足 平手 (0) @0.77",
+      "predictedOu": "即時細球 2 球 @0.79",
+      "predictedHt": "半細 0.5/1 球",
+      "ahStatus": "未中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.68→0.62）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 0.68→0.62"
+      ],
+      "reviewedAt": "2027-01-01 11:34:51 HKT"
+    },
     "3130827": {
       "matchId": "3130827",
       "league": "馬來A1聯",
@@ -4728,6 +4753,26 @@
   },
   "recentPostMortems": [
     {
+      "matchId": "3130643",
+      "league": "日皇后盃",
+      "matchLabel": "仙台維加泰女足(中) vs 新潟天鵝女足",
+      "score": "2-1",
+      "htScore": "2-0",
+      "tier": "S",
+      "predictedAh": "新潟天鵝女足 平手 (0) @0.77",
+      "predictedOu": "即時細球 2 球 @0.79",
+      "predictedHt": "半細 0.5/1 球",
+      "ahStatus": "未中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.68→0.62）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 0.68→0.62"
+      ],
+      "reviewedAt": "2027-01-01 11:34:51 HKT"
+    },
+    {
       "matchId": "3127433",
       "league": "牙買超",
       "matchLabel": "蒂沃利加登斯 vs 特魯朱伊斯",
@@ -5270,26 +5315,6 @@
       "lessonNote": "命中覆盤：聰明錢基準、13家水位異動 方向準確，已微幅強化權重。",
       "weightAdjustments": [],
       "reviewedAt": "2027-01-01 01:40:17 HKT"
-    },
-    {
-      "matchId": "3134112",
-      "league": "埃塞高聯",
-      "matchLabel": "梅卡爾諾諾 vs 布拉約凱特馬",
-      "score": "0-1",
-      "htScore": "0-0",
-      "tier": "C",
-      "predictedAh": "梅卡爾諾諾 讓平/半 (-0.25) @0.80",
-      "predictedOu": "即時細球 2.5 球 @0.82",
-      "predictedHt": "半大 0.5/1 球（穩健）",
-      "ahStatus": "未中",
-      "ouStatus": "命中",
-      "htStatus": "未中",
-      "rootCauseTag": "歐亞盤口脫節",
-      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.71→0.67）。",
-      "weightAdjustments": [
-        "歐亞跨市場一致 0.71→0.67"
-      ],
-      "reviewedAt": "2027-01-01 00:59:47 HKT"
     }
   ]
 }
