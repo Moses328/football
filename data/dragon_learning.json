@@ -1,25 +1,25 @@
 {
   "version": 3,
-  "generation": 84,
-  "updatedAt": "2027-01-01 14:32:58 HKT",
+  "generation": 85,
+  "updatedAt": "2027-01-01 15:52:55 HKT",
   "weights": {
-    "sharp": 1.159,
-    "crossMarket": 0.653,
-    "drift": 1.365,
-    "reverseTrap": 0.729,
-    "fundamentals": 0.559,
-    "initAnchor": 1.636
+    "sharp": 1.142,
+    "crossMarket": 0.668,
+    "drift": 1.369,
+    "reverseTrap": 0.684,
+    "fundamentals": 0.551,
+    "initAnchor": 1.637
   },
   "totals": {
-    "reviewedMatches": 236,
-    "ahHits": 129,
-    "ahMisses": 83,
+    "reviewedMatches": 238,
+    "ahHits": 130,
+    "ahMisses": 84,
     "ahPushes": 24,
     "saHits": 50,
     "saMisses": 27,
-    "ouHits": 115,
+    "ouHits": 117,
     "ouMisses": 103,
-    "htHits": 112,
+    "htHits": 114,
     "htMisses": 100
   },
   "leagueStats": {
@@ -371,6 +371,16 @@
     "日皇后盃": {
       "hits": 0,
       "misses": 1,
+      "modifier": 1
+    },
+    "日皇盃": {
+      "hits": 0,
+      "misses": 1,
+      "modifier": 1
+    },
+    "粤冠": {
+      "hits": 1,
+      "misses": 0,
       "modifier": 1
     }
   },
@@ -3026,6 +3036,27 @@
       "weightAdjustments": [],
       "reviewedAt": "2027-01-01 00:59:47 HKT"
     },
+    "3133567": {
+      "matchId": "3133567",
+      "league": "日皇盃",
+      "matchLabel": "鹿島鹿角(中) vs 大阪飛腳",
+      "score": "0-0",
+      "htScore": "0-0",
+      "tier": "B",
+      "predictedAh": "鹿島鹿角(中) 讓平/半 (-0.25) @0.89",
+      "predictedOu": "即時細球 2.5 球 @0.88",
+      "predictedHt": "半細 1 球",
+      "ahStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "反誘盤過度修正",
+      "lessonNote": "覆盤錯因：本場觸發反向誘盤修正但實盤走正路，已自動下調「反向誘盤修正」權重（反向誘盤修正 0.73→0.69，13家水位異動 1.36→1.39）。",
+      "weightAdjustments": [
+        "反向誘盤修正 0.73→0.69",
+        "13家水位異動 1.36→1.39"
+      ],
+      "reviewedAt": "2027-01-01 15:52:55 HKT"
+    },
     "3133611": {
       "matchId": "3133611",
       "league": "國際友誼",
@@ -4767,9 +4798,66 @@
       "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
       "weightAdjustments": [],
       "reviewedAt": "2026-12-31 18:29:40 HKT"
+    },
+    "3134322": {
+      "matchId": "3134322",
+      "league": "粤冠",
+      "matchLabel": "五華華京 vs 陽江隊",
+      "score": "2-0",
+      "htScore": "2-0",
+      "tier": "B",
+      "predictedAh": "五華華京 平手 (0) @0.92",
+      "predictedOu": "即時細球 3.5/4 球 @0.79",
+      "predictedHt": "半大 1/1.5 球",
+      "ahStatus": "命中",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-01 15:52:55 HKT"
     }
   },
   "recentPostMortems": [
+    {
+      "matchId": "3134322",
+      "league": "粤冠",
+      "matchLabel": "五華華京 vs 陽江隊",
+      "score": "2-0",
+      "htScore": "2-0",
+      "tier": "B",
+      "predictedAh": "五華華京 平手 (0) @0.92",
+      "predictedOu": "即時細球 3.5/4 球 @0.79",
+      "predictedHt": "半大 1/1.5 球",
+      "ahStatus": "命中",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-01 15:52:55 HKT"
+    },
+    {
+      "matchId": "3133567",
+      "league": "日皇盃",
+      "matchLabel": "鹿島鹿角(中) vs 大阪飛腳",
+      "score": "0-0",
+      "htScore": "0-0",
+      "tier": "B",
+      "predictedAh": "鹿島鹿角(中) 讓平/半 (-0.25) @0.89",
+      "predictedOu": "即時細球 2.5 球 @0.88",
+      "predictedHt": "半細 1 球",
+      "ahStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "反誘盤過度修正",
+      "lessonNote": "覆盤錯因：本場觸發反向誘盤修正但實盤走正路，已自動下調「反向誘盤修正」權重（反向誘盤修正 0.73→0.69，13家水位異動 1.36→1.39）。",
+      "weightAdjustments": [
+        "反向誘盤修正 0.73→0.69",
+        "13家水位異動 1.36→1.39"
+      ],
+      "reviewedAt": "2027-01-01 15:52:55 HKT"
+    },
     {
       "matchId": "3041426",
       "league": "澳職",
@@ -5294,44 +5382,6 @@
       "rootCauseTag": "預測命中 · 強化有效因子",
       "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化權重。",
       "weightAdjustments": [],
-      "reviewedAt": "2027-01-01 01:40:17 HKT"
-    },
-    {
-      "matchId": "3134099",
-      "league": "布法乙",
-      "matchLabel": "科紮夫 vs 瓦加杜古",
-      "score": "2-2",
-      "htScore": "0-0",
-      "tier": "C",
-      "predictedAh": "科紮夫 平手 (0) @0.81",
-      "predictedOu": "即時大球 1.5/2 球 @0.79",
-      "predictedHt": "半大 0.5/1 球（穩健）",
-      "ahStatus": "命中",
-      "ouStatus": "命中",
-      "htStatus": "未中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動 方向準確，已微幅強化權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-01 01:40:17 HKT"
-    },
-    {
-      "matchId": "3133665",
-      "league": "阿曼聯",
-      "matchLabel": "沙爾俱樂部 vs 沙漢姆",
-      "score": "1-1",
-      "htScore": "0-0",
-      "tier": "C",
-      "predictedAh": "沙漢姆 平手 (0) @0.91",
-      "predictedOu": "即時細球 2/2.5 球 @0.81",
-      "predictedHt": "半大 0.5/1 球（穩健）",
-      "ahStatus": "未中",
-      "ouStatus": "命中",
-      "htStatus": "未中",
-      "rootCauseTag": "歐亞盤口脫節",
-      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.67→0.63）。",
-      "weightAdjustments": [
-        "歐亞跨市場一致 0.67→0.63"
-      ],
       "reviewedAt": "2027-01-01 01:40:17 HKT"
     }
   ]
