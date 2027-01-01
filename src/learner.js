@@ -31,6 +31,14 @@ const DEFAULT_HT_WEIGHTS = {
   bias: 0.0,
 };
 
+const DEFAULT_INIT_WEIGHTS = {
+  hkjcOpen: 1.0,
+  macauOpen: 1.0,
+  pinnacleOpen: 1.0,
+  euAhGap: 1.0,
+  openWaterFund: 1.0,
+};
+
 const WEIGHT_LABELS = {
   sharp: '聰明錢基準',
   crossMarket: '歐亞跨市場一致',
@@ -94,10 +102,11 @@ class DragonLearner {
 
   _defaultState() {
     return {
-      version: 3.2,
+      version: 3.3,
       generation: 1,
       updatedAt: '',
       weights: { ...DEFAULT_WEIGHTS },
+      initWeights: { ...DEFAULT_INIT_WEIGHTS },
       ouWeights: { ...DEFAULT_OU_WEIGHTS },
       htWeights: { ...DEFAULT_HT_WEIGHTS },
       totals: {
@@ -107,6 +116,11 @@ class DragonLearner {
         ahPushes: 0,
         saHits: 0,
         saMisses: 0,
+        initHits: 0,
+        initMisses: 0,
+        initPushes: 0,
+        initHighHits: 0,
+        initHighMisses: 0,
         ouHits: 0,
         ouMisses: 0,
         htHits: 0,
@@ -145,6 +159,7 @@ class DragonLearner {
             ...def,
             ...parsed,
             weights: { ...DEFAULT_WEIGHTS, ...parsed.weights },
+            initWeights: { ...DEFAULT_INIT_WEIGHTS, ...(parsed.initWeights || {}) },
             ouWeights: { ...DEFAULT_OU_WEIGHTS, ...(parsed.ouWeights || {}) },
             htWeights: { ...DEFAULT_HT_WEIGHTS, ...(parsed.htWeights || {}) },
             totals: { ...def.totals, ...parsed.totals },
@@ -172,7 +187,9 @@ class DragonLearner {
           if (oldVer < 3.2) {
             merged.ouWeights.bias = 0;
             merged.htWeights.bias = 0;
-            merged.version = 3.2;
+          }
+          if (oldVer < 3.3) {
+            merged.version = 3.3;
           }
           return merged;
         }
@@ -205,6 +222,8 @@ class DragonLearner {
     const t = this.state.totals;
     const ahDec = t.ahHits + t.ahMisses;
     const saDec = t.saHits + t.saMisses;
+    const initDec = (t.initHits || 0) + (t.initMisses || 0);
+    const initHighDec = (t.initHighHits || 0) + (t.initHighMisses || 0);
     const ouDec = t.ouHits + t.ouMisses;
     const htDec = t.htHits + t.htMisses;
 
@@ -219,10 +238,11 @@ class DragonLearner {
     }
 
     return {
-      version: this.state.version || 3.2,
+      version: this.state.version || 3.3,
       generation: this.state.generation,
       updatedAt: this.state.updatedAt,
       weights: { ...this.state.weights },
+      initWeights: { ...this.state.initWeights },
       ouWeights: { ...this.state.ouWeights },
       htWeights: { ...this.state.htWeights },
       weightItems: Object.keys(DEFAULT_WEIGHTS).map((k) => ({
@@ -237,6 +257,10 @@ class DragonLearner {
         ahRecord: `${t.ahHits}中 ${t.ahMisses}失${t.ahPushes ? ` ${t.ahPushes}走` : ''}`,
         saHitRate: saDec ? Math.round((t.saHits * 100) / saDec) : null,
         saRecord: `${t.saHits}中 ${t.saMisses}失`,
+        initHitRate: initDec ? Math.round(((t.initHits || 0) * 100) / initDec) : null,
+        initRecord: `${t.initHits || 0}中 ${t.initMisses || 0}失${t.initPushes ? ` ${t.initPushes}走` : ''}`,
+        initHighHitRate: initHighDec ? Math.round(((t.initHighHits || 0) * 100) / initHighDec) : null,
+        initHighRecord: `${t.initHighHits || 0}中 ${t.initHighMisses || 0}失`,
         ouHitRate: ouDec ? Math.round((t.ouHits * 100) / ouDec) : null,
         ouRecord: `${t.ouHits}中 ${t.ouMisses}失`,
         htHitRate: htDec ? Math.round((t.htHits * 100) / htDec) : null,
@@ -332,10 +356,12 @@ class DragonLearner {
       initAnchor: 0,
     };
 
-    // 1. Settle AH, O/U, and First-Half O/U against actual score
+    // 1. Settle Instant AH (liveLine), Initial AH (openLine), O/U, and First-Half O/U against actual score
     const ahLine = match.odds?.ah?.liveLine ?? match.odds?.ah?.openLine ?? 0;
+    const openAhLine = match.odds?.ah?.openLine ?? init?.openLine ?? ahLine;
     const ouLine = match.odds?.ou?.liveLine ?? match.odds?.ou?.openLine ?? 2.5;
     const ahSettle = settleAsianHandicap(match.homeScore, match.awayScore, ahLine);
+    const initSettle = settleAsianHandicap(match.homeScore, match.awayScore, openAhLine);
     const ouSettle = settleOverUnder(match.homeScore, match.awayScore, ouLine);
 
     const ahStatus = !ahSettle
@@ -343,6 +369,14 @@ class DragonLearner {
       : ahSettle.side === 'push'
       ? '走水'
       : ahSettle.side === inst.pickSide
+      ? '命中'
+      : '未中';
+
+    const initStatus = !init || !initSettle
+      ? null
+      : initSettle.side === 'push'
+      ? '走水'
+      : initSettle.side === init.pickSide
       ? '命中'
       : '未中';
 
@@ -370,6 +404,17 @@ class DragonLearner {
       this.state.totals.ahPushes += 1;
     }
 
+    const isInitHigh = (init?.confidence || 0) >= 72;
+    if (initStatus === '命中') {
+      this.state.totals.initHits = (this.state.totals.initHits || 0) + 1;
+      if (isInitHigh) this.state.totals.initHighHits = (this.state.totals.initHighHits || 0) + 1;
+    } else if (initStatus === '未中') {
+      this.state.totals.initMisses = (this.state.totals.initMisses || 0) + 1;
+      if (isInitHigh) this.state.totals.initHighMisses = (this.state.totals.initHighMisses || 0) + 1;
+    } else if (initStatus === '走水') {
+      this.state.totals.initPushes = (this.state.totals.initPushes || 0) + 1;
+    }
+
     if (ouStatus === '命中') this.state.totals.ouHits += 1;
     else if (ouStatus === '未中') this.state.totals.ouMisses += 1;
 
@@ -389,7 +434,7 @@ class DragonLearner {
       this.state.leagueStats[lgName].modifier = round3(clamp(0.84 + lgRate * 0.30, 0.85, 1.12));
     }
 
-    // 4. Root-Cause Diagnosis + 3-Track Online Weight Optimization with L2 Decay
+    // 4. Root-Cause Diagnosis + 4-Track Online Weight Optimization with L2 Decay
     const actualSign = ahSettle?.side === 'home' ? 1 : ahSettle?.side === 'away' ? -1 : 0;
     const pickSign = inst.pickSide === 'home' ? 1 : -1;
     const hasRedCard = (match.homeRed || 0) + (match.awayRed || 0) > 0;
@@ -398,8 +443,42 @@ class DragonLearner {
     let rootCauseTag = '模型共振命中';
     let lessonNote = '';
 
-    // Track 2 & Track 3: Independent O/U & HT-O/U learning (exempt red-card anomalies)
+    // Track 2, 3, 4: Independent O/U, HT-O/U, and Early-Market (初預測) learning (exempt red-card anomalies)
     if (!hasRedCard) {
+      if (init && initSettle && initSettle.side !== 'push' && init.initFactorVector) {
+        const initKeys = Object.keys(DEFAULT_INIT_WEIGHTS);
+        const initActualSign = initSettle.side === 'home' ? 1 : -1;
+        const initPickSign = init.pickSide === 'home' ? 1 : -1;
+        const iVec = init.initFactorVector;
+        if (initStatus === '未中') {
+          const iLr = isInitHigh ? 0.042 : 0.028;
+          let worstK = null;
+          let worstMag = 0;
+          for (const k of initKeys) {
+            const fv = Number(iVec[k]) || 0;
+            if (fv * initPickSign > 0.03 && Math.abs(fv) > worstMag) {
+              worstMag = Math.abs(fv);
+              worstK = k;
+            }
+            if (fv * initActualSign > 0.03) {
+              this.state.initWeights[k] = round3(clamp(this.state.initWeights[k] + iLr * 0.7, WEIGHT_MIN, WEIGHT_MAX));
+            }
+          }
+          if (worstK) {
+            this.state.initWeights[worstK] = round3(clamp(this.state.initWeights[worstK] - iLr, WEIGHT_MIN, WEIGHT_MAX));
+          }
+          normalizeAndRegularize(this.state.initWeights, initKeys);
+        } else if (initStatus === '命中') {
+          for (const k of initKeys) {
+            const fv = Number(iVec[k]) || 0;
+            if (fv * initActualSign > 0.03) {
+              this.state.initWeights[k] = round3(clamp(this.state.initWeights[k] + 0.018, WEIGHT_MIN, WEIGHT_MAX));
+            }
+          }
+          normalizeAndRegularize(this.state.initWeights, initKeys);
+        }
+      }
+
       if (ouSettle && ouSettle.code !== 'PUSH') {
         const ouActualSign = ouSettle.code.startsWith('OVER') ? 1 : -1;
         const ouPickSign = inst.ouPickSide === 'over' ? 1 : -1;
@@ -515,6 +594,7 @@ class DragonLearner {
       predictedOu: inst.ouPick,
       predictedHt: ht?.verdict || '',
       ahStatus: ahStatus || '—',
+      initStatus: initStatus || '—',
       ouStatus: ouStatus || '—',
       htStatus: htStatus || '—',
       rootCauseTag,
@@ -720,6 +800,7 @@ class DragonLearner {
 module.exports = {
   DragonLearner,
   DEFAULT_WEIGHTS,
+  DEFAULT_INIT_WEIGHTS,
   DEFAULT_OU_WEIGHTS,
   DEFAULT_HT_WEIGHTS,
   WEIGHT_LABELS,

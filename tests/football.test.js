@@ -323,7 +323,7 @@ test('DragonLearner v3.1 soft-rebalances legacy runaway weights and independentl
   const { DragonLearner } = require('../src/learner');
   const learner = new DragonLearner({ dataDir: tmpDir });
   const prof = learner.getModelProfile();
-  assert.equal(prof.version, 3.2);
+  assert.equal(prof.version, 3.3);
   assert.ok(prof.weights.initAnchor <= 1.40, 'Legacy runaway initAnchor must be soft-rebalanced <= 1.40');
   assert.ok(prof.weights.fundamentals >= 0.65, 'Legacy collapsed fundamentals must be lifted >= 0.65');
 
@@ -445,6 +445,105 @@ test('Same-line O/U filtering prevents 2.5-line Euro books from corrupting 3.0-l
   assert.equal(report.instantPrediction.ouPickSide, 'under', 'High 0.97 Over / low 0.83 Under at 3.0 must pick Under');
   assert.equal(report.halfTimeAnalysis.isStrongHtOver, false, 'Unpriced HT market must NEVER be flagged as strong 半大精選');
 });
+
+test('v3.3 initialPrediction fixes Macauslot shallower-line misread, learns initWeights on openLine, and buildDailyParlays excludes flipped matches', () => {
+  const os = require('node:os');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'football-init-v33-'));
+  const { DragonLearner } = require('../src/learner');
+  const learner = new DragonLearner({ dataDir: tmpDir });
+
+  // Burnley vs Sheffield Utd pattern: market consensus is -0.25 (Away giving 0.25), Macauslot opens shallower 0 (protecting Home!)
+  const burnleyMatch = {
+    id: '99301',
+    leagueHk: '英冠',
+    homeHk: '般尼',
+    awayHk: '錫菲聯',
+    status: { group: 'upcoming', label: '未開賽' },
+    odds: {
+      ah: { openHome: 0.94, openLine: -0.25, openAway: 0.90, liveHome: 0.94, liveLine: -0.25, liveAway: 0.90 },
+      ou: { openOver: 0.90, openLine: 2.5, openUnder: 0.90, liveOver: 0.90, liveLine: 2.5, liveUnder: 0.90 },
+      eu: { open: [2.75, 3.20, 2.55], live: [2.75, 3.20, 2.55] },
+    },
+    bookmakers13: [
+      { key: 'macauslot', nameHk: '澳門彩票', ah: { openLine: 0, openHome: 1.02, openAway: 0.78, liveLine: 0, liveHome: 1.02, liveAway: 0.78 } },
+      { key: 'crown', nameHk: '皇冠', ah: { openLine: -0.25, openHome: 0.94, openAway: 0.90, liveLine: -0.25, liveHome: 0.94, liveAway: 0.90 } },
+      { key: 'bet365', nameHk: 'Bet365', ah: { openLine: -0.25, openHome: 0.95, openAway: 0.90, liveLine: -0.25, liveHome: 0.95, liveAway: 0.90 } },
+    ],
+  };
+  const rep = analyzeMatch(burnleyMatch, null, learner.getModelProfile());
+  assert.ok(rep.initialPrediction.initFactorVector.macauOpen > 0, 'Macauslot shallower 0 line vs -0.25 market must yield positive Home edge');
+
+  // Verify Track 4 learns initWeights when settled on openLine
+  const finInitMiss = {
+    ...burnleyMatch,
+    status: { group: 'finished', label: '完場' },
+    homeScore: 0,
+    awayScore: 2,
+    htScore: '0-1',
+    homeRed: 0,
+    awayRed: 0,
+    agentReport: {
+      ...rep,
+      initialPrediction: {
+        ...rep.initialPrediction,
+        pickSide: 'home',
+        confidence: 76,
+        initFactorVector: { hkjcOpen: 0.30, macauOpen: 0.05, pinnacleOpen: -0.15, euAhGap: 0.02, openWaterFund: 0.01 },
+      },
+    },
+  };
+  learner.reviewBatch([finInitMiss]);
+  const profAfter = learner.getModelProfile();
+  assert.equal(profAfter.winRates.initHitRate, 0);
+  assert.ok(profAfter.initWeights.hkjcOpen < 1.0, 'Misleading hkjcOpen factor must be penalized in Track 4');
+  assert.ok(profAfter.initWeights.pinnacleOpen > 1.0, 'Correct pinnacleOpen factor must be rewarded in Track 4');
+
+  // Verify buildDailyParlays Safe Double excludes flipped matches when aligned matches exist
+  const mkParlayMatch = (id, initSide, instSide, initConf, instConf) => ({
+    id,
+    leagueHk: '英超',
+    homeHk: `主隊${id}`,
+    awayHk: `客隊${id}`,
+    dateMd: '01-02',
+    kickoff: '22:00',
+    isHkjc: true,
+    activeBookmakerCount: 12,
+    status: { group: 'upcoming', label: '未開賽' },
+    odds: { ou: { liveLine: 2.5, liveOver: 0.9, liveUnder: 0.9 } },
+    agentReport: {
+      traderSurveillance: { hasReverseTrap: false, ouTrapDetected: false },
+      halfTimeAnalysis: { verdict: '半大 1 球', pickSide: 'over', hasRealHtOu: true, htLiveLine: 1.0, htLiveWaters: [0.85, 0.95], confidence: 76, htXg: 1.25, pOver05: 71 },
+      initialPrediction: { pickSide: initSide, ahPick: `初-${id}`, confidence: initConf, initAgreeCount: 3, isParlayGradeEarly: true },
+      instantPrediction: {
+        tier: 'A',
+        tierLabel: 'A級',
+        agreeCount: 5,
+        confidence: instConf,
+        ouConfidence: 76,
+        hasRealOuWaters: true,
+        alignmentTone: initSide === instSide ? 'boost' : 'flip',
+        traderSignalTag: '正路',
+        pickSide: instSide,
+        ahPick: `即-${id}`,
+        ouPick: '即時細球 2.5 球',
+        ouPickSide: 'under',
+        liveWaters: [0.86, 0.94],
+        expectedGoals: [1.4, 1.0],
+      },
+    },
+  });
+
+  const parlays = buildDailyParlays([
+    mkParlayMatch('F1', 'home', 'away', 65, 92), // Flipped! High instant conf but contradictory early pick!
+    mkParlayMatch('A1', 'home', 'home', 80, 81), // Early-aligned!
+    mkParlayMatch('A2', 'away', 'away', 78, 79), // Early-aligned!
+    mkParlayMatch('A3', 'home', 'home', 74, 75), // Early-aligned!
+  ]);
+  const p1Ids = parlays[0].legs.map((l) => l.matchId);
+  assert.ok(!p1Ids.includes('F1'), 'Safe Double Parlay must exclude flipped match F1 in favor of early-aligned matches');
+  assert.deepEqual(p1Ids, ['A1', 'A2']);
+});
+
 
 
 

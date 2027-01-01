@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.6.0';
+  const APP_VERSION = '2.7.0';
   const AUTO_UPDATE_INTERVAL_SEC = 20;
 
   function getDisplayNames(m) {
@@ -573,14 +573,14 @@
             <div class="parlay-leg-row" data-select-mid="${esc(leg.matchId)}">
               <div class="parlay-leg-left">
                 <div style="font-size:11.5px;color:var(--text-muted)">
-                  第 ${idx + 1} 關 · ${esc(leg.league)} ${leg.hkjcCode ? `<span class="hkjc-pill">${esc(leg.hkjcCode)}</span>` : ''} · ${esc(leg.kickoff)}
+                  第 ${idx + 1} 關 · ${esc(leg.league)} ${leg.hkjcCode ? `<span class="hkjc-pill">${esc(leg.hkjcCode)}</span>` : ''} ${leg.earlyAligned ? `<span class="dl-gen-pill">初即同向鎖定</span>` : ''} · ${esc(leg.kickoff)}
                 </div>
                 <div style="font-size:13.5px;font-weight:700">${esc(leg.matchLabel)}</div>
                 <div style="font-size:11.5px;color:var(--text-secondary)">${esc(leg.reason)}</div>
               </div>
               <div class="parlay-leg-right">
                 <div style="font-size:13px;font-weight:800;color:var(--ios-amber)">${esc(leg.pick)}</div>
-                <div style="font-size:11px;color:var(--text-muted)">${esc(leg.marketTag)} · @${fmtNum(leg.odds)} · 信心 ${leg.confidence}%</div>
+                <div style="font-size:11px;color:var(--text-muted)">${esc(leg.marketTag)} · @${fmtNum(leg.odds)} · ${leg.initConfidence ? `初${leg.initConfidence}%/` : ''}即${leg.confidence}%</div>
               </div>
             </div>`
             )
@@ -689,12 +689,12 @@
         <div class="dl-head">
           <div>
             <div class="dl-title-row">
-              <strong style="font-size:14.5px;color:var(--ios-amber)">龍帥 v3.1 三線自我進化 · 過關與單場自動覆盤</strong>
+              <strong style="font-size:14.5px;color:var(--ios-amber)">龍帥 v3.3 四線自我進化 · 過關與早盤覆盤</strong>
               <span class="dl-gen-pill">第 ${dl.generation || 1} 代權重</span>
               <span class="hkjc-pill">已自動覆盤 ${wr.reviewedMatches || 0} 場</span>
             </div>
             <div style="font-size:11.5px;color:var(--text-secondary);margin-top:3px">
-              亞盤＋大小球＋半大三線獨立學習、過關自動結算拆解斷關原因、非線性歐亞折算與 L2 防爆頂平衡
+              初預測＋即時亞盤＋大小球＋半大四線獨立學習；過關強制鎖定高信心初預測且初即同向場次
             </div>
           </div>
           ${dl.updatedAt ? `<span style="font-size:11px;color:var(--text-muted)">最近覆盤 ${esc(dl.updatedAt)}</span>` : ''}
@@ -702,19 +702,19 @@
 
         <div class="dl-metrics-grid">
           <div class="dl-metric-card">
-            <div class="dl-metric-label">S/A 級重心勝率</div>
-            <div class="dl-metric-val" style="color:var(--ios-green)">${fmtRate(wr.saHitRate)}</div>
-            <div class="dl-metric-sub">${esc(wr.saRecord || '0中 0失')}</div>
+            <div class="dl-metric-label">S/A 重心 / 總亞盤</div>
+            <div class="dl-metric-val" style="color:var(--ios-green)">${fmtRate(wr.saHitRate)} / ${fmtRate(wr.ahHitRate)}</div>
+            <div class="dl-metric-sub">S/A ${esc(wr.saRecord || '0中 0失')}</div>
+          </div>
+          <div class="dl-metric-card">
+            <div class="dl-metric-label">初預測 / 高信心(≥72%)</div>
+            <div class="dl-metric-val" style="color:var(--ios-blue)">${fmtRate(wr.initHitRate)} / ${fmtRate(wr.initHighHitRate)}</div>
+            <div class="dl-metric-sub">初盤 ${esc(wr.initRecord || '待累積')}</div>
           </div>
           <div class="dl-metric-card">
             <div class="dl-metric-label">過關全中 / 單關</div>
             <div class="dl-metric-val" style="color:var(--ios-amber)">${fmtRate(ps.ticketHitRate)} / ${fmtRate(ps.legHitRate)}</div>
             <div class="dl-metric-sub">${esc(ps.ticketRecord || '0中 0斷')} · 待結 ${ps.pendingCount || 0}</div>
-          </div>
-          <div class="dl-metric-card">
-            <div class="dl-metric-label">亞盤總勝率</div>
-            <div class="dl-metric-val">${fmtRate(wr.ahHitRate)}</div>
-            <div class="dl-metric-sub">${esc(wr.ahRecord || '0中 0失')}</div>
           </div>
           <div class="dl-metric-card">
             <div class="dl-metric-label">大細 / 半大勝率</div>
