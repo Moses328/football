@@ -1,54 +1,54 @@
 {
   "version": 3.3,
-  "generation": 123,
-  "updatedAt": "2027-01-02 05:58:12 HKT",
+  "generation": 124,
+  "updatedAt": "2027-01-02 08:11:14 HKT",
   "weights": {
-    "sharp": 0.955,
-    "crossMarket": 1.004,
-    "drift": 1.022,
-    "reverseTrap": 0.957,
-    "fundamentals": 0.917,
-    "initAnchor": 1.145
+    "sharp": 0.961,
+    "crossMarket": 1.009,
+    "drift": 1.027,
+    "reverseTrap": 0.963,
+    "fundamentals": 0.924,
+    "initAnchor": 1.115
   },
   "initWeights": {
-    "hkjcOpen": 1,
-    "macauOpen": 1,
-    "pinnacleOpen": 1,
-    "euAhGap": 1,
-    "openWaterFund": 1
+    "hkjcOpen": 1.005,
+    "macauOpen": 1.005,
+    "pinnacleOpen": 1.005,
+    "euAhGap": 0.978,
+    "openWaterFund": 1.005
   },
   "ouWeights": {
-    "waterEdge": 0.879,
-    "lineShift": 1.034,
-    "dropConsensus": 0.973,
-    "fundamentals": 1.057,
-    "reverseTrap": 1.057,
+    "waterEdge": 0.88,
+    "lineShift": 1.03,
+    "dropConsensus": 0.985,
+    "fundamentals": 1.052,
+    "reverseTrap": 1.052,
     "bias": 0
   },
   "htWeights": {
-    "waterEdge": 1.019,
-    "lineShift": 0.963,
-    "xgGap": 1.118,
-    "histRate": 0.95,
-    "reverseTrap": 0.95,
-    "bias": 0
+    "waterEdge": 1.025,
+    "lineShift": 0.97,
+    "xgGap": 1.09,
+    "histRate": 0.957,
+    "reverseTrap": 0.957,
+    "bias": -0.022
   },
   "totals": {
-    "reviewedMatches": 349,
+    "reviewedMatches": 350,
     "ahHits": 190,
-    "ahMisses": 127,
+    "ahMisses": 128,
     "ahPushes": 32,
     "saHits": 65,
     "saMisses": 38,
     "initHits": 0,
-    "initMisses": 0,
+    "initMisses": 1,
     "initPushes": 0,
     "initHighHits": 0,
     "initHighMisses": 0,
-    "ouHits": 161,
+    "ouHits": 162,
     "ouMisses": 165,
     "htHits": 176,
-    "htMisses": 136
+    "htMisses": 137
   },
   "leagueStats": {
     "千里甲": {
@@ -413,7 +413,7 @@
     },
     "川超": {
       "hits": 1,
-      "misses": 0,
+      "misses": 1,
       "modifier": 1
     },
     "香港超": {
@@ -3833,6 +3833,27 @@
       "weightAdjustments": [],
       "reviewedAt": "2027-01-01 16:41:50 HKT"
     },
+    "3115640": {
+      "matchId": "3115640",
+      "league": "川超",
+      "matchLabel": "綿陽隊 vs 巴中隊",
+      "score": "0-1",
+      "htScore": "0-0",
+      "tier": "C",
+      "predictedAh": "綿陽隊 平手 (0) @0.92",
+      "predictedOu": "即時細球 1.5/2 球 @0.94",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "未中",
+      "initStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "未中",
+      "rootCauseTag": "賽果爆冷／臨門偏差",
+      "lessonNote": "覆盤錯因：賽果偏離主流定價預期（實果 0-1），已微調權重（早盤初預測錨點 1.15→1.11）。",
+      "weightAdjustments": [
+        "早盤初預測錨點 1.15→1.11"
+      ],
+      "reviewedAt": "2027-01-02 08:11:14 HKT"
+    },
     "3117679": {
       "matchId": "3117679",
       "league": "葡盃",
@@ -7016,6 +7037,27 @@
   },
   "recentPostMortems": [
     {
+      "matchId": "3115640",
+      "league": "川超",
+      "matchLabel": "綿陽隊 vs 巴中隊",
+      "score": "0-1",
+      "htScore": "0-0",
+      "tier": "C",
+      "predictedAh": "綿陽隊 平手 (0) @0.92",
+      "predictedOu": "即時細球 1.5/2 球 @0.94",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "未中",
+      "initStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "未中",
+      "rootCauseTag": "賽果爆冷／臨門偏差",
+      "lessonNote": "覆盤錯因：賽果偏離主流定價預期（實果 0-1），已微調權重（早盤初預測錨點 1.15→1.11）。",
+      "weightAdjustments": [
+        "早盤初預測錨點 1.15→1.11"
+      ],
+      "reviewedAt": "2027-01-02 08:11:14 HKT"
+    },
+    {
       "matchId": "3004034",
       "league": "英超",
       "matchLabel": "列斯聯 vs 愛華頓",
@@ -7566,24 +7608,6 @@
       "htStatus": "走水",
       "rootCauseTag": "預測命中 · 強化有效因子",
       "lessonNote": "命中覆盤：盤口與臨場走向一致，維持現有權重平衡。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-02 01:29:32 HKT"
-    },
-    {
-      "matchId": "3008446",
-      "league": "英冠",
-      "matchLabel": "諾域治 vs 林肯城",
-      "score": "3-0",
-      "htScore": "1-0",
-      "tier": "A",
-      "predictedAh": "諾域治 讓一球 (-1) @0.94",
-      "predictedOu": "即時大球 2.5/3 球 @0.87",
-      "predictedHt": "半細 1/1.5 球",
-      "ahStatus": "命中",
-      "ouStatus": "命中",
-      "htStatus": "命中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：聰明錢基準、13家水位異動 方向準確，已微幅強化並 L2 平衡權重。",
       "weightAdjustments": [],
       "reviewedAt": "2027-01-02 01:29:32 HKT"
     }
@@ -9936,6 +9960,156 @@
           "pick": "即時細球 3.5 球 @0.93",
           "odds": 1.97,
           "confidence": 91,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-02::parlay-1::3041429:ah|3071449:ah": {
+      "ticketKey": "2027-01-02::parlay-1::3041429:ah|3071449:ah",
+      "date": "2027-01-02",
+      "id": "parlay-1",
+      "badge": "過關 ① · 早盤穩膽 2串1",
+      "title": "高信心初預測 × 初即共振雙膽",
+      "tone": "safe",
+      "totalOdds": 3.45,
+      "createdAt": "2027-01-02 08:11:14 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3041429",
+          "league": "澳職",
+          "matchLabel": "悉尼FC vs 布里斯班獅吼",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "home",
+          "line": 0.75,
+          "pick": "悉尼FC 讓半/一 (-0.75) @0.93",
+          "odds": 1.93,
+          "confidence": 87,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3071449",
+          "league": "澳女聯",
+          "matchLabel": "悉尼女足 vs 布里斯本獅吼女足",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "home",
+          "line": 0.25,
+          "pick": "悉尼女足 讓平/半 (-0.25) @0.79",
+          "odds": 1.79,
+          "confidence": 88,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-02::parlay-2::3071451:ah|3041429:ht|3041428:ou": {
+      "ticketKey": "2027-01-02::parlay-2::3071451:ah|3041429:ht|3041428:ou",
+      "date": "2027-01-02",
+      "id": "parlay-2",
+      "badge": "過關 ② · 實戰 3串1",
+      "title": "初即穩膽 × 實盤半大 × 反過熱大細",
+      "tone": "balanced",
+      "totalOdds": 6.17,
+      "createdAt": "2027-01-02 08:11:14 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3071451",
+          "league": "澳女聯",
+          "matchLabel": "西悉尼流浪者女足 vs 阿德萊德聯女足",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "home",
+          "line": -0.25,
+          "pick": "西悉尼流浪者女足 受讓平/半 (+0.25) @0.79",
+          "odds": 1.79,
+          "confidence": 91,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3041429",
+          "league": "澳職",
+          "matchLabel": "悉尼FC vs 布里斯班獅吼",
+          "marketType": "ht",
+          "marketTag": "半大精選",
+          "pickSide": "over",
+          "line": 1,
+          "pick": "半大 1 球",
+          "odds": 1.74,
+          "confidence": 90,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3041428",
+          "league": "澳職",
+          "matchLabel": "威靈頓鳳凰 vs 紐卡素噴射機",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "under",
+          "line": 3.5,
+          "pick": "即時細球 3.5 球 @0.93",
+          "odds": 1.98,
+          "confidence": 91,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-02::parlay-3::3041428:ou|2993917:ou": {
+      "ticketKey": "2027-01-02::parlay-3::3041428:ou|2993917:ou",
+      "date": "2027-01-02",
+      "id": "parlay-3",
+      "badge": "過關 ③ · 狙擊 2串1",
+      "title": "操盤手反誘盤高值博組合",
+      "tone": "sniper",
+      "totalOdds": 3.6,
+      "createdAt": "2027-01-02 08:11:14 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3041428",
+          "league": "澳職",
+          "matchLabel": "威靈頓鳳凰 vs 紐卡素噴射機",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "under",
+          "line": 3.5,
+          "pick": "即時細球 3.5 球 @0.93",
+          "odds": 1.98,
+          "confidence": 91,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "2993917",
+          "league": "意甲",
+          "matchLabel": "卡利亞里 vs 热那亞",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "over",
+          "line": 2,
+          "pick": "即時大球 2 球 @0.84",
+          "odds": 1.82,
+          "confidence": 87,
           "status": "pending",
           "score": "",
           "causeTag": ""
