@@ -1,53 +1,53 @@
 {
   "version": 3.3,
-  "generation": 126,
-  "updatedAt": "2027-01-02 16:55:58 HKT",
+  "generation": 127,
+  "updatedAt": "2027-01-02 17:27:04 HKT",
   "weights": {
-    "sharp": 0.987,
-    "crossMarket": 1.038,
-    "drift": 1.025,
-    "reverseTrap": 0.972,
-    "fundamentals": 0.906,
-    "initAnchor": 1.072
+    "sharp": 0.99,
+    "crossMarket": 1.007,
+    "drift": 1.045,
+    "reverseTrap": 0.975,
+    "fundamentals": 0.913,
+    "initAnchor": 1.069
   },
   "initWeights": {
-    "hkjcOpen": 1.01,
-    "macauOpen": 0.994,
-    "pinnacleOpen": 0.967,
-    "euAhGap": 0.963,
-    "openWaterFund": 1.067
+    "hkjcOpen": 1.02,
+    "macauOpen": 1.004,
+    "pinnacleOpen": 0.979,
+    "euAhGap": 0.949,
+    "openWaterFund": 1.047
   },
   "ouWeights": {
-    "waterEdge": 0.919,
-    "lineShift": 0.958,
-    "dropConsensus": 1.021,
-    "fundamentals": 1.051,
-    "reverseTrap": 1.051,
+    "waterEdge": 0.933,
+    "lineShift": 0.955,
+    "dropConsensus": 1.028,
+    "fundamentals": 1.042,
+    "reverseTrap": 1.042,
     "bias": -0.11
   },
   "htWeights": {
-    "waterEdge": 1.051,
-    "lineShift": 0.994,
-    "xgGap": 1.051,
-    "histRate": 0.952,
-    "reverseTrap": 0.952,
+    "waterEdge": 1.046,
+    "lineShift": 0.991,
+    "xgGap": 1.061,
+    "histRate": 0.951,
+    "reverseTrap": 0.951,
     "bias": -0.022
   },
   "totals": {
-    "reviewedMatches": 359,
-    "ahHits": 196,
-    "ahMisses": 130,
+    "reviewedMatches": 361,
+    "ahHits": 197,
+    "ahMisses": 131,
     "ahPushes": 33,
     "saHits": 68,
     "saMisses": 38,
     "initHits": 5,
-    "initMisses": 4,
+    "initMisses": 6,
     "initPushes": 1,
     "initHighHits": 2,
     "initHighMisses": 1,
-    "ouHits": 164,
+    "ouHits": 166,
     "ouMisses": 172,
-    "htHits": 179,
+    "htHits": 180,
     "htMisses": 139
   },
   "leagueStats": {
@@ -67,9 +67,9 @@
       "modifier": 1.02
     },
     "越青錦U19": {
-      "hits": 6,
+      "hits": 7,
       "misses": 3,
-      "modifier": 1.04
+      "modifier": 1.05
     },
     "印德聯": {
       "hits": 3,
@@ -494,6 +494,11 @@
     "塞利昂超": {
       "hits": 1,
       "misses": 0,
+      "modifier": 1
+    },
+    "中臺女聯": {
+      "hits": 0,
+      "misses": 1,
       "modifier": 1
     }
   },
@@ -3759,6 +3764,27 @@
         "歐亞跨市場一致 0.99→0.95"
       ],
       "reviewedAt": "2027-01-01 22:29:52 HKT"
+    },
+    "3099169": {
+      "matchId": "3099169",
+      "league": "中臺女聯",
+      "matchLabel": "臺中藍鯨女足 vs 臺北熊贊女足",
+      "score": "8-0",
+      "htScore": "2-0",
+      "tier": "B",
+      "predictedAh": "臺北熊贊女足 受讓4球 (+4) @0.83",
+      "predictedOu": "即時大球 4.5 球 @0.96",
+      "predictedHt": "半細 2 球",
+      "ahStatus": "未中",
+      "initStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "走水",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 1.04→1.01）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 1.04→1.01"
+      ],
+      "reviewedAt": "2027-01-02 17:27:04 HKT"
     },
     "3100592": {
       "matchId": "3100592",
@@ -7044,6 +7070,25 @@
       ],
       "reviewedAt": "2027-01-01 22:29:52 HKT"
     },
+    "3134266": {
+      "matchId": "3134266",
+      "league": "越青錦U19",
+      "matchLabel": "PVF越南U19 vs 扶董U19",
+      "score": "2-1",
+      "htScore": "1-0",
+      "tier": "C",
+      "predictedAh": "扶董U19 受讓球半/兩 (+1.75) @0.91",
+      "predictedOu": "即時細球 3/3.5 球 @0.82",
+      "predictedHt": "半細 1/1.5 球",
+      "ahStatus": "命中",
+      "initStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：13家水位異動 方向準確，已微幅強化並 L2 平衡權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-02 17:27:04 HKT"
+    },
     "3134274": {
       "matchId": "3134274",
       "league": "越青錦U19",
@@ -7214,6 +7259,46 @@
     }
   },
   "recentPostMortems": [
+    {
+      "matchId": "3134266",
+      "league": "越青錦U19",
+      "matchLabel": "PVF越南U19 vs 扶董U19",
+      "score": "2-1",
+      "htScore": "1-0",
+      "tier": "C",
+      "predictedAh": "扶董U19 受讓球半/兩 (+1.75) @0.91",
+      "predictedOu": "即時細球 3/3.5 球 @0.82",
+      "predictedHt": "半細 1/1.5 球",
+      "ahStatus": "命中",
+      "initStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：13家水位異動 方向準確，已微幅強化並 L2 平衡權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-02 17:27:04 HKT"
+    },
+    {
+      "matchId": "3099169",
+      "league": "中臺女聯",
+      "matchLabel": "臺中藍鯨女足 vs 臺北熊贊女足",
+      "score": "8-0",
+      "htScore": "2-0",
+      "tier": "B",
+      "predictedAh": "臺北熊贊女足 受讓4球 (+4) @0.83",
+      "predictedOu": "即時大球 4.5 球 @0.96",
+      "predictedHt": "半細 2 球",
+      "ahStatus": "未中",
+      "initStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "走水",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 1.04→1.01）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 1.04→1.01"
+      ],
+      "reviewedAt": "2027-01-02 17:27:04 HKT"
+    },
     {
       "matchId": "3071451",
       "league": "澳女聯",
@@ -7755,45 +7840,6 @@
       "htStatus": "命中",
       "rootCauseTag": "預測命中 · 強化有效因子",
       "lessonNote": "命中覆盤：反向誘盤修正、早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-02 01:29:32 HKT"
-    },
-    {
-      "matchId": "3007306",
-      "league": "英甲",
-      "matchLabel": "韋甘比 vs 李斯特城",
-      "score": "0-2",
-      "htScore": "0-1",
-      "tier": "A",
-      "predictedAh": "韋甘比 受讓平/半 (+0.25) @0.93",
-      "predictedOu": "即時大球 3 球 @0.92",
-      "predictedHt": "半細 1/1.5 球",
-      "ahStatus": "未中",
-      "ouStatus": "未中",
-      "htStatus": "命中",
-      "rootCauseTag": "臨場追水過熱陷阱",
-      "lessonNote": "覆盤錯因：臨場水位急跌屬散戶追熱假象，已下調「13家水位異動」權重並提升反方向有效因子（13家水位異動 1.10→1.05，早盤初預測錨點 1.06→1.09）。",
-      "weightAdjustments": [
-        "13家水位異動 1.10→1.05",
-        "早盤初預測錨點 1.06→1.09"
-      ],
-      "reviewedAt": "2027-01-02 01:29:32 HKT"
-    },
-    {
-      "matchId": "3007305",
-      "league": "英甲",
-      "matchLabel": "韋根 vs 巴拉福特",
-      "score": "1-1",
-      "htScore": "1-0",
-      "tier": "B",
-      "predictedAh": "韋根 受讓平/半 (+0.25) @0.87",
-      "predictedOu": "即時細球 2.5 球 @0.85",
-      "predictedHt": "半細 1 球",
-      "ahStatus": "命中",
-      "ouStatus": "命中",
-      "htStatus": "走水",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致 方向準確，已微幅強化並 L2 平衡權重。",
       "weightAdjustments": [],
       "reviewedAt": "2027-01-02 01:29:32 HKT"
     }
@@ -11691,6 +11737,111 @@
           "pick": "即時大球 2 球 @0.80",
           "odds": 1.83,
           "confidence": 81,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-02::parlay-1::3002161:ah|3047082:ah": {
+      "ticketKey": "2027-01-02::parlay-1::3002161:ah|3047082:ah",
+      "date": "2027-01-02",
+      "id": "parlay-1",
+      "badge": "過關 ① · 早盤穩膽 2串1",
+      "title": "高信心初預測 × 初即共振雙膽",
+      "tone": "safe",
+      "totalOdds": 3.61,
+      "createdAt": "2027-01-02 17:27:04 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3002161",
+          "league": "蘇超",
+          "matchLabel": "福克爾克 vs 喜百年",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "home",
+          "line": -0.25,
+          "pick": "福克爾克 受讓平/半 (+0.25) @0.83",
+          "odds": 1.83,
+          "confidence": 94,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3047082",
+          "league": "沙地聯",
+          "matchLabel": "艾卡迪沙 vs 卡赫利塞哈特",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "away",
+          "line": 1.25,
+          "pick": "卡赫利塞哈特 受讓一/球半 (+1.25) @0.97",
+          "odds": 1.97,
+          "confidence": 92,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-02::parlay-2::3004030:ah|3080686:ht|3100195:ou": {
+      "ticketKey": "2027-01-02::parlay-2::3004030:ah|3080686:ht|3100195:ou",
+      "date": "2027-01-02",
+      "id": "parlay-2",
+      "badge": "過關 ② · 實戰 3串1",
+      "title": "初即穩膽 × 實盤半大 × 反過熱大細",
+      "tone": "balanced",
+      "totalOdds": 5.92,
+      "createdAt": "2027-01-02 17:27:04 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3004030",
+          "league": "英超",
+          "matchLabel": "阿仙奴 vs 葉士域治",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "home",
+          "line": 2,
+          "pick": "阿仙奴 讓兩球 (-2) @0.86",
+          "odds": 1.86,
+          "confidence": 94,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3080686",
+          "league": "柬埔超",
+          "matchLabel": "拿加科普 vs 蒂菲陸軍FC",
+          "marketType": "ht",
+          "marketTag": "半大精選",
+          "pickSide": "under",
+          "line": 2,
+          "pick": "半細 2 球",
+          "odds": 1.71,
+          "confidence": 90,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3100195",
+          "league": "越南盃",
+          "matchLabel": "北寧交通 vs 範亨大學",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "over",
+          "line": 2.5,
+          "pick": "即時大球 2.5 球 @0.79",
+          "odds": 1.86,
+          "confidence": 91,
           "status": "pending",
           "score": "",
           "causeTag": ""
