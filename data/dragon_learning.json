@@ -10715,6 +10715,51 @@
           "causeTag": ""
         }
       ]
+    },
+    "2027-01-02::parlay-1::3002333:ah|3126396:ah": {
+      "ticketKey": "2027-01-02::parlay-1::3002333:ah|3126396:ah",
+      "date": "2027-01-02",
+      "id": "parlay-1",
+      "badge": "過關 ① · 早盤穩膽 2串1",
+      "title": "高信心初預測 × 初即共振雙膽",
+      "tone": "safe",
+      "totalOdds": 3.4,
+      "createdAt": "2027-01-02 12:56:56 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3002333",
+          "league": "蘇冠",
+          "matchLabel": "恩華利斯 vs 鄧弗姆林",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "home",
+          "line": -0.25,
+          "pick": "恩華利斯 受讓平/半 (+0.25) @0.77",
+          "odds": 1.77,
+          "confidence": 94,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3126396",
+          "league": "卡亲王盃",
+          "matchLabel": "艾馬希亞(中) vs 艾科爾",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "away",
+          "line": 0.25,
+          "pick": "艾科爾 受讓平/半 (+0.25) @0.92",
+          "odds": 1.92,
+          "confidence": 85,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
     }
   },
   "recentParlayReviews": [
