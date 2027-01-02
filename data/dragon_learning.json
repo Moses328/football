@@ -1,54 +1,54 @@
 {
   "version": 3.3,
-  "generation": 247,
-  "updatedAt": "2027-01-03 01:57:55 HKT",
+  "generation": 267,
+  "updatedAt": "2027-01-03 02:29:17 HKT",
   "weights": {
-    "sharp": 0.968,
-    "crossMarket": 0.941,
-    "drift": 1,
-    "reverseTrap": 0.967,
+    "sharp": 0.948,
+    "crossMarket": 1.006,
+    "drift": 0.935,
+    "reverseTrap": 0.968,
     "fundamentals": 0.971,
-    "initAnchor": 1.152
+    "initAnchor": 1.173
   },
   "initWeights": {
-    "hkjcOpen": 0.91,
-    "macauOpen": 1.06,
-    "pinnacleOpen": 1.051,
-    "euAhGap": 0.956,
-    "openWaterFund": 1.023
+    "hkjcOpen": 0.883,
+    "macauOpen": 1.035,
+    "pinnacleOpen": 1.053,
+    "euAhGap": 0.958,
+    "openWaterFund": 1.072
   },
   "ouWeights": {
-    "waterEdge": 0.954,
-    "lineShift": 0.954,
-    "dropConsensus": 1.145,
-    "fundamentals": 0.969,
-    "reverseTrap": 0.979,
+    "waterEdge": 0.981,
+    "lineShift": 0.934,
+    "dropConsensus": 1.122,
+    "fundamentals": 0.98,
+    "reverseTrap": 0.984,
     "bias": 0.044
   },
   "htWeights": {
-    "waterEdge": 1.05,
-    "lineShift": 1.063,
-    "xgGap": 0.966,
-    "histRate": 0.958,
-    "reverseTrap": 0.962,
-    "bias": 0.154
+    "waterEdge": 1.065,
+    "lineShift": 1.103,
+    "xgGap": 0.851,
+    "histRate": 0.987,
+    "reverseTrap": 0.994,
+    "bias": 0.044
   },
   "totals": {
-    "reviewedMatches": 662,
-    "ahHits": 343,
-    "ahMisses": 272,
-    "ahPushes": 47,
-    "saHits": 122,
-    "saMisses": 86,
-    "initHits": 157,
-    "initMisses": 136,
-    "initPushes": 20,
-    "initHighHits": 55,
-    "initHighMisses": 39,
-    "ouHits": 328,
-    "ouMisses": 296,
-    "htHits": 332,
-    "htMisses": 256
+    "reviewedMatches": 709,
+    "ahHits": 363,
+    "ahMisses": 294,
+    "ahPushes": 52,
+    "saHits": 129,
+    "saMisses": 94,
+    "initHits": 179,
+    "initMisses": 153,
+    "initPushes": 28,
+    "initHighHits": 67,
+    "initHighMisses": 43,
+    "ouHits": 348,
+    "ouMisses": 319,
+    "htHits": 354,
+    "htMisses": 279
   },
   "leagueStats": {
     "千里甲": {
@@ -137,9 +137,9 @@
       "modifier": 0.94
     },
     "英超": {
-      "hits": 11,
-      "misses": 13,
-      "modifier": 0.977
+      "hits": 13,
+      "misses": 16,
+      "modifier": 0.974
     },
     "英冠": {
       "hits": 13,
@@ -152,9 +152,9 @@
       "modifier": 0.89
     },
     "英乙": {
-      "hits": 9,
+      "hits": 10,
       "misses": 5,
-      "modifier": 1.033
+      "modifier": 1.04
     },
     "以超": {
       "hits": 4,
@@ -292,9 +292,9 @@
       "modifier": 1.04
     },
     "蘇超": {
-      "hits": 9,
-      "misses": 8,
-      "modifier": 0.999
+      "hits": 11,
+      "misses": 10,
+      "modifier": 0.997
     },
     "英依聯甲": {
       "hits": 1,
@@ -487,14 +487,14 @@
       "modifier": 0.94
     },
     "英甲": {
-      "hits": 8,
-      "misses": 6,
-      "modifier": 1.011
+      "hits": 10,
+      "misses": 7,
+      "modifier": 1.016
     },
     "塞利昂超": {
-      "hits": 1,
+      "hits": 4,
       "misses": 0,
-      "modifier": 1
+      "modifier": 1.12
     },
     "中臺女聯": {
       "hits": 0,
@@ -527,8 +527,8 @@
       "modifier": 1
     },
     "意甲": {
-      "hits": 3,
-      "misses": 6,
+      "hits": 4,
+      "misses": 8,
       "modifier": 0.94
     },
     "聖青盃": {
@@ -537,9 +537,9 @@
       "modifier": 1
     },
     "西協甲": {
-      "hits": 1,
+      "hits": 2,
       "misses": 1,
-      "modifier": 1
+      "modifier": 1.04
     },
     "威冠北": {
       "hits": 5,
@@ -597,14 +597,14 @@
       "modifier": 1
     },
     "卡親王盃": {
-      "hits": 1,
+      "hits": 2,
       "misses": 0,
       "modifier": 1
     },
     "意丙": {
       "hits": 4,
-      "misses": 2,
-      "modifier": 1.04
+      "misses": 4,
+      "modifier": 0.99
     },
     "威冠南": {
       "hits": 5,
@@ -627,23 +627,23 @@
       "modifier": 1
     },
     "蘇冠": {
-      "hits": 6,
-      "misses": 3,
+      "hits": 8,
+      "misses": 4,
       "modifier": 1.04
     },
     "蘇甲": {
-      "hits": 6,
-      "misses": 8,
-      "modifier": 0.969
+      "hits": 8,
+      "misses": 11,
+      "modifier": 0.966
     },
     "蘇乙": {
-      "hits": 3,
-      "misses": 6,
+      "hits": 4,
+      "misses": 8,
       "modifier": 0.94
     },
     "塞浦甲": {
       "hits": 1,
-      "misses": 0,
+      "misses": 1,
       "modifier": 1
     },
     "英議南": {
@@ -672,8 +672,8 @@
       "modifier": 1.007
     },
     "蘇高聯": {
-      "hits": 3,
-      "misses": 6,
+      "hits": 4,
+      "misses": 8,
       "modifier": 0.94
     },
     "多哥超": {
@@ -693,263 +693,26 @@
     },
     "法甲": {
       "hits": 0,
-      "misses": 1,
+      "misses": 2,
       "modifier": 1
     },
     "馬里甲": {
       "hits": 0,
       "misses": 2,
       "modifier": 1
+    },
+    "塞內超": {
+      "hits": 0,
+      "misses": 2,
+      "modifier": 1
+    },
+    "塞內甲": {
+      "hits": 1,
+      "misses": 0,
+      "modifier": 1
     }
   },
   "reviewedIds": {
-    "3008440": {
-      "matchId": "3008440",
-      "league": "英冠",
-      "matchLabel": "伯明翰 vs 樸茨茅夫",
-      "score": "2-1",
-      "htScore": "0-1",
-      "tier": "B",
-      "predictedAh": "伯明翰 讓半/一 (-0.75) @1.03",
-      "predictedOu": "即時大球 2.5 球 @0.92",
-      "predictedHt": "半細 1/1.5 球",
-      "ahStatus": "走水",
-      "ouStatus": "命中",
-      "htStatus": "命中",
-      "rootCauseTag": "盤口走水（平手退本）",
-      "lessonNote": "亞盤走水不計勝負；全場大細：命中，半大：命中。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-02 01:29:32 HKT"
-    },
-    "3008441": {
-      "matchId": "3008441",
-      "league": "英冠",
-      "matchLabel": "布里斯托城 vs 韋斯咸",
-      "score": "1-2",
-      "htScore": "0-1",
-      "tier": "C",
-      "predictedAh": "韋斯咸 讓半/一 (-0.75) @0.91",
-      "predictedOu": "即時大球 2.5/3 球 @0.91",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "走水",
-      "ouStatus": "命中",
-      "htStatus": "走水",
-      "rootCauseTag": "盤口走水（平手退本）",
-      "lessonNote": "亞盤走水不計勝負；全場大細：命中，半大：走水。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-02 01:29:32 HKT"
-    },
-    "3008442": {
-      "matchId": "3008442",
-      "league": "英冠",
-      "matchLabel": "般尼 vs 錫菲聯",
-      "score": "4-2",
-      "htScore": "0-2",
-      "tier": "C",
-      "predictedAh": "般尼 受讓平/半 (+0.25) @0.94",
-      "predictedOu": "即時細球 2.5 球 @0.94",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "命中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：盤口與臨場走向一致，維持現有權重平衡。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-02 03:26:30 HKT"
-    },
-    "3008443": {
-      "matchId": "3008443",
-      "league": "英冠",
-      "matchLabel": "打比郡 vs 布力般流浪",
-      "score": "1-1",
-      "htScore": "0-1",
-      "tier": "C",
-      "predictedAh": "布力般流浪 受讓平/半 (+0.25) @0.90",
-      "predictedOu": "即時細球 2.5 球 @0.89",
-      "predictedHt": "半細 1 球",
-      "ahStatus": "命中",
-      "ouStatus": "命中",
-      "htStatus": "走水",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動 方向準確，已微幅強化並 L2 平衡權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-02 01:29:32 HKT"
-    },
-    "3008444": {
-      "matchId": "3008444",
-      "league": "英冠",
-      "matchLabel": "米杜士堡 vs 普雷斯頓",
-      "score": "7-1",
-      "htScore": "4-0",
-      "tier": "B",
-      "predictedAh": "普雷斯頓 受讓球半/兩 (+1.75) @0.95",
-      "predictedOu": "即時細球 3/3.5 球 @0.96",
-      "predictedHt": "半大 1/1.5 球",
-      "ahStatus": "未中",
-      "ouStatus": "未中",
-      "htStatus": "命中",
-      "rootCauseTag": "臨場追水過熱陷阱",
-      "lessonNote": "覆盤錯因：臨場水位急跌屬散戶追熱假象，已下調「13家水位異動」權重並提升反方向有效因子（13家水位異動 1.15→1.11，聰明錢基準 1.00→1.02，早盤初預測錨點 1.12→1.14）。",
-      "weightAdjustments": [
-        "13家水位異動 1.15→1.11",
-        "聰明錢基準 1.00→1.02",
-        "早盤初預測錨點 1.12→1.14"
-      ],
-      "reviewedAt": "2027-01-02 00:52:48 HKT"
-    },
-    "3008445": {
-      "matchId": "3008445",
-      "league": "英冠",
-      "matchLabel": "米禾爾 vs 狼隊",
-      "score": "2-0",
-      "htScore": "2-0",
-      "tier": "A",
-      "predictedAh": "米禾爾 受讓半球 (+0.5) @0.92",
-      "predictedOu": "即時大球 2.5 球 @0.82",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "命中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動、反向誘盤修正 方向準確，已微幅強化並 L2 平衡權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-01 22:29:52 HKT"
-    },
-    "3008446": {
-      "matchId": "3008446",
-      "league": "英冠",
-      "matchLabel": "諾域治 vs 林肯城",
-      "score": "3-0",
-      "htScore": "1-0",
-      "tier": "A",
-      "predictedAh": "諾域治 讓一球 (-1) @0.94",
-      "predictedOu": "即時大球 2.5/3 球 @0.87",
-      "predictedHt": "半細 1/1.5 球",
-      "ahStatus": "命中",
-      "ouStatus": "命中",
-      "htStatus": "命中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：聰明錢基準、13家水位異動 方向準確，已微幅強化並 L2 平衡權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-02 01:29:32 HKT"
-    },
-    "3008447": {
-      "matchId": "3008447",
-      "league": "英冠",
-      "matchLabel": "屈福特 vs 昆士柏流浪",
-      "score": "0-1",
-      "htScore": "0-1",
-      "tier": "C",
-      "predictedAh": "昆士柏流浪 讓平/半 (-0.25) @0.92",
-      "predictedOu": "即時大球 2.5 球 @0.84",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "走水",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：盤口與臨場走向一致，維持現有權重平衡。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-02 01:29:32 HKT"
-    },
-    "3008448": {
-      "matchId": "3008448",
-      "league": "英冠",
-      "matchLabel": "西布朗 vs 史篤城",
-      "score": "1-0",
-      "htScore": "0-0",
-      "tier": "S",
-      "predictedAh": "史篤城 受讓半球 (+0.5) @0.95",
-      "predictedOu": "即時細球 2/2.5 球 @0.87",
-      "predictedHt": "半細 1 球",
-      "ahStatus": "未中",
-      "ouStatus": "命中",
-      "htStatus": "命中",
-      "rootCauseTag": "反誘盤過度修正",
-      "lessonNote": "覆盤錯因：本場觸發反向誘盤修正但實盤走正路，已自動下調「反向誘盤修正」權重（反向誘盤修正 0.94→0.90）。",
-      "weightAdjustments": [
-        "反向誘盤修正 0.94→0.90"
-      ],
-      "reviewedAt": "2027-01-02 01:29:32 HKT"
-    },
-    "3008449": {
-      "matchId": "3008449",
-      "league": "英冠",
-      "matchLabel": "修咸頓 vs 卡迪夫城",
-      "score": "2-1",
-      "htScore": "1-0",
-      "tier": "S",
-      "predictedAh": "修咸頓 讓半球 (-0.5) @0.95",
-      "predictedOu": "即時大球 3.5/4 球 @0.85",
-      "predictedHt": "半大 1.5 球",
-      "ahStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "未中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：聰明錢基準、反向誘盤修正 方向準確，已微幅強化並 L2 平衡權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-02 01:29:32 HKT"
-    },
-    "3008450": {
-      "matchId": "3008450",
-      "league": "英冠",
-      "matchLabel": "史雲斯 vs 查爾頓",
-      "score": "3-1",
-      "htScore": "3-1",
-      "tier": "B",
-      "predictedAh": "查爾頓 受讓半/一 (+0.75) @0.97",
-      "predictedOu": "即時大球 2.5/3 球 @0.85",
-      "predictedHt": "半細 1/1.5 球",
-      "ahStatus": "未中",
-      "ouStatus": "命中",
-      "htStatus": "未中",
-      "rootCauseTag": "臨場追水過熱陷阱",
-      "lessonNote": "覆盤錯因：臨場水位急跌屬散戶追熱假象，已下調「13家水位異動」權重並提升反方向有效因子（13家水位異動 1.14→1.11，聰明錢基準 1.05→1.07，歐亞跨市場一致 0.88→0.91）。",
-      "weightAdjustments": [
-        "13家水位異動 1.14→1.11",
-        "聰明錢基準 1.05→1.07",
-        "歐亞跨市場一致 0.88→0.91"
-      ],
-      "reviewedAt": "2027-01-02 01:29:32 HKT"
-    },
-    "3008451": {
-      "matchId": "3008451",
-      "league": "英冠",
-      "matchLabel": "域斯咸 vs 保頓",
-      "score": "1-2",
-      "htScore": "0-1",
-      "tier": "S",
-      "predictedAh": "保頓 受讓半球 (+0.5) @0.91",
-      "predictedOu": "即時細球 2.5 球 @0.87",
-      "predictedHt": "半細 1 球",
-      "ahStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "走水",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動、反向誘盤修正 方向準確，已微幅強化並 L2 平衡權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-02 01:29:32 HKT"
-    },
-    "3009075": {
-      "matchId": "3009075",
-      "league": "北愛冠",
-      "matchLabel": "安納 vs 鄧迪拉",
-      "score": "3-1",
-      "htScore": "2-0",
-      "tier": "A",
-      "predictedAh": "鄧迪拉 受讓一/球半 (+1.25) @0.79",
-      "predictedOu": "即時大球 3/3.5 球 @0.90",
-      "predictedHt": "半細 1/1.5 球",
-      "ahStatus": "未中",
-      "initStatus": "未中",
-      "ouStatus": "命中",
-      "htStatus": "未中",
-      "rootCauseTag": "歐亞盤口脫節",
-      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.86→0.81）。",
-      "weightAdjustments": [
-        "歐亞跨市場一致 0.86→0.81"
-      ],
-      "reviewedAt": "2027-01-03 01:01:23 HKT"
-    },
     "3009076": {
       "matchId": "3009076",
       "league": "北愛冠",
@@ -1278,6 +1041,25 @@
       "lessonNote": "命中覆盤：聰明錢基準、歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
       "weightAdjustments": [],
       "reviewedAt": "2027-01-02 22:18:03 HKT"
+    },
+    "3015040": {
+      "matchId": "3015040",
+      "league": "西協甲",
+      "matchLabel": "塔拉哥納 vs 瑞歐馬加達宏達",
+      "score": "2-0",
+      "htScore": "0-0",
+      "tier": "B",
+      "predictedAh": "塔拉哥納 讓平/半 (-0.25) @0.93",
+      "predictedOu": "即時大球 2 球 @0.78",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "initStatus": "未中",
+      "ouStatus": "走水",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動 方向準確，已微幅強化並 L2 平衡權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     "3015041": {
       "matchId": "3015041",
@@ -2864,6 +2646,29 @@
       "weightAdjustments": [],
       "reviewedAt": "2027-01-03 01:01:23 HKT"
     },
+    "3044485": {
+      "matchId": "3044485",
+      "league": "塞浦甲",
+      "matchLabel": "AEPAEP帕福斯 vs AEK拉亞拿卡",
+      "score": "2-2",
+      "htScore": "1-0",
+      "tier": "B",
+      "predictedAh": "AEPAEP帕福斯 讓平/半 (-0.25) @0.99",
+      "predictedOu": "即時細球 2.5 球 @0.85",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "未中",
+      "initStatus": "走水",
+      "ouStatus": "未中",
+      "htStatus": "走水",
+      "rootCauseTag": "臨場追水過熱陷阱",
+      "lessonNote": "覆盤錯因：臨場水位急跌屬散戶追熱假象，已下調「13家水位異動」權重並提升反方向有效因子（13家水位異動 0.98→0.94，歐亞跨市場一致 0.96→0.98，早盤初預測錨點 1.17→1.19）。",
+      "weightAdjustments": [
+        "13家水位異動 0.98→0.94",
+        "歐亞跨市場一致 0.96→0.98",
+        "早盤初預測錨點 1.17→1.19"
+      ],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
+    },
     "3044833": {
       "matchId": "3044833",
       "league": "英北超",
@@ -3566,6 +3371,66 @@
       "lessonNote": "比賽出現紅牌（主0/客1）打破賽前戰力平衡，屬不可控突發事件，系統保留現有權重避免過度擬合。",
       "weightAdjustments": [],
       "reviewedAt": "2027-01-02 23:27:50 HKT"
+    },
+    "3051454": {
+      "matchId": "3051454",
+      "league": "意丙",
+      "matchLabel": "科森察 vs 切裏尼奧拉",
+      "score": "2-2",
+      "htScore": "1-1",
+      "tier": "B",
+      "predictedAh": "科森察 平手 (0) @0.90",
+      "predictedOu": "即時大球 2.5 球 @0.93",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "走水",
+      "initStatus": "走水",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "盤口走水（平手退本）",
+      "lessonNote": "亞盤走水不計勝負；全場大細：命中，半大：命中。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
+    },
+    "3051457": {
+      "matchId": "3051457",
+      "league": "意丙",
+      "matchLabel": "摩諾波利 vs 阿爾塔穆拉",
+      "score": "2-0",
+      "htScore": "0-0",
+      "tier": "A",
+      "predictedAh": "阿爾塔穆拉 受讓半球 (+0.5) @0.89",
+      "predictedOu": "即時大球 2/2.5 球 @0.94",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "未中",
+      "initStatus": "命中",
+      "ouStatus": "走水",
+      "htStatus": "未中",
+      "rootCauseTag": "臨場追水過熱陷阱",
+      "lessonNote": "覆盤錯因：臨場水位急跌屬散戶追熱假象，已下調「13家水位異動」權重並提升反方向有效因子（13家水位異動 0.97→0.93，早盤初預測錨點 1.18→1.22）。",
+      "weightAdjustments": [
+        "13家水位異動 0.97→0.93",
+        "早盤初預測錨點 1.18→1.22"
+      ],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
+    },
+    "3051458": {
+      "matchId": "3051458",
+      "league": "意丙",
+      "matchLabel": "薩沃亞 vs AZ皮切爾諾",
+      "score": "4-2",
+      "htScore": "1-0",
+      "tier": "B",
+      "predictedAh": "AZ皮切爾諾 受讓半球 (+0.5) @0.81",
+      "predictedOu": "即時大球 2.5 球 @0.87",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "未中",
+      "initStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "走水",
+      "rootCauseTag": "紅牌突發事件（豁免懲罰）",
+      "lessonNote": "比賽出現紅牌（主0/客1）打破賽前戰力平衡，屬不可控突發事件，系統保留現有權重避免過度擬合。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     "3051460": {
       "matchId": "3051460",
@@ -6126,6 +5991,25 @@
       "lessonNote": "比賽出現紅牌（主1/客0）打破賽前戰力平衡，屬不可控突發事件，系統保留現有權重避免過度擬合。",
       "weightAdjustments": [],
       "reviewedAt": "2027-01-01 23:19:13 HKT"
+    },
+    "3126396": {
+      "matchId": "3126396",
+      "league": "卡親王盃",
+      "matchLabel": "艾馬希亞(中) vs 艾科爾",
+      "score": "2-2",
+      "htScore": "1-1",
+      "tier": "C",
+      "predictedAh": "艾科爾 受讓平/半 (+0.25) @0.85",
+      "predictedOu": "即時細球 3 球 @0.83",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "命中",
+      "initStatus": "未中",
+      "ouStatus": "未中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：13家水位異動 方向準確，已微幅強化並 L2 平衡權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     "3126397": {
       "matchId": "3126397",
@@ -8931,6 +8815,63 @@
       "weightAdjustments": [],
       "reviewedAt": "2027-01-01 19:52:37 HKT"
     },
+    "3134130": {
+      "matchId": "3134130",
+      "league": "塞利昂超",
+      "matchLabel": "星體育學院 vs 巴塔爾FC",
+      "score": "1-0",
+      "htScore": "0-0",
+      "tier": "B",
+      "predictedAh": "星體育學院 讓平/半 (-0.25) @0.75",
+      "predictedOu": "即時大球 1.5/2 球 @0.95",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "initStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
+    },
+    "3134131": {
+      "matchId": "3134131",
+      "league": "塞利昂超",
+      "matchLabel": "普斯阿通FC vs 博游騎兵",
+      "score": "0-2",
+      "htScore": "0-0",
+      "tier": "A",
+      "predictedAh": "博游騎兵 讓平/半 (-0.25) @0.85",
+      "predictedOu": "即時大球 1.5/2 球 @0.94",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "initStatus": "命中",
+      "ouStatus": "命中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
+    },
+    "3134132": {
+      "matchId": "3134132",
+      "league": "塞利昂超",
+      "matchLabel": "坎博伊老鷹 vs 東端獅",
+      "score": "1-0",
+      "htScore": "0-0",
+      "tier": "C",
+      "predictedAh": "坎博伊老鷹 平手 (0) @0.78",
+      "predictedOu": "即時大球 1.5/2 球 @0.93",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "initStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
+    },
     "3134133": {
       "matchId": "3134133",
       "league": "卡塔爾聯3",
@@ -9287,6 +9228,67 @@
       "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
       "weightAdjustments": [],
       "reviewedAt": "2027-01-02 18:41:40 HKT"
+    },
+    "3134254": {
+      "matchId": "3134254",
+      "league": "塞內超",
+      "matchLabel": "根內拉遜 vs US古利",
+      "score": "0-0",
+      "htScore": "0-0",
+      "tier": "A",
+      "predictedAh": "根內拉遜 讓平/半 (-0.25) @0.87",
+      "predictedOu": "即時大球 1.5/2 球 @0.97",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "未中",
+      "initStatus": "未中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.98→0.93）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 0.98→0.93"
+      ],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
+    },
+    "3134255": {
+      "matchId": "3134255",
+      "league": "塞內超",
+      "matchLabel": "皮金 vs 迪雅寶羅斯",
+      "score": "1-1",
+      "htScore": "0-0",
+      "tier": "C",
+      "predictedAh": "皮金 平手 (0) @0.85",
+      "predictedOu": "即時大球 1.5/2 球 @0.99",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "走水",
+      "initStatus": "走水",
+      "ouStatus": "命中",
+      "htStatus": "未中",
+      "rootCauseTag": "盤口走水（平手退本）",
+      "lessonNote": "亞盤走水不計勝負；全場大細：命中，半大：未中。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
+    },
+    "3134256": {
+      "matchId": "3134256",
+      "league": "塞內超",
+      "matchLabel": "AS達喀爾聖心大教堂 vs 姆布爾",
+      "score": "0-4",
+      "htScore": "0-1",
+      "tier": "C",
+      "predictedAh": "AS達喀爾聖心大教堂 讓平/半 (-0.25) @0.89",
+      "predictedOu": "即時大球 1.5/2 球 @0.99",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "未中",
+      "initStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "賽果爆冷／臨門偏差",
+      "lessonNote": "覆盤錯因：賽果偏離主流定價預期（實果 0-4），已微調權重（早盤初預測錨點 1.20→1.17）。",
+      "weightAdjustments": [
+        "早盤初預測錨點 1.20→1.17"
+      ],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     "3134262": {
       "matchId": "3134262",
@@ -10167,6 +10169,25 @@
       "weightAdjustments": [],
       "reviewedAt": "2027-01-02 22:59:16 HKT"
     },
+    "3134484": {
+      "matchId": "3134484",
+      "league": "塞內甲",
+      "matchLabel": "杜安斯達喀爾 vs 古爾瓦學院",
+      "score": "0-2",
+      "htScore": "0-1",
+      "tier": "C",
+      "predictedAh": "古爾瓦學院 受讓平/半 (+0.25) @0.84",
+      "predictedOu": "即時細球 1.5 球 @1.01",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "initStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致 方向準確，已微幅強化並 L2 平衡權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
+    },
     "3134488": {
       "matchId": "3134488",
       "league": "多哥超",
@@ -10288,65 +10309,262 @@
   },
   "recentPostMortems": [
     {
-      "matchId": "3134295",
-      "league": "馬里甲",
-      "matchLabel": "昂澤 vs 皇家巴馬科",
-      "score": "1-3",
-      "htScore": "1-1",
-      "tier": "B",
-      "predictedAh": "昂澤 受讓半/一 (+0.75) @0.75",
-      "predictedOu": "即時大球 2 球 @0.92",
+      "matchId": "3134256",
+      "league": "塞內超",
+      "matchLabel": "AS達喀爾聖心大教堂 vs 姆布爾",
+      "score": "0-4",
+      "htScore": "0-1",
+      "tier": "C",
+      "predictedAh": "AS達喀爾聖心大教堂 讓平/半 (-0.25) @0.89",
+      "predictedOu": "即時大球 1.5/2 球 @0.99",
       "predictedHt": "半大 0.5/1 球（穩健）",
       "ahStatus": "未中",
       "initStatus": "未中",
       "ouStatus": "命中",
       "htStatus": "命中",
-      "rootCauseTag": "歐亞盤口脫節",
-      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.97→0.93）。",
+      "rootCauseTag": "賽果爆冷／臨門偏差",
+      "lessonNote": "覆盤錯因：賽果偏離主流定價預期（實果 0-4），已微調權重（早盤初預測錨點 1.20→1.17）。",
       "weightAdjustments": [
-        "歐亞跨市場一致 0.97→0.93"
+        "早盤初預測錨點 1.20→1.17"
       ],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     {
-      "matchId": "3134294",
-      "league": "馬里甲",
-      "matchLabel": "巴卡里德迦 vs 史塔德馬里安",
-      "score": "0-1",
+      "matchId": "3134255",
+      "league": "塞內超",
+      "matchLabel": "皮金 vs 迪雅寶羅斯",
+      "score": "1-1",
       "htScore": "0-0",
-      "tier": "B",
-      "predictedAh": "巴卡里德迦 受讓半球 (+0.5) @0.79",
-      "predictedOu": "即時大球 1.5/2 球 @0.76",
+      "tier": "C",
+      "predictedAh": "皮金 平手 (0) @0.85",
+      "predictedOu": "即時大球 1.5/2 球 @0.99",
       "predictedHt": "半大 0.5/1 球（穩健）",
-      "ahStatus": "未中",
-      "initStatus": "未中",
-      "ouStatus": "未中",
+      "ahStatus": "走水",
+      "initStatus": "走水",
+      "ouStatus": "命中",
       "htStatus": "未中",
-      "rootCauseTag": "臨場追水過熱陷阱",
-      "lessonNote": "覆盤錯因：臨場水位急跌屬散戶追熱假象，已下調「13家水位異動」權重並提升反方向有效因子（13家水位異動 1.02→0.99）。",
-      "weightAdjustments": [
-        "13家水位異動 1.02→0.99"
-      ],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "rootCauseTag": "盤口走水（平手退本）",
+      "lessonNote": "亞盤走水不計勝負；全場大細：命中，半大：未中。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     {
-      "matchId": "3077068",
-      "league": "摩洛超",
-      "matchLabel": "哈斯沙尼亞 vs 阿邁勒提茲尼特",
-      "score": "0-0",
-      "htScore": "0-0",
-      "tier": "B",
-      "predictedAh": "阿邁勒提茲尼特 受讓半/一 (+0.75) @0.80",
-      "predictedOu": "即時大球 2/2.5 球 @0.90",
-      "predictedHt": "半細 1 球",
+      "matchId": "3134484",
+      "league": "塞內甲",
+      "matchLabel": "杜安斯達喀爾 vs 古爾瓦學院",
+      "score": "0-2",
+      "htScore": "0-1",
+      "tier": "C",
+      "predictedAh": "古爾瓦學院 受讓平/半 (+0.25) @0.84",
+      "predictedOu": "即時細球 1.5 球 @1.01",
+      "predictedHt": "半大 0.5/1 球（穩健）",
       "ahStatus": "命中",
       "initStatus": "命中",
       "ouStatus": "未中",
       "htStatus": "命中",
       "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動、早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
+      "lessonNote": "命中覆盤：歐亞跨市場一致 方向準確，已微幅強化並 L2 平衡權重。",
       "weightAdjustments": [],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
+    },
+    {
+      "matchId": "3051458",
+      "league": "意丙",
+      "matchLabel": "薩沃亞 vs AZ皮切爾諾",
+      "score": "4-2",
+      "htScore": "1-0",
+      "tier": "B",
+      "predictedAh": "AZ皮切爾諾 受讓半球 (+0.5) @0.81",
+      "predictedOu": "即時大球 2.5 球 @0.87",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "未中",
+      "initStatus": "未中",
+      "ouStatus": "命中",
+      "htStatus": "走水",
+      "rootCauseTag": "紅牌突發事件（豁免懲罰）",
+      "lessonNote": "比賽出現紅牌（主0/客1）打破賽前戰力平衡，屬不可控突發事件，系統保留現有權重避免過度擬合。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
+    },
+    {
+      "matchId": "3051457",
+      "league": "意丙",
+      "matchLabel": "摩諾波利 vs 阿爾塔穆拉",
+      "score": "2-0",
+      "htScore": "0-0",
+      "tier": "A",
+      "predictedAh": "阿爾塔穆拉 受讓半球 (+0.5) @0.89",
+      "predictedOu": "即時大球 2/2.5 球 @0.94",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "未中",
+      "initStatus": "命中",
+      "ouStatus": "走水",
+      "htStatus": "未中",
+      "rootCauseTag": "臨場追水過熱陷阱",
+      "lessonNote": "覆盤錯因：臨場水位急跌屬散戶追熱假象，已下調「13家水位異動」權重並提升反方向有效因子（13家水位異動 0.97→0.93，早盤初預測錨點 1.18→1.22）。",
+      "weightAdjustments": [
+        "13家水位異動 0.97→0.93",
+        "早盤初預測錨點 1.18→1.22"
+      ],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
+    },
+    {
+      "matchId": "3051454",
+      "league": "意丙",
+      "matchLabel": "科森察 vs 切裏尼奧拉",
+      "score": "2-2",
+      "htScore": "1-1",
+      "tier": "B",
+      "predictedAh": "科森察 平手 (0) @0.90",
+      "predictedOu": "即時大球 2.5 球 @0.93",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "走水",
+      "initStatus": "走水",
+      "ouStatus": "命中",
+      "htStatus": "命中",
+      "rootCauseTag": "盤口走水（平手退本）",
+      "lessonNote": "亞盤走水不計勝負；全場大細：命中，半大：命中。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
+    },
+    {
+      "matchId": "3015040",
+      "league": "西協甲",
+      "matchLabel": "塔拉哥納 vs 瑞歐馬加達宏達",
+      "score": "2-0",
+      "htScore": "0-0",
+      "tier": "B",
+      "predictedAh": "塔拉哥納 讓平/半 (-0.25) @0.93",
+      "predictedOu": "即時大球 2 球 @0.78",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "initStatus": "未中",
+      "ouStatus": "走水",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動 方向準確，已微幅強化並 L2 平衡權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
+    },
+    {
+      "matchId": "3134132",
+      "league": "塞利昂超",
+      "matchLabel": "坎博伊老鷹 vs 東端獅",
+      "score": "1-0",
+      "htScore": "0-0",
+      "tier": "C",
+      "predictedAh": "坎博伊老鷹 平手 (0) @0.78",
+      "predictedOu": "即時大球 1.5/2 球 @0.93",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "initStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
+    },
+    {
+      "matchId": "3134131",
+      "league": "塞利昂超",
+      "matchLabel": "普斯阿通FC vs 博游騎兵",
+      "score": "0-2",
+      "htScore": "0-0",
+      "tier": "A",
+      "predictedAh": "博游騎兵 讓平/半 (-0.25) @0.85",
+      "predictedOu": "即時大球 1.5/2 球 @0.94",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "initStatus": "命中",
+      "ouStatus": "命中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
+    },
+    {
+      "matchId": "3134130",
+      "league": "塞利昂超",
+      "matchLabel": "星體育學院 vs 巴塔爾FC",
+      "score": "1-0",
+      "htScore": "0-0",
+      "tier": "B",
+      "predictedAh": "星體育學院 讓平/半 (-0.25) @0.75",
+      "predictedOu": "即時大球 1.5/2 球 @0.95",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "initStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
+    },
+    {
+      "matchId": "3134254",
+      "league": "塞內超",
+      "matchLabel": "根內拉遜 vs US古利",
+      "score": "0-0",
+      "htScore": "0-0",
+      "tier": "A",
+      "predictedAh": "根內拉遜 讓平/半 (-0.25) @0.87",
+      "predictedOu": "即時大球 1.5/2 球 @0.97",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "未中",
+      "initStatus": "未中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "歐亞盤口脫節",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.98→0.93）。",
+      "weightAdjustments": [
+        "歐亞跨市場一致 0.98→0.93"
+      ],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
+    },
+    {
+      "matchId": "3126396",
+      "league": "卡親王盃",
+      "matchLabel": "艾馬希亞(中) vs 艾科爾",
+      "score": "2-2",
+      "htScore": "1-1",
+      "tier": "C",
+      "predictedAh": "艾科爾 受讓平/半 (+0.25) @0.85",
+      "predictedOu": "即時細球 3 球 @0.83",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "命中",
+      "initStatus": "未中",
+      "ouStatus": "未中",
+      "htStatus": "命中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：13家水位異動 方向準確，已微幅強化並 L2 平衡權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
+    },
+    {
+      "matchId": "3044485",
+      "league": "塞浦甲",
+      "matchLabel": "AEPAEP帕福斯 vs AEK拉亞拿卡",
+      "score": "2-2",
+      "htScore": "1-0",
+      "tier": "B",
+      "predictedAh": "AEPAEP帕福斯 讓平/半 (-0.25) @0.99",
+      "predictedOu": "即時細球 2.5 球 @0.85",
+      "predictedHt": "半大 1 球",
+      "ahStatus": "未中",
+      "initStatus": "走水",
+      "ouStatus": "未中",
+      "htStatus": "走水",
+      "rootCauseTag": "臨場追水過熱陷阱",
+      "lessonNote": "覆盤錯因：臨場水位急跌屬散戶追熱假象，已下調「13家水位異動」權重並提升反方向有效因子（13家水位異動 0.98→0.94，歐亞跨市場一致 0.96→0.98，早盤初預測錨點 1.17→1.19）。",
+      "weightAdjustments": [
+        "13家水位異動 0.98→0.94",
+        "歐亞跨市場一致 0.96→0.98",
+        "早盤初預測錨點 1.17→1.19"
+      ],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     {
       "matchId": "2995434",
@@ -10363,68 +10581,11 @@
       "ouStatus": "走水",
       "htStatus": "命中",
       "rootCauseTag": "歐亞盤口脫節",
-      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.99→0.94）。",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 1.00→0.95）。",
       "weightAdjustments": [
-        "歐亞跨市場一致 0.99→0.94"
+        "歐亞跨市場一致 1.00→0.95"
       ],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
-    },
-    {
-      "matchId": "3078796",
-      "league": "西丁",
-      "matchLabel": "塞萊阿 vs 索拉雷斯",
-      "score": "0-1",
-      "htScore": "0-1",
-      "tier": "B",
-      "predictedAh": "索拉雷斯 受讓半球 (+0.5) @0.82",
-      "predictedOu": "即時大球 2/2.5 球 @0.85",
-      "predictedHt": "半細 1 球",
-      "ahStatus": "命中",
-      "initStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "走水",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致 方向準確，已微幅強化並 L2 平衡權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
-    },
-    {
-      "matchId": "3101746",
-      "league": "阿聯酋超",
-      "matchLabel": "艾華斯爾 vs 納薩",
-      "score": "2-2",
-      "htScore": "2-1",
-      "tier": "B",
-      "predictedAh": "艾華斯爾 讓一球 (-1) @0.90",
-      "predictedOu": "即時大球 3/3.5 球 @0.90",
-      "predictedHt": "半大 1/1.5 球",
-      "ahStatus": "未中",
-      "initStatus": "未中",
-      "ouStatus": "命中",
-      "htStatus": "命中",
-      "rootCauseTag": "紅牌突發事件（豁免懲罰）",
-      "lessonNote": "比賽出現紅牌（主0/客1）打破賽前戰力平衡，屬不可控突發事件，系統保留現有權重避免過度擬合。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
-    },
-    {
-      "matchId": "3134477",
-      "league": "科特超",
-      "matchLabel": "穆納阿庫普 vs 愛諾瓦體育會",
-      "score": "0-1",
-      "htScore": "0-0",
-      "tier": "C",
-      "predictedAh": "愛諾瓦體育會 受讓平/半 (+0.25) @0.81",
-      "predictedOu": "即時大球 2 球 @0.94",
-      "predictedHt": "半大 0.5/1 球（穩健）",
-      "ahStatus": "命中",
-      "initStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "未中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動、早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     {
       "matchId": "3002516",
@@ -10441,12 +10602,12 @@
       "ouStatus": "命中",
       "htStatus": "命中",
       "rootCauseTag": "賽果爆冷／臨門偏差",
-      "lessonNote": "覆盤錯因：賽果偏離主流定價預期（實果 3-1），已微調權重（早盤初預測錨點 1.18→1.15，13家水位異動 0.97→1.00）。",
+      "lessonNote": "覆盤錯因：賽果偏離主流定價預期（實果 3-1），已微調權重（早盤初預測錨點 1.20→1.17，13家水位異動 0.94→0.96）。",
       "weightAdjustments": [
-        "早盤初預測錨點 1.18→1.15",
-        "13家水位異動 0.97→1.00"
+        "早盤初預測錨點 1.20→1.17",
+        "13家水位異動 0.94→0.96"
       ],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     {
       "matchId": "3002964",
@@ -10465,7 +10626,7 @@
       "rootCauseTag": "預測命中 · 強化有效因子",
       "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動、早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
       "weightAdjustments": [],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     {
       "matchId": "3002963",
@@ -10482,12 +10643,12 @@
       "ouStatus": "命中",
       "htStatus": "命中",
       "rootCauseTag": "賽果爆冷／臨門偏差",
-      "lessonNote": "覆盤錯因：賽果偏離主流定價預期（實果 6-1），已微調權重（早盤初預測錨點 1.21→1.18，13家水位異動 0.94→0.96）。",
+      "lessonNote": "覆盤錯因：賽果偏離主流定價預期（實果 6-1），已微調權重（早盤初預測錨點 1.23→1.20，13家水位異動 0.91→0.93）。",
       "weightAdjustments": [
-        "早盤初預測錨點 1.21→1.18",
-        "13家水位異動 0.94→0.96"
+        "早盤初預測錨點 1.23→1.20",
+        "13家水位異動 0.91→0.93"
       ],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     {
       "matchId": "3002961",
@@ -10497,18 +10658,18 @@
       "htScore": "1-2",
       "tier": "C",
       "predictedAh": "迪伊銀行 受讓半/一 (+0.75) @0.79",
-      "predictedOu": "即時大球 3/3.5 球 @0.87",
+      "predictedOu": "即時細球 3/3.5 球 @0.74",
       "predictedHt": "半細 1/1.5 球",
       "ahStatus": "未中",
       "initStatus": "命中",
-      "ouStatus": "命中",
+      "ouStatus": "未中",
       "htStatus": "未中",
       "rootCauseTag": "歐亞盤口脫節",
-      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.97→0.94）。",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 1.01→0.98）。",
       "weightAdjustments": [
-        "歐亞跨市場一致 0.97→0.94"
+        "歐亞跨市場一致 1.01→0.98"
       ],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     {
       "matchId": "3002690",
@@ -10516,7 +10677,7 @@
       "matchLabel": "福弗爾 vs 凱爾蒂赫斯",
       "score": "1-1",
       "htScore": "1-1",
-      "tier": "C",
+      "tier": "B",
       "predictedAh": "凱爾蒂赫斯 平手 (0) @0.83",
       "predictedOu": "即時細球 2.5/3 球 @0.84",
       "predictedHt": "半細 1/1.5 球",
@@ -10527,7 +10688,7 @@
       "rootCauseTag": "盤口走水（平手退本）",
       "lessonNote": "亞盤走水不計勝負；全場大細：命中，半大：未中。",
       "weightAdjustments": [],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     {
       "matchId": "3002689",
@@ -10544,12 +10705,12 @@
       "ouStatus": "命中",
       "htStatus": "命中",
       "rootCauseTag": "臨場追水過熱陷阱",
-      "lessonNote": "覆盤錯因：臨場水位急跌屬散戶追熱假象，已下調「13家水位異動」權重並提升反方向有效因子（13家水位異動 0.96→0.93，歐亞跨市場一致 0.94→0.96）。",
+      "lessonNote": "覆盤錯因：臨場水位急跌屬散戶追熱假象，已下調「13家水位異動」權重並提升反方向有效因子（13家水位異動 0.92→0.89，歐亞跨市場一致 0.99→1.01）。",
       "weightAdjustments": [
-        "13家水位異動 0.96→0.93",
-        "歐亞跨市場一致 0.94→0.96"
+        "13家水位異動 0.92→0.89",
+        "歐亞跨市場一致 0.99→1.01"
       ],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     {
       "matchId": "3002688",
@@ -10568,7 +10729,7 @@
       "rootCauseTag": "預測命中 · 強化有效因子",
       "lessonNote": "命中覆盤：早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
       "weightAdjustments": [],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     {
       "matchId": "3002687",
@@ -10585,11 +10746,11 @@
       "ouStatus": "走水",
       "htStatus": "命中",
       "rootCauseTag": "歐亞盤口脫節",
-      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.97→0.94）。",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 1.02→0.98）。",
       "weightAdjustments": [
-        "歐亞跨市場一致 0.97→0.94"
+        "歐亞跨市場一致 1.02→0.98"
       ],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     {
       "matchId": "3002515",
@@ -10600,15 +10761,15 @@
       "tier": "A",
       "predictedAh": "彼德赫德 受讓球半 (+1.5) @0.82",
       "predictedOu": "即時大球 3 球 @0.88",
-      "predictedHt": "半大 1/1.5 球",
+      "predictedHt": "半細 1/1.5 球",
       "ahStatus": "命中",
       "initStatus": "命中",
       "ouStatus": "命中",
-      "htStatus": "命中",
+      "htStatus": "未中",
       "rootCauseTag": "預測命中 · 強化有效因子",
       "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
       "weightAdjustments": [],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     {
       "matchId": "3002514",
@@ -10625,12 +10786,12 @@
       "ouStatus": "命中",
       "htStatus": "命中",
       "rootCauseTag": "臨場追水過熱陷阱",
-      "lessonNote": "覆盤錯因：臨場水位急跌屬散戶追熱假象，已下調「13家水位異動」權重並提升反方向有效因子（13家水位異動 0.99→0.96，歐亞跨市場一致 0.93→0.95）。",
+      "lessonNote": "覆盤錯因：臨場水位急跌屬散戶追熱假象，已下調「13家水位異動」權重並提升反方向有效因子（13家水位異動 0.95→0.92，歐亞跨市場一致 0.98→1.00）。",
       "weightAdjustments": [
-        "13家水位異動 0.99→0.96",
-        "歐亞跨市場一致 0.93→0.95"
+        "13家水位異動 0.95→0.92",
+        "歐亞跨市場一致 0.98→1.00"
       ],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     {
       "matchId": "3002513",
@@ -10649,7 +10810,7 @@
       "rootCauseTag": "預測命中 · 強化有效因子",
       "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
       "weightAdjustments": [],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     {
       "matchId": "3002512",
@@ -10668,7 +10829,7 @@
       "rootCauseTag": "紅牌突發事件（豁免懲罰）",
       "lessonNote": "比賽出現紅牌（主1/客1）打破賽前戰力平衡，屬不可控突發事件，系統保留現有權重避免過度擬合。",
       "weightAdjustments": [],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     {
       "matchId": "3002336",
@@ -10685,11 +10846,11 @@
       "ouStatus": "命中",
       "htStatus": "未中",
       "rootCauseTag": "歐亞盤口脫節",
-      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.95→0.90）。",
+      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 1.01→0.96）。",
       "weightAdjustments": [
-        "歐亞跨市場一致 0.95→0.90"
+        "歐亞跨市場一致 1.01→0.96"
       ],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     {
       "matchId": "3002335",
@@ -10708,7 +10869,7 @@
       "rootCauseTag": "預測命中 · 強化有效因子",
       "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
       "weightAdjustments": [],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     {
       "matchId": "3002333",
@@ -10719,196 +10880,53 @@
       "tier": "S",
       "predictedAh": "恩華利斯 受讓平/半 (+0.25) @0.81",
       "predictedOu": "即時細球 2/2.5 球 @0.98",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "命中",
-      "initStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "命中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
-    },
-    {
-      "matchId": "3007857",
-      "league": "英乙",
-      "matchLabel": "基寧咸 vs 埃克塞特",
-      "score": "0-1",
-      "htScore": "0-0",
-      "tier": "B",
-      "predictedAh": "埃克塞特 受讓平/半 (+0.25) @0.88",
-      "predictedOu": "即時大球 2/2.5 球 @0.81",
       "predictedHt": "半細 1 球",
       "ahStatus": "命中",
       "initStatus": "命中",
       "ouStatus": "未中",
-      "htStatus": "命中",
+      "htStatus": "未中",
       "rootCauseTag": "預測命中 · 強化有效因子",
       "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
       "weightAdjustments": [],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     },
     {
-      "matchId": "3007304",
-      "league": "英甲",
-      "matchLabel": "史托港 vs 伯頓",
-      "score": "1-0",
-      "htScore": "0-0",
-      "tier": "C",
-      "predictedAh": "史托港 讓球半/兩 (-1.75) @0.93",
-      "predictedOu": "即時大球 3/3.5 球 @0.98",
-      "predictedHt": "半大 1/1.5 球",
-      "ahStatus": "未中",
-      "initStatus": "未中",
-      "ouStatus": "未中",
-      "htStatus": "未中",
-      "rootCauseTag": "賽果爆冷／臨門偏差",
-      "lessonNote": "覆盤錯因：賽果偏離主流定價預期（實果 1-0），已微調權重（聰明錢基準 1.00→0.96，歐亞跨市場一致 0.88→0.90）。",
-      "weightAdjustments": [
-        "聰明錢基準 1.00→0.96",
-        "歐亞跨市場一致 0.88→0.90"
-      ],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
-    },
-    {
-      "matchId": "3007301",
-      "league": "英甲",
-      "matchLabel": "普利茅夫 vs 盧頓",
-      "score": "3-1",
-      "htScore": "1-0",
-      "tier": "A",
-      "predictedAh": "普利茅夫 受讓半球 (+0.5) @0.90",
-      "predictedOu": "即時細球 3 球 @0.89",
-      "predictedHt": "半細 1/1.5 球",
-      "ahStatus": "命中",
-      "initStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "命中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
-    },
-    {
-      "matchId": "3007299",
-      "league": "英甲",
-      "matchLabel": "劍橋聯 vs 曼斯菲特",
-      "score": "1-0",
+      "matchId": "3007859",
+      "league": "英乙",
+      "matchLabel": "諾咸頓 vs 布里斯托流浪",
+      "score": "0-0",
       "htScore": "0-0",
       "tier": "A",
-      "predictedAh": "劍橋聯 讓平/半 (-0.25) @0.93",
-      "predictedOu": "即時大球 2.5 球 @0.92",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "命中",
-      "initStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "未中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：反向誘盤修正 方向準確，已微幅強化並 L2 平衡權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
-    },
-    {
-      "matchId": "3002163",
-      "league": "蘇超",
-      "matchLabel": "馬瑟韋爾 vs 聖莊士東",
-      "score": "3-0",
-      "htScore": "0-0",
-      "tier": "A",
-      "predictedAh": "聖莊士東 受讓半球 (+0.5) @0.90",
-      "predictedOu": "即時大球 2.5/3 球 @0.86",
-      "predictedHt": "半大 1 球",
-      "ahStatus": "未中",
-      "initStatus": "未中",
-      "ouStatus": "命中",
-      "htStatus": "未中",
-      "rootCauseTag": "歐亞盤口脫節",
-      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.89→0.84）。",
-      "weightAdjustments": [
-        "歐亞跨市場一致 0.89→0.84"
-      ],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
-    },
-    {
-      "matchId": "3002162",
-      "league": "蘇超",
-      "matchLabel": "赫斯 vs 基馬諾克",
-      "score": "1-2",
-      "htScore": "1-0",
-      "tier": "A",
-      "predictedAh": "基馬諾克 受讓球半 (+1.5) @0.87",
-      "predictedOu": "即時大球 3/3.5 球 @0.85",
-      "predictedHt": "半大 1/1.5 球",
-      "ahStatus": "命中",
-      "initStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "未中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：歐亞跨市場一致、13家水位異動 方向準確，已微幅強化並 L2 平衡權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
-    },
-    {
-      "matchId": "3002161",
-      "league": "蘇超",
-      "matchLabel": "福克爾克 vs 喜百年",
-      "score": "0-2",
-      "htScore": "0-1",
-      "tier": "A",
-      "predictedAh": "福克爾克 受讓平/半 (+0.25) @0.85",
-      "predictedOu": "即時細球 2.5 球 @0.99",
-      "predictedHt": "半細 1/1.5 球",
-      "ahStatus": "未中",
-      "initStatus": "未中",
-      "ouStatus": "命中",
-      "htStatus": "命中",
-      "rootCauseTag": "歐亞盤口脫節",
-      "lessonNote": "覆盤錯因：歐賠理論盤與亞盤實際承壓脫節，已下調「歐亞跨市場一致」權重（歐亞跨市場一致 0.91→0.86）。",
-      "weightAdjustments": [
-        "歐亞跨市場一致 0.91→0.86"
-      ],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
-    },
-    {
-      "matchId": "3004038",
-      "league": "英超",
-      "matchLabel": "新特蘭 vs 侯城",
-      "score": "0-1",
-      "htScore": "0-0",
-      "tier": "B",
-      "predictedAh": "新特蘭 讓半球 (-0.5) @1.01",
-      "predictedOu": "即時大球 2/2.5 球 @0.95",
+      "predictedAh": "布里斯托流浪 平手 (0) @0.91",
+      "predictedOu": "即時大球 2/2.5 球 @0.91",
       "predictedHt": "半大 0.5/1 球（穩健）",
-      "ahStatus": "未中",
-      "initStatus": "命中",
+      "ahStatus": "走水",
+      "initStatus": "走水",
       "ouStatus": "未中",
       "htStatus": "未中",
-      "rootCauseTag": "臨場追水過熱陷阱",
-      "lessonNote": "覆盤錯因：臨場水位急跌屬散戶追熱假象，已下調「13家水位異動」權重並提升反方向有效因子（13家水位異動 1.02→0.99，早盤初預測錨點 1.17→1.20）。",
-      "weightAdjustments": [
-        "13家水位異動 1.02→0.99",
-        "早盤初預測錨點 1.17→1.20"
-      ],
-      "reviewedAt": "2027-01-03 01:57:55 HKT"
+      "rootCauseTag": "盤口走水（平手退本）",
+      "lessonNote": "亞盤走水不計勝負；全場大細：未中，半大：未中。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-03 02:29:17 HKT"
     }
   ],
   "parlayTotals": {
-    "ticketsSettled": 40,
-    "ticketsHit": 9,
-    "ticketsMissed": 31,
+    "ticketsSettled": 46,
+    "ticketsHit": 12,
+    "ticketsMissed": 34,
     "ticketsPush": 0,
-    "legsSettled": 97,
-    "legsHit": 41,
-    "legsMissed": 44,
-    "legsPush": 12,
+    "legsSettled": 113,
+    "legsHit": 53,
+    "legsMissed": 47,
+    "legsPush": 13,
     "byTone": {
       "safe": {
-        "hit": 2,
-        "miss": 7
+        "hit": 3,
+        "miss": 8
       },
       "balanced": {
-        "hit": 2,
-        "miss": 15
+        "hit": 4,
+        "miss": 17
       },
       "sniper": {
         "hit": 5,
@@ -10921,156 +10939,6 @@
     }
   },
   "parlayTickets": {
-    "2027-01-02::parlay-3::2993917:ou|2995440:ou": {
-      "ticketKey": "2027-01-02::parlay-3::2993917:ou|2995440:ou",
-      "date": "2027-01-02",
-      "id": "parlay-3",
-      "badge": "過關 ③ · 狙擊 2串1",
-      "title": "操盤手反誘盤高值博組合",
-      "tone": "sniper",
-      "totalOdds": 3.33,
-      "createdAt": "2027-01-02 07:18:58 HKT",
-      "status": "pending",
-      "settledAt": "",
-      "postMortemNote": "",
-      "legs": [
-        {
-          "matchId": "2993917",
-          "league": "意甲",
-          "matchLabel": "卡利亞里 vs 热那亞",
-          "marketType": "ou",
-          "marketTag": "反誘盤大細",
-          "pickSide": "over",
-          "line": 2,
-          "pick": "即時大球 2 球 @0.84",
-          "odds": 1.82,
-          "confidence": 87,
-          "status": "命中",
-          "score": "2-1",
-          "causeTag": "初盤正確但臨場誤轉向"
-        },
-        {
-          "matchId": "2995440",
-          "league": "法甲",
-          "matchLabel": "图卢兹 vs 昂热",
-          "marketType": "ou",
-          "marketTag": "反誘盤大細",
-          "pickSide": "over",
-          "line": 2.75,
-          "pick": "即時大球 2.5/3 球 @0.81",
-          "odds": 1.83,
-          "confidence": 91,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
-        }
-      ]
-    },
-    "2027-01-02::parlay-1::3041429:ah|3071451:ah": {
-      "ticketKey": "2027-01-02::parlay-1::3041429:ah|3071451:ah",
-      "date": "2027-01-02",
-      "id": "parlay-1",
-      "badge": "過關 ① · 早盤穩膽 2串1",
-      "title": "高信心初預測 × 初即共振雙膽",
-      "tone": "safe",
-      "totalOdds": 3.49,
-      "createdAt": "2027-01-02 07:29:28 HKT",
-      "status": "斷關未中",
-      "settledAt": "2027-01-02 18:41:40 HKT",
-      "postMortemNote": "斷關覆盤（0/2 關命中）：第1關 悉尼FC vs 布里斯班獅吼（初即共振讓球 · 實果 1-1 · 臨場追水過熱陷阱）；第2關 西悉尼流浪者女足 vs 阿德萊德聯女足（初即共振讓球 · 實果 0-2 · 預測命中 · 強化有效因子）。系統已將斷關因子納入權重校準。",
-      "legs": [
-        {
-          "matchId": "3041429",
-          "league": "澳職",
-          "matchLabel": "悉尼FC vs 布里斯班獅吼",
-          "marketType": "ah",
-          "marketTag": "初即共振讓球",
-          "pickSide": "home",
-          "line": 0.75,
-          "pick": "悉尼FC 讓半/一 (-0.75) @0.95",
-          "odds": 1.95,
-          "confidence": 83,
-          "status": "未中",
-          "score": "1-1",
-          "causeTag": "臨場追水過熱陷阱"
-        },
-        {
-          "matchId": "3071451",
-          "league": "澳女聯",
-          "matchLabel": "西悉尼流浪者女足 vs 阿德萊德聯女足",
-          "marketType": "ah",
-          "marketTag": "初即共振讓球",
-          "pickSide": "home",
-          "line": -0.25,
-          "pick": "西悉尼流浪者女足 受讓平/半 (+0.25) @0.79",
-          "odds": 1.79,
-          "confidence": 92,
-          "status": "未中",
-          "score": "0-2",
-          "causeTag": "預測命中 · 強化有效因子"
-        }
-      ]
-    },
-    "2027-01-02::parlay-2::2993919:ah|3041429:ht|2993917:ou": {
-      "ticketKey": "2027-01-02::parlay-2::2993919:ah|3041429:ht|2993917:ou",
-      "date": "2027-01-02",
-      "id": "parlay-2",
-      "badge": "過關 ② · 實戰 3串1",
-      "title": "初即穩膽 × 實盤半大 × 反過熱大細",
-      "tone": "balanced",
-      "totalOdds": 6.08,
-      "createdAt": "2027-01-02 07:29:28 HKT",
-      "status": "斷關未中",
-      "settledAt": "2027-01-02 23:58:09 HKT",
-      "postMortemNote": "斷關覆盤（1/3 關命中）：第1關 佛羅倫薩 vs 拉素（初即共振讓球 · 實果 5-2 · 預測命中 · 強化有效因子）。系統已將斷關因子納入權重校準。",
-      "legs": [
-        {
-          "matchId": "2993919",
-          "league": "意甲",
-          "matchLabel": "佛羅倫薩 vs 拉素",
-          "marketType": "ah",
-          "marketTag": "初即共振讓球",
-          "pickSide": "away",
-          "line": 0,
-          "pick": "拉素 平手 (0) @0.92",
-          "odds": 1.92,
-          "confidence": 82,
-          "status": "未中",
-          "score": "5-2",
-          "causeTag": "預測命中 · 強化有效因子"
-        },
-        {
-          "matchId": "3041429",
-          "league": "澳職",
-          "matchLabel": "悉尼FC vs 布里斯班獅吼",
-          "marketType": "ht",
-          "marketTag": "半大精選",
-          "pickSide": "over",
-          "line": 1,
-          "pick": "半大 1 球",
-          "odds": 1.74,
-          "confidence": 90,
-          "status": "走水",
-          "score": "1-1",
-          "causeTag": "臨場追水過熱陷阱"
-        },
-        {
-          "matchId": "2993917",
-          "league": "意甲",
-          "matchLabel": "卡利亞里 vs 热那亞",
-          "marketType": "ou",
-          "marketTag": "反誘盤大細",
-          "pickSide": "over",
-          "line": 2,
-          "pick": "即時大球 2 球 @0.84",
-          "odds": 1.82,
-          "confidence": 87,
-          "status": "命中",
-          "score": "2-1",
-          "causeTag": "初盤正確但臨場誤轉向"
-        }
-      ]
-    },
     "2027-01-02::parlay-3::3002163:ou|2993917:ou": {
       "ticketKey": "2027-01-02::parlay-3::3002163:ou|2993917:ou",
       "date": "2027-01-02",
@@ -11575,9 +11443,9 @@
       "tone": "safe",
       "totalOdds": 3.78,
       "createdAt": "2027-01-02 10:40:52 HKT",
-      "status": "pending",
-      "settledAt": "",
-      "postMortemNote": "",
+      "status": "斷關未中",
+      "settledAt": "2027-01-03 02:29:17 HKT",
+      "postMortemNote": "斷關覆盤（1/2 關命中）：第1關 悉尼FC vs 布里斯本獅吼（初即共振讓球 · 實果 1-1 · 臨場追水過熱陷阱）。系統已將斷關因子納入權重校準。",
       "legs": [
         {
           "matchId": "3041429",
@@ -11605,9 +11473,9 @@
           "pick": "艾科爾 受讓平/半 (+0.25) @0.93",
           "odds": 1.93,
           "confidence": 85,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
+          "status": "命中",
+          "score": "2-2",
+          "causeTag": "預測命中 · 強化有效因子"
         }
       ]
     },
@@ -11890,9 +11758,9 @@
           "pick": "艾科爾 受讓平/半 (+0.25) @0.93",
           "odds": 1.93,
           "confidence": 85,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
+          "status": "命中",
+          "score": "2-2",
+          "causeTag": "預測命中 · 強化有效因子"
         },
         {
           "matchId": "3014240",
@@ -12025,9 +11893,9 @@
       "tone": "safe",
       "totalOdds": 3.4,
       "createdAt": "2027-01-02 12:56:56 HKT",
-      "status": "pending",
-      "settledAt": "",
-      "postMortemNote": "",
+      "status": "過關命中",
+      "settledAt": "2027-01-03 02:29:17 HKT",
+      "postMortemNote": "過關全中！共 2 關命中，有效回報約 3.40x，策略共振驗證成功。",
       "legs": [
         {
           "matchId": "3002333",
@@ -12055,9 +11923,9 @@
           "pick": "艾科爾 受讓平/半 (+0.25) @0.92",
           "odds": 1.92,
           "confidence": 85,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
+          "status": "命中",
+          "score": "2-2",
+          "causeTag": "預測命中 · 強化有效因子"
         }
       ]
     },
@@ -12115,9 +11983,9 @@
       "tone": "balanced",
       "totalOdds": 6.33,
       "createdAt": "2027-01-02 13:31:24 HKT",
-      "status": "pending",
-      "settledAt": "",
-      "postMortemNote": "",
+      "status": "斷關未中",
+      "settledAt": "2027-01-03 02:29:17 HKT",
+      "postMortemNote": "斷關覆盤（2/3 關命中）：第3關 堪培拉聯女足 vs 墨爾本勝利女足（反誘盤大細 · 實果 2-0 · 臨場追水過熱陷阱）。系統已將斷關因子納入權重校準。",
       "legs": [
         {
           "matchId": "3126396",
@@ -12130,9 +11998,9 @@
           "pick": "艾科爾 受讓平/半 (+0.25) @0.92",
           "odds": 1.92,
           "confidence": 85,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
+          "status": "命中",
+          "score": "2-2",
+          "causeTag": "預測命中 · 強化有效因子"
         },
         {
           "matchId": "3100194",
@@ -12415,9 +12283,9 @@
       "tone": "balanced",
       "totalOdds": 6.07,
       "createdAt": "2027-01-02 15:29:42 HKT",
-      "status": "pending",
-      "settledAt": "",
-      "postMortemNote": "",
+      "status": "過關命中",
+      "settledAt": "2027-01-03 02:29:17 HKT",
+      "postMortemNote": "過關全中！共 3 關命中，有效回報約 6.07x，策略共振驗證成功。",
       "legs": [
         {
           "matchId": "3126396",
@@ -12430,9 +12298,9 @@
           "pick": "艾科爾 受讓平/半 (+0.25) @0.92",
           "odds": 1.92,
           "confidence": 85,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
+          "status": "命中",
+          "score": "2-2",
+          "causeTag": "預測命中 · 強化有效因子"
         },
         {
           "matchId": "3100194",
@@ -12565,9 +12433,9 @@
       "tone": "balanced",
       "totalOdds": 5.94,
       "createdAt": "2027-01-02 16:15:29 HKT",
-      "status": "pending",
-      "settledAt": "",
-      "postMortemNote": "",
+      "status": "斷關未中",
+      "settledAt": "2027-01-03 02:29:17 HKT",
+      "postMortemNote": "斷關覆盤（2/3 關命中）：第2關 拿加科普 vs 蒂菲陸軍FC（半大精選 · 實果 6-1 · 預測命中 · 強化有效因子）。系統已將斷關因子納入權重校準。",
       "legs": [
         {
           "matchId": "3126396",
@@ -12580,9 +12448,9 @@
           "pick": "艾科爾 受讓平/半 (+0.25) @0.92",
           "odds": 1.92,
           "confidence": 85,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
+          "status": "命中",
+          "score": "2-2",
+          "causeTag": "預測命中 · 強化有效因子"
         },
         {
           "matchId": "3080686",
@@ -13195,9 +13063,9 @@
           "pick": "艾科爾 受讓平/半 (+0.25) @0.92",
           "odds": 1.92,
           "confidence": 85,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
+          "status": "命中",
+          "score": "2-2",
+          "causeTag": "預測命中 · 強化有效因子"
         }
       ]
     },
@@ -13360,9 +13228,9 @@
       "tone": "balanced",
       "totalOdds": 5.94,
       "createdAt": "2027-01-02 19:41:22 HKT",
-      "status": "pending",
-      "settledAt": "",
-      "postMortemNote": "",
+      "status": "過關命中",
+      "settledAt": "2027-01-03 02:29:17 HKT",
+      "postMortemNote": "過關全中！共 2 關命中（1 關走水），有效回報約 3.51x，策略共振驗證成功。",
       "legs": [
         {
           "matchId": "3126396",
@@ -13375,9 +13243,9 @@
           "pick": "艾科爾 受讓平/半 (+0.25) @0.92",
           "odds": 1.92,
           "confidence": 85,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
+          "status": "命中",
+          "score": "2-2",
+          "causeTag": "預測命中 · 強化有效因子"
         },
         {
           "matchId": "3102773",
@@ -13810,9 +13678,9 @@
           "pick": "艾科爾 受讓平/半 (+0.25) @0.92",
           "odds": 1.92,
           "confidence": 85,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
+          "status": "命中",
+          "score": "2-2",
+          "causeTag": "預測命中 · 強化有效因子"
         }
       ]
     },
@@ -14095,9 +13963,9 @@
           "pick": "艾科爾 受讓平/半 (+0.25) @0.92",
           "odds": 1.92,
           "confidence": 85,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
+          "status": "命中",
+          "score": "2-2",
+          "causeTag": "預測命中 · 強化有效因子"
         },
         {
           "matchId": "2995434",
@@ -14200,9 +14068,9 @@
           "pick": "艾科爾 受讓平/半 (+0.25) @0.84",
           "odds": 1.84,
           "confidence": 94,
-          "status": "pending",
-          "score": "",
-          "causeTag": ""
+          "status": "命中",
+          "score": "2-2",
+          "causeTag": "預測命中 · 強化有效因子"
         },
         {
           "matchId": "2995441",
@@ -14925,9 +14793,477 @@
           "causeTag": ""
         }
       ]
+    },
+    "2027-01-03::parlay-1::3014238:ah|2995437:ah": {
+      "ticketKey": "2027-01-03::parlay-1::3014238:ah|2995437:ah",
+      "date": "2027-01-03",
+      "id": "parlay-1",
+      "badge": "過關 ① · 早盤穩膽 2串1",
+      "title": "高信心初預測 × 初即共振雙膽",
+      "tone": "safe",
+      "totalOdds": 3.8,
+      "createdAt": "2027-01-03 02:29:17 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3014238",
+          "league": "西乙",
+          "matchLabel": "馬洛卡 vs 希洪竞技",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "home",
+          "line": 0.5,
+          "pick": "馬洛卡 讓半球 (-0.5) @0.80",
+          "odds": 1.8,
+          "confidence": 93,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "2995437",
+          "league": "法甲",
+          "matchLabel": "羅連安特 vs 歐塞爾",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "home",
+          "line": 1,
+          "pick": "羅連安特 讓一球 (-1) @1.11",
+          "odds": 2.11,
+          "confidence": 88,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-03::parlay-2::2993924:ah|2995442:ht|2993921:ou": {
+      "ticketKey": "2027-01-03::parlay-2::2993924:ah|2995442:ht|2993921:ou",
+      "date": "2027-01-03",
+      "id": "parlay-2",
+      "badge": "過關 ② · 實戰 3串1",
+      "title": "初即穩膽 × 實盤半大 × 反過熱大細",
+      "tone": "balanced",
+      "totalOdds": 5.77,
+      "createdAt": "2027-01-03 02:29:17 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "2993924",
+          "league": "意甲",
+          "matchLabel": "乌迪内斯 vs 亞特蘭大",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "away",
+          "line": -0.25,
+          "pick": "亞特蘭大 讓平/半 (-0.25) @0.79",
+          "odds": 1.79,
+          "confidence": 85,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "2995442",
+          "league": "法甲",
+          "matchLabel": "朗斯 vs 巴黎聖日耳門",
+          "marketType": "ht",
+          "marketTag": "半大精選",
+          "pickSide": "under",
+          "line": 1.5,
+          "pick": "半細 1.5 球",
+          "odds": 1.76,
+          "confidence": 83,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "2993921",
+          "league": "意甲",
+          "matchLabel": "莫沙 vs AC米蘭",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "over",
+          "line": 2.5,
+          "pick": "即時大球 2.5 球 @0.84",
+          "odds": 1.83,
+          "confidence": 91,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-03::parlay-3::3013813:ah|2993916:ou": {
+      "ticketKey": "2027-01-03::parlay-3::3013813:ah|2993916:ou",
+      "date": "2027-01-03",
+      "id": "parlay-3",
+      "badge": "過關 ③ · 狙擊 2串1",
+      "title": "操盤手反誘盤高值博組合",
+      "tone": "sniper",
+      "totalOdds": 3.65,
+      "createdAt": "2027-01-03 02:29:17 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3013813",
+          "league": "西甲",
+          "matchLabel": "塞爾塔 vs 拉科鲁尼亞",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "away",
+          "line": 0.5,
+          "pick": "拉科鲁尼亞 受讓半球 (+0.5) @0.94",
+          "odds": 1.94,
+          "confidence": 81,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "2993916",
+          "league": "意甲",
+          "matchLabel": "博洛尼亞 vs 祖雲達斯",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "over",
+          "line": 2.25,
+          "pick": "即時大球 2/2.5 球 @0.88",
+          "odds": 1.88,
+          "confidence": 78,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
     }
   },
   "recentParlayReviews": [
+    {
+      "ticketKey": "2027-01-02::parlay-2::3126396:ah|3102773:ht|3002160:ou",
+      "date": "2027-01-02",
+      "badge": "過關 ② · 實戰 3串1",
+      "title": "初即穩膽 × 實盤半大 × 反過熱大細",
+      "tone": "balanced",
+      "totalOdds": 5.94,
+      "status": "過關命中",
+      "settledAt": "2027-01-03 02:29:17 HKT",
+      "postMortemNote": "過關全中！共 2 關命中（1 關走水），有效回報約 3.51x，策略共振驗證成功。",
+      "legs": [
+        {
+          "matchId": "3126396",
+          "league": "卡親王盃",
+          "matchLabel": "艾馬希亞(中) vs 艾科爾",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "away",
+          "line": 0.25,
+          "pick": "艾科爾 受讓平/半 (+0.25) @0.92",
+          "odds": 1.92,
+          "confidence": 85,
+          "status": "命中",
+          "score": "2-2",
+          "causeTag": "預測命中 · 強化有效因子"
+        },
+        {
+          "matchId": "3102773",
+          "league": "阿聯酋甲",
+          "matchLabel": "泰德 vs 奧魯巴",
+          "marketType": "ht",
+          "marketTag": "半大精選",
+          "pickSide": "over",
+          "line": 1,
+          "pick": "半大 1 球",
+          "odds": 1.69,
+          "confidence": 90,
+          "status": "走水",
+          "score": "1-1",
+          "causeTag": "歐亞盤口脫節"
+        },
+        {
+          "matchId": "3002160",
+          "league": "蘇超",
+          "matchLabel": "登地 vs 登地聯",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "over",
+          "line": 2.5,
+          "pick": "即時大球 2.5/3 球 @0.99",
+          "odds": 1.83,
+          "confidence": 91,
+          "status": "命中",
+          "score": "2-2",
+          "causeTag": "預測命中 · 強化有效因子"
+        }
+      ]
+    },
+    {
+      "ticketKey": "2027-01-02::parlay-2::3126396:ah|3080686:ht|3100195:ou",
+      "date": "2027-01-02",
+      "badge": "過關 ② · 實戰 3串1",
+      "title": "初即穩膽 × 實盤半大 × 反過熱大細",
+      "tone": "balanced",
+      "totalOdds": 5.94,
+      "status": "斷關未中",
+      "settledAt": "2027-01-03 02:29:17 HKT",
+      "postMortemNote": "斷關覆盤（2/3 關命中）：第2關 拿加科普 vs 蒂菲陸軍FC（半大精選 · 實果 6-1 · 預測命中 · 強化有效因子）。系統已將斷關因子納入權重校準。",
+      "legs": [
+        {
+          "matchId": "3126396",
+          "league": "卡親王盃",
+          "matchLabel": "艾馬希亞(中) vs 艾科爾",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "away",
+          "line": 0.25,
+          "pick": "艾科爾 受讓平/半 (+0.25) @0.92",
+          "odds": 1.92,
+          "confidence": 85,
+          "status": "命中",
+          "score": "2-2",
+          "causeTag": "預測命中 · 強化有效因子"
+        },
+        {
+          "matchId": "3080686",
+          "league": "柬埔超",
+          "matchLabel": "拿加科普 vs 蒂菲陸軍FC",
+          "marketType": "ht",
+          "marketTag": "半大精選",
+          "pickSide": "under",
+          "line": 2,
+          "pick": "半細 2 球",
+          "odds": 1.71,
+          "confidence": 90,
+          "status": "未中",
+          "score": "6-1",
+          "causeTag": "預測命中 · 強化有效因子"
+        },
+        {
+          "matchId": "3100195",
+          "league": "越南盃",
+          "matchLabel": "北寧交通 vs 範亨大學",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "over",
+          "line": 2.5,
+          "pick": "即時大球 2.5 球 @0.77",
+          "odds": 1.81,
+          "confidence": 91,
+          "status": "命中",
+          "score": "7-0",
+          "causeTag": "臨場追水過熱陷阱"
+        }
+      ]
+    },
+    {
+      "ticketKey": "2027-01-02::parlay-2::3126396:ah|3100194:ht|3100195:ou",
+      "date": "2027-01-02",
+      "badge": "過關 ② · 實戰 3串1",
+      "title": "初即穩膽 × 實盤半大 × 反過熱大細",
+      "tone": "balanced",
+      "totalOdds": 6.07,
+      "status": "過關命中",
+      "settledAt": "2027-01-03 02:29:17 HKT",
+      "postMortemNote": "過關全中！共 3 關命中，有效回報約 6.07x，策略共振驗證成功。",
+      "legs": [
+        {
+          "matchId": "3126396",
+          "league": "卡亲王盃",
+          "matchLabel": "艾馬希亞(中) vs 艾科爾",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "away",
+          "line": 0.25,
+          "pick": "艾科爾 受讓平/半 (+0.25) @0.92",
+          "odds": 1.92,
+          "confidence": 85,
+          "status": "命中",
+          "score": "2-2",
+          "causeTag": "預測命中 · 強化有效因子"
+        },
+        {
+          "matchId": "3100194",
+          "league": "越南盃",
+          "matchLabel": "南定 vs 富寿春善",
+          "marketType": "ht",
+          "marketTag": "半大精選",
+          "pickSide": "under",
+          "line": 1.75,
+          "pick": "半細 1.5/2 球",
+          "odds": 1.7,
+          "confidence": 90,
+          "status": "命中",
+          "score": "3-0",
+          "causeTag": "預測命中 · 強化有效因子"
+        },
+        {
+          "matchId": "3100195",
+          "league": "越南盃",
+          "matchLabel": "北寧交通 vs 範亨大學",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "over",
+          "line": 2.5,
+          "pick": "即時大球 2.5 球 @0.78",
+          "odds": 1.86,
+          "confidence": 91,
+          "status": "命中",
+          "score": "7-0",
+          "causeTag": "臨場追水過熱陷阱"
+        }
+      ]
+    },
+    {
+      "ticketKey": "2027-01-02::parlay-2::3126396:ah|3100194:ht|3071450:ou",
+      "date": "2027-01-02",
+      "badge": "過關 ② · 實戰 3串1",
+      "title": "初即穩膽 × 實盤半大 × 反過熱大細",
+      "tone": "balanced",
+      "totalOdds": 6.33,
+      "status": "斷關未中",
+      "settledAt": "2027-01-03 02:29:17 HKT",
+      "postMortemNote": "斷關覆盤（2/3 關命中）：第3關 堪培拉聯女足 vs 墨爾本勝利女足（反誘盤大細 · 實果 2-0 · 臨場追水過熱陷阱）。系統已將斷關因子納入權重校準。",
+      "legs": [
+        {
+          "matchId": "3126396",
+          "league": "卡亲王盃",
+          "matchLabel": "艾馬希亞(中) vs 艾科爾",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "away",
+          "line": 0.25,
+          "pick": "艾科爾 受讓平/半 (+0.25) @0.92",
+          "odds": 1.92,
+          "confidence": 85,
+          "status": "命中",
+          "score": "2-2",
+          "causeTag": "預測命中 · 強化有效因子"
+        },
+        {
+          "matchId": "3100194",
+          "league": "越南盃",
+          "matchLabel": "南定 vs 富寿春善",
+          "marketType": "ht",
+          "marketTag": "半大精選",
+          "pickSide": "under",
+          "line": 1.75,
+          "pick": "半細 1.5/2 球",
+          "odds": 1.7,
+          "confidence": 90,
+          "status": "命中",
+          "score": "3-0",
+          "causeTag": "預測命中 · 強化有效因子"
+        },
+        {
+          "matchId": "3071450",
+          "league": "澳女聯",
+          "matchLabel": "堪培拉聯女足 vs 墨爾本勝利女足",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "over",
+          "line": 2.25,
+          "pick": "即時大球 2/2.5 球 @0.87",
+          "odds": 1.94,
+          "confidence": 91,
+          "status": "未中",
+          "score": "2-0",
+          "causeTag": "臨場追水過熱陷阱"
+        }
+      ]
+    },
+    {
+      "ticketKey": "2027-01-02::parlay-1::3002333:ah|3126396:ah",
+      "date": "2027-01-02",
+      "badge": "過關 ① · 早盤穩膽 2串1",
+      "title": "高信心初預測 × 初即共振雙膽",
+      "tone": "safe",
+      "totalOdds": 3.4,
+      "status": "過關命中",
+      "settledAt": "2027-01-03 02:29:17 HKT",
+      "postMortemNote": "過關全中！共 2 關命中，有效回報約 3.40x，策略共振驗證成功。",
+      "legs": [
+        {
+          "matchId": "3002333",
+          "league": "蘇冠",
+          "matchLabel": "恩華利斯 vs 鄧弗姆林",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "home",
+          "line": -0.25,
+          "pick": "恩華利斯 受讓平/半 (+0.25) @0.77",
+          "odds": 1.77,
+          "confidence": 94,
+          "status": "命中",
+          "score": "2-1",
+          "causeTag": "預測命中 · 強化有效因子"
+        },
+        {
+          "matchId": "3126396",
+          "league": "卡亲王盃",
+          "matchLabel": "艾馬希亞(中) vs 艾科爾",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "away",
+          "line": 0.25,
+          "pick": "艾科爾 受讓平/半 (+0.25) @0.92",
+          "odds": 1.92,
+          "confidence": 85,
+          "status": "命中",
+          "score": "2-2",
+          "causeTag": "預測命中 · 強化有效因子"
+        }
+      ]
+    },
+    {
+      "ticketKey": "2027-01-02::parlay-1::3041429:ah|3126396:ah",
+      "date": "2027-01-02",
+      "badge": "過關 ① · 早盤穩膽 2串1",
+      "title": "高信心初預測 × 初即共振雙膽",
+      "tone": "safe",
+      "totalOdds": 3.78,
+      "status": "斷關未中",
+      "settledAt": "2027-01-03 02:29:17 HKT",
+      "postMortemNote": "斷關覆盤（1/2 關命中）：第1關 悉尼FC vs 布里斯本獅吼（初即共振讓球 · 實果 1-1 · 臨場追水過熱陷阱）。系統已將斷關因子納入權重校準。",
+      "legs": [
+        {
+          "matchId": "3041429",
+          "league": "澳職",
+          "matchLabel": "悉尼FC vs 布里斯本獅吼",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "home",
+          "line": 0.75,
+          "pick": "悉尼FC 讓半/一 (-0.75) @0.96",
+          "odds": 1.96,
+          "confidence": 87,
+          "status": "未中",
+          "score": "1-1",
+          "causeTag": "臨場追水過熱陷阱"
+        },
+        {
+          "matchId": "3126396",
+          "league": "卡亲王盃",
+          "matchLabel": "艾馬希亞(中) vs 艾科爾",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "away",
+          "line": 0.25,
+          "pick": "艾科爾 受讓平/半 (+0.25) @0.93",
+          "odds": 1.93,
+          "confidence": 85,
+          "status": "命中",
+          "score": "2-2",
+          "causeTag": "預測命中 · 強化有效因子"
+        }
+      ]
+    },
     {
       "ticketKey": "2027-01-02::parlay-2::2995434:ah|3002161:ht|3004030:ou",
       "date": "2027-01-02",
@@ -15647,309 +15983,6 @@
           "status": "命中",
           "score": "7-0",
           "causeTag": "臨場追水過熱陷阱"
-        }
-      ]
-    },
-    {
-      "ticketKey": "2027-01-02::parlay-3::2993917:ou|3007301:ou",
-      "date": "2027-01-02",
-      "badge": "過關 ③ · 狙擊 2串1",
-      "title": "操盤手反誘盤高值博組合",
-      "tone": "sniper",
-      "totalOdds": 3.28,
-      "status": "斷關未中",
-      "settledAt": "2027-01-03 01:01:23 HKT",
-      "postMortemNote": "斷關覆盤（1/2 關命中）：第2關 普利茅夫 vs 卢頓（反誘盤大細 · 實果 3-1 · 預測命中 · 強化有效因子）。系統已將斷關因子納入權重校準。",
-      "legs": [
-        {
-          "matchId": "2993917",
-          "league": "意甲",
-          "matchLabel": "卡利亞里 vs 热那亞",
-          "marketType": "ou",
-          "marketTag": "反誘盤大細",
-          "pickSide": "over",
-          "line": 2,
-          "pick": "即時大球 2 球 @0.84",
-          "odds": 1.82,
-          "confidence": 87,
-          "status": "命中",
-          "score": "2-1",
-          "causeTag": "初盤正確但臨場誤轉向"
-        },
-        {
-          "matchId": "3007301",
-          "league": "英甲",
-          "matchLabel": "普利茅夫 vs 卢頓",
-          "marketType": "ou",
-          "marketTag": "反誘盤大細",
-          "pickSide": "under",
-          "line": 3,
-          "pick": "即時細球 3 球 @0.83",
-          "odds": 1.8,
-          "confidence": 81,
-          "status": "未中",
-          "score": "3-1",
-          "causeTag": "預測命中 · 強化有效因子"
-        }
-      ]
-    },
-    {
-      "ticketKey": "2027-01-02::parlay-2::3071449:ah|3041429:ht|3004038:ou",
-      "date": "2027-01-02",
-      "badge": "過關 ② · 實戰 3串1",
-      "title": "初即穩膽 × 實盤半大 × 反過熱大細",
-      "tone": "balanced",
-      "totalOdds": 5.73,
-      "status": "斷關未中",
-      "settledAt": "2027-01-03 01:01:23 HKT",
-      "postMortemNote": "斷關覆盤（0/3 關命中）：第1關 悉尼女足 vs 布里斯本獅吼女足（初即共振讓球 · 實果 1-1 · 賽果爆冷／臨門偏差）；第3關 桑德蘭 vs 赫爾城（反誘盤大細 · 實果 0-1 · 臨場追水過熱陷阱）。系統已將斷關因子納入權重校準。",
-      "legs": [
-        {
-          "matchId": "3071449",
-          "league": "澳女聯",
-          "matchLabel": "悉尼女足 vs 布里斯本獅吼女足",
-          "marketType": "ah",
-          "marketTag": "初即共振讓球",
-          "pickSide": "home",
-          "line": 0.25,
-          "pick": "悉尼女足 讓平/半 (-0.25) @0.80",
-          "odds": 1.8,
-          "confidence": 93,
-          "status": "未中",
-          "score": "1-1",
-          "causeTag": "賽果爆冷／臨門偏差"
-        },
-        {
-          "matchId": "3041429",
-          "league": "澳職",
-          "matchLabel": "悉尼FC vs 布里斯班獅吼",
-          "marketType": "ht",
-          "marketTag": "半大精選",
-          "pickSide": "over",
-          "line": 1,
-          "pick": "半大 1 球",
-          "odds": 1.74,
-          "confidence": 90,
-          "status": "走水",
-          "score": "1-1",
-          "causeTag": "臨場追水過熱陷阱"
-        },
-        {
-          "matchId": "3004038",
-          "league": "英超",
-          "matchLabel": "桑德蘭 vs 赫爾城",
-          "marketType": "ou",
-          "marketTag": "反誘盤大細",
-          "pickSide": "over",
-          "line": 2,
-          "pick": "即時大球 2 球 @0.81",
-          "odds": 1.83,
-          "confidence": 91,
-          "status": "未中",
-          "score": "0-1",
-          "causeTag": "臨場追水過熱陷阱"
-        }
-      ]
-    },
-    {
-      "ticketKey": "2027-01-02::parlay-3::3002161:ah|3041428:ou",
-      "date": "2027-01-02",
-      "badge": "過關 ③ · 狙擊 2串1",
-      "title": "操盤手反誘盤高值博組合",
-      "tone": "sniper",
-      "totalOdds": 3.64,
-      "status": "斷關未中",
-      "settledAt": "2027-01-03 01:01:23 HKT",
-      "postMortemNote": "斷關覆盤（0/2 關命中）：第1關 福爾柯克 vs 希伯尼安（初即共振讓球 · 實果 0-2 · 歐亞盤口脫節）；第2關 惠灵頓鳳凰 vs 紐卡斯爾噴射機（反誘盤大細 · 實果 2-3 · 預測命中 · 強化有效因子）。系統已將斷關因子納入權重校準。",
-      "legs": [
-        {
-          "matchId": "3002161",
-          "league": "蘇超",
-          "matchLabel": "福爾柯克 vs 希伯尼安",
-          "marketType": "ah",
-          "marketTag": "初即共振讓球",
-          "pickSide": "home",
-          "line": -0.25,
-          "pick": "福爾柯克 受讓平/半 (+0.25) @0.85",
-          "odds": 1.85,
-          "confidence": 94,
-          "status": "未中",
-          "score": "0-2",
-          "causeTag": "歐亞盤口脫節"
-        },
-        {
-          "matchId": "3041428",
-          "league": "澳職",
-          "matchLabel": "惠灵頓鳳凰 vs 紐卡斯爾噴射機",
-          "marketType": "ou",
-          "marketTag": "反誘盤大細",
-          "pickSide": "under",
-          "line": 3.5,
-          "pick": "即時細球 3.5 球 @0.93",
-          "odds": 1.97,
-          "confidence": 91,
-          "status": "未中",
-          "score": "2-3",
-          "causeTag": "預測命中 · 強化有效因子"
-        }
-      ]
-    },
-    {
-      "ticketKey": "2027-01-02::parlay-3::3002163:ou|2993917:ou",
-      "date": "2027-01-02",
-      "badge": "過關 ③ · 狙擊 2串1",
-      "title": "操盤手反誘盤高值博組合",
-      "tone": "sniper",
-      "totalOdds": 3.33,
-      "status": "過關命中",
-      "settledAt": "2027-01-03 01:01:23 HKT",
-      "postMortemNote": "過關全中！共 2 關命中，有效回報約 3.33x，策略共振驗證成功。",
-      "legs": [
-        {
-          "matchId": "3002163",
-          "league": "蘇超",
-          "matchLabel": "馬瑟韦爾 vs 圣约翰斯通",
-          "marketType": "ou",
-          "marketTag": "反誘盤大細",
-          "pickSide": "over",
-          "line": 2.5,
-          "pick": "即時大球 2.5 球 @0.81",
-          "odds": 1.83,
-          "confidence": 80,
-          "status": "命中",
-          "score": "3-0",
-          "causeTag": "歐亞盤口脫節"
-        },
-        {
-          "matchId": "2993917",
-          "league": "意甲",
-          "matchLabel": "卡利亞里 vs 热那亞",
-          "marketType": "ou",
-          "marketTag": "反誘盤大細",
-          "pickSide": "over",
-          "line": 2,
-          "pick": "即時大球 2 球 @0.84",
-          "odds": 1.82,
-          "confidence": 87,
-          "status": "命中",
-          "score": "2-1",
-          "causeTag": "初盤正確但臨場誤轉向"
-        }
-      ]
-    },
-    {
-      "ticketKey": "2027-01-02::parlay-2::2993919:ah|3041429:ht|2993917:ou",
-      "date": "2027-01-02",
-      "badge": "過關 ② · 實戰 3串1",
-      "title": "初即穩膽 × 實盤半大 × 反過熱大細",
-      "tone": "balanced",
-      "totalOdds": 6.08,
-      "status": "斷關未中",
-      "settledAt": "2027-01-02 23:58:09 HKT",
-      "postMortemNote": "斷關覆盤（1/3 關命中）：第1關 佛羅倫薩 vs 拉素（初即共振讓球 · 實果 5-2 · 預測命中 · 強化有效因子）。系統已將斷關因子納入權重校準。",
-      "legs": [
-        {
-          "matchId": "2993919",
-          "league": "意甲",
-          "matchLabel": "佛羅倫薩 vs 拉素",
-          "marketType": "ah",
-          "marketTag": "初即共振讓球",
-          "pickSide": "away",
-          "line": 0,
-          "pick": "拉素 平手 (0) @0.92",
-          "odds": 1.92,
-          "confidence": 82,
-          "status": "未中",
-          "score": "5-2",
-          "causeTag": "預測命中 · 強化有效因子"
-        },
-        {
-          "matchId": "3041429",
-          "league": "澳職",
-          "matchLabel": "悉尼FC vs 布里斯班獅吼",
-          "marketType": "ht",
-          "marketTag": "半大精選",
-          "pickSide": "over",
-          "line": 1,
-          "pick": "半大 1 球",
-          "odds": 1.74,
-          "confidence": 90,
-          "status": "走水",
-          "score": "1-1",
-          "causeTag": "臨場追水過熱陷阱"
-        },
-        {
-          "matchId": "2993917",
-          "league": "意甲",
-          "matchLabel": "卡利亞里 vs 热那亞",
-          "marketType": "ou",
-          "marketTag": "反誘盤大細",
-          "pickSide": "over",
-          "line": 2,
-          "pick": "即時大球 2 球 @0.84",
-          "odds": 1.82,
-          "confidence": 87,
-          "status": "命中",
-          "score": "2-1",
-          "causeTag": "初盤正確但臨場誤轉向"
-        }
-      ]
-    },
-    {
-      "ticketKey": "2027-01-02::parlay-2::3004032:ah|3041429:ht|3101744:ou",
-      "date": "2027-01-02",
-      "badge": "過關 ② · 實戰 3串1",
-      "title": "讓球 × 半大 × 大細混合過關",
-      "tone": "balanced",
-      "totalOdds": 6.06,
-      "status": "斷關未中",
-      "settledAt": "2027-01-02 22:59:16 HKT",
-      "postMortemNote": "斷關覆盤（1/3 關命中）：第1關 布萊頓 vs 曼彻斯特聯（讓球重心 · 實果 4-2 · 預測命中 · 強化有效因子）。系統已將斷關因子納入權重校準。",
-      "legs": [
-        {
-          "matchId": "3004032",
-          "league": "英超",
-          "matchLabel": "布萊頓 vs 曼彻斯特聯",
-          "marketType": "ah",
-          "marketTag": "讓球重心",
-          "pickSide": "away",
-          "line": 0.75,
-          "pick": "曼彻斯特聯 受讓半/一 (+0.75) @0.85",
-          "odds": 1.85,
-          "confidence": 93,
-          "status": "未中",
-          "score": "4-2",
-          "causeTag": "預測命中 · 強化有效因子"
-        },
-        {
-          "matchId": "3041429",
-          "league": "澳職",
-          "matchLabel": "悉尼FC vs 布里斯班獅吼",
-          "marketType": "ht",
-          "marketTag": "半大精選",
-          "pickSide": "over",
-          "line": 1,
-          "pick": "半大 1 球",
-          "odds": 1.78,
-          "confidence": 91,
-          "status": "走水",
-          "score": "1-1",
-          "causeTag": "臨場追水過熱陷阱"
-        },
-        {
-          "matchId": "3101744",
-          "league": "阿聯酋超",
-          "matchLabel": "迪哈夫拉 vs 阿治曼",
-          "marketType": "ou",
-          "marketTag": "反誘盤大細",
-          "pickSide": "over",
-          "line": 3,
-          "pick": "即時大球 3 球 @0.80",
-          "odds": 1.84,
-          "confidence": 85,
-          "status": "命中",
-          "score": "1-4",
-          "causeTag": "預測命中 · 強化有效因子"
         }
       ]
     }
