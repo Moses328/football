@@ -10115,6 +10115,156 @@
           "causeTag": ""
         }
       ]
+    },
+    "2027-01-02::parlay-1::3041429:ah|2993915:ah": {
+      "ticketKey": "2027-01-02::parlay-1::3041429:ah|2993915:ah",
+      "date": "2027-01-02",
+      "id": "parlay-1",
+      "badge": "過關 ① · 早盤穩膽 2串1",
+      "title": "高信心初預測 × 初即共振雙膽",
+      "tone": "safe",
+      "totalOdds": 3.59,
+      "createdAt": "2027-01-02 09:01:43 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3041429",
+          "league": "澳職",
+          "matchLabel": "悉尼FC vs 布里斯班獅吼",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "home",
+          "line": 0.75,
+          "pick": "悉尼FC 讓半/一 (-0.75) @0.94",
+          "odds": 1.94,
+          "confidence": 87,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "2993915",
+          "league": "意甲",
+          "matchLabel": "羅馬 vs 弗洛西諾尼",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "away",
+          "line": 1.5,
+          "pick": "弗洛西諾尼 受讓球半 (+1.5) @0.85",
+          "odds": 1.85,
+          "confidence": 93,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-02::parlay-2::3071449:ah|3041429:ht|3004038:ou": {
+      "ticketKey": "2027-01-02::parlay-2::3071449:ah|3041429:ht|3004038:ou",
+      "date": "2027-01-02",
+      "id": "parlay-2",
+      "badge": "過關 ② · 實戰 3串1",
+      "title": "初即穩膽 × 實盤半大 × 反過熱大細",
+      "tone": "balanced",
+      "totalOdds": 5.73,
+      "createdAt": "2027-01-02 09:01:43 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3071449",
+          "league": "澳女聯",
+          "matchLabel": "悉尼女足 vs 布里斯本獅吼女足",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "home",
+          "line": 0.25,
+          "pick": "悉尼女足 讓平/半 (-0.25) @0.80",
+          "odds": 1.8,
+          "confidence": 93,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3041429",
+          "league": "澳職",
+          "matchLabel": "悉尼FC vs 布里斯班獅吼",
+          "marketType": "ht",
+          "marketTag": "半大精選",
+          "pickSide": "over",
+          "line": 1,
+          "pick": "半大 1 球",
+          "odds": 1.74,
+          "confidence": 90,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3004038",
+          "league": "英超",
+          "matchLabel": "桑德蘭 vs 赫爾城",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "over",
+          "line": 2,
+          "pick": "即時大球 2 球 @0.81",
+          "odds": 1.83,
+          "confidence": 91,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-02::parlay-3::2993917:ou|3007301:ou": {
+      "ticketKey": "2027-01-02::parlay-3::2993917:ou|3007301:ou",
+      "date": "2027-01-02",
+      "id": "parlay-3",
+      "badge": "過關 ③ · 狙擊 2串1",
+      "title": "操盤手反誘盤高值博組合",
+      "tone": "sniper",
+      "totalOdds": 3.28,
+      "createdAt": "2027-01-02 09:01:43 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "2993917",
+          "league": "意甲",
+          "matchLabel": "卡利亞里 vs 热那亞",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "over",
+          "line": 2,
+          "pick": "即時大球 2 球 @0.84",
+          "odds": 1.82,
+          "confidence": 87,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3007301",
+          "league": "英甲",
+          "matchLabel": "普利茅夫 vs 卢頓",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "under",
+          "line": 3,
+          "pick": "即時細球 3 球 @0.83",
+          "odds": 1.8,
+          "confidence": 81,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
     }
   },
   "recentParlayReviews": [
