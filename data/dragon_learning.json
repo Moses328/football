@@ -1,54 +1,54 @@
 {
   "version": 3.3,
   "generation": 124,
-  "updatedAt": "2027-01-02 14:18:46 HKT",
+  "updatedAt": "2027-01-02 15:29:42 HKT",
   "weights": {
-    "sharp": 0.969,
-    "crossMarket": 1.015,
-    "drift": 1.032,
-    "reverseTrap": 0.952,
+    "sharp": 0.967,
+    "crossMarket": 1.011,
+    "drift": 1.028,
+    "reverseTrap": 0.95,
     "fundamentals": 0.915,
-    "initAnchor": 1.117
+    "initAnchor": 1.129
   },
   "initWeights": {
-    "hkjcOpen": 1.012,
-    "macauOpen": 0.995,
-    "pinnacleOpen": 0.995,
-    "euAhGap": 0.986,
-    "openWaterFund": 1.012
+    "hkjcOpen": 1.008,
+    "macauOpen": 0.992,
+    "pinnacleOpen": 0.992,
+    "euAhGap": 1,
+    "openWaterFund": 1.008
   },
   "ouWeights": {
-    "waterEdge": 0.858,
-    "lineShift": 1.036,
-    "dropConsensus": 0.992,
-    "fundamentals": 1.057,
-    "reverseTrap": 1.057,
-    "bias": 0.022
-  },
-  "htWeights": {
-    "waterEdge": 1.027,
-    "lineShift": 0.994,
-    "xgGap": 1.059,
-    "histRate": 0.961,
-    "reverseTrap": 0.961,
+    "waterEdge": 0.835,
+    "lineShift": 1.033,
+    "dropConsensus": 1.026,
+    "fundamentals": 1.053,
+    "reverseTrap": 1.053,
     "bias": 0
   },
+  "htWeights": {
+    "waterEdge": 1.032,
+    "lineShift": 1,
+    "xgGap": 1.032,
+    "histRate": 0.968,
+    "reverseTrap": 0.968,
+    "bias": -0.022
+  },
   "totals": {
-    "reviewedMatches": 351,
-    "ahHits": 191,
+    "reviewedMatches": 353,
+    "ahHits": 192,
     "ahMisses": 128,
-    "ahPushes": 32,
+    "ahPushes": 33,
     "saHits": 66,
     "saMisses": 38,
-    "initHits": 1,
+    "initHits": 2,
     "initMisses": 1,
-    "initPushes": 0,
+    "initPushes": 1,
     "initHighHits": 1,
     "initHighMisses": 0,
-    "ouHits": 162,
-    "ouMisses": 166,
+    "ouHits": 163,
+    "ouMisses": 167,
     "htHits": 176,
-    "htMisses": 138
+    "htMisses": 139
   },
   "leagueStats": {
     "千里甲": {
@@ -407,9 +407,9 @@
       "modifier": 1
     },
     "粤冠": {
-      "hits": 2,
+      "hits": 3,
       "misses": 0,
-      "modifier": 1
+      "modifier": 1.12
     },
     "川超": {
       "hits": 1,
@@ -7052,9 +7052,85 @@
         "歐亞跨市場一致 0.87→0.84"
       ],
       "reviewedAt": "2027-01-02 00:52:48 HKT"
+    },
+    "3134510": {
+      "matchId": "3134510",
+      "league": "粤冠",
+      "matchLabel": "汕尾廣恆 vs 順德東方",
+      "score": "1-0",
+      "htScore": "0-0",
+      "tier": "C",
+      "predictedAh": "汕尾廣恆 平手 (0) @0.92",
+      "predictedOu": "即時大球 2/2.5 球 @0.83",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "initStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-02 15:29:42 HKT"
+    },
+    "3134512": {
+      "matchId": "3134512",
+      "league": "粤冠",
+      "matchLabel": "茂名市點都得 vs 吳川青年",
+      "score": "1-1",
+      "htScore": "1-0",
+      "tier": "C",
+      "predictedAh": "茂名市點都得 平手 (0) @0.92",
+      "predictedOu": "即時細球 2.5/3 球 @0.78",
+      "predictedHt": "半細 1 球",
+      "ahStatus": "走水",
+      "initStatus": "走水",
+      "ouStatus": "命中",
+      "htStatus": "走水",
+      "rootCauseTag": "盤口走水（平手退本）",
+      "lessonNote": "亞盤走水不計勝負；全場大細：命中，半大：走水。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-02 15:29:42 HKT"
     }
   },
   "recentPostMortems": [
+    {
+      "matchId": "3134512",
+      "league": "粤冠",
+      "matchLabel": "茂名市點都得 vs 吳川青年",
+      "score": "1-1",
+      "htScore": "1-0",
+      "tier": "C",
+      "predictedAh": "茂名市點都得 平手 (0) @0.92",
+      "predictedOu": "即時細球 2.5/3 球 @0.78",
+      "predictedHt": "半細 1 球",
+      "ahStatus": "走水",
+      "initStatus": "走水",
+      "ouStatus": "命中",
+      "htStatus": "走水",
+      "rootCauseTag": "盤口走水（平手退本）",
+      "lessonNote": "亞盤走水不計勝負；全場大細：命中，半大：走水。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-02 15:29:42 HKT"
+    },
+    {
+      "matchId": "3134510",
+      "league": "粤冠",
+      "matchLabel": "汕尾廣恆 vs 順德東方",
+      "score": "1-0",
+      "htScore": "0-0",
+      "tier": "C",
+      "predictedAh": "汕尾廣恆 平手 (0) @0.92",
+      "predictedOu": "即時大球 2/2.5 球 @0.83",
+      "predictedHt": "半大 0.5/1 球（穩健）",
+      "ahStatus": "命中",
+      "initStatus": "命中",
+      "ouStatus": "未中",
+      "htStatus": "未中",
+      "rootCauseTag": "預測命中 · 強化有效因子",
+      "lessonNote": "命中覆盤：早盤初預測錨點 方向準確，已微幅強化並 L2 平衡權重。",
+      "weightAdjustments": [],
+      "reviewedAt": "2027-01-02 15:29:42 HKT"
+    },
     {
       "matchId": "3041428",
       "league": "澳職",
@@ -7590,44 +7666,6 @@
         "13家水位異動 1.14→1.11",
         "聰明錢基準 1.05→1.07",
         "歐亞跨市場一致 0.88→0.91"
-      ],
-      "reviewedAt": "2027-01-02 01:29:32 HKT"
-    },
-    {
-      "matchId": "3008449",
-      "league": "英冠",
-      "matchLabel": "修咸頓 vs 卡迪夫城",
-      "score": "2-1",
-      "htScore": "1-0",
-      "tier": "S",
-      "predictedAh": "修咸頓 讓半球 (-0.5) @0.95",
-      "predictedOu": "即時大球 3.5/4 球 @0.85",
-      "predictedHt": "半大 1.5 球",
-      "ahStatus": "命中",
-      "ouStatus": "未中",
-      "htStatus": "未中",
-      "rootCauseTag": "預測命中 · 強化有效因子",
-      "lessonNote": "命中覆盤：聰明錢基準、反向誘盤修正 方向準確，已微幅強化並 L2 平衡權重。",
-      "weightAdjustments": [],
-      "reviewedAt": "2027-01-02 01:29:32 HKT"
-    },
-    {
-      "matchId": "3008448",
-      "league": "英冠",
-      "matchLabel": "西布朗 vs 史篤城",
-      "score": "1-0",
-      "htScore": "0-0",
-      "tier": "S",
-      "predictedAh": "史篤城 受讓半球 (+0.5) @0.95",
-      "predictedOu": "即時細球 2/2.5 球 @0.87",
-      "predictedHt": "半細 1 球",
-      "ahStatus": "未中",
-      "ouStatus": "命中",
-      "htStatus": "命中",
-      "rootCauseTag": "反誘盤過度修正",
-      "lessonNote": "覆盤錯因：本場觸發反向誘盤修正但實盤走正路，已自動下調「反向誘盤修正」權重（反向誘盤修正 0.94→0.90）。",
-      "weightAdjustments": [
-        "反向誘盤修正 0.94→0.90"
       ],
       "reviewedAt": "2027-01-02 01:29:32 HKT"
     }
@@ -11075,6 +11113,156 @@
           "pick": "即時大球 2/2.5 球 @0.89",
           "odds": 1.85,
           "confidence": 86,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-02::parlay-1::3041429:ah|2995441:ah": {
+      "ticketKey": "2027-01-02::parlay-1::3041429:ah|2995441:ah",
+      "date": "2027-01-02",
+      "id": "parlay-1",
+      "badge": "過關 ① · 早盤穩膽 2串1",
+      "title": "高信心初預測 × 初即共振雙膽",
+      "tone": "safe",
+      "totalOdds": 3.68,
+      "createdAt": "2027-01-02 15:29:42 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3041429",
+          "league": "澳職",
+          "matchLabel": "悉尼FC vs 布里斯本獅吼",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "home",
+          "line": 0.75,
+          "pick": "悉尼FC 讓半/一 (-0.75) @0.88",
+          "odds": 1.88,
+          "confidence": 94,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "2995441",
+          "league": "法甲",
+          "matchLabel": "特魯瓦 vs 雷恩",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "away",
+          "line": -0.5,
+          "pick": "雷恩 讓半球 (-0.5) @0.96",
+          "odds": 1.96,
+          "confidence": 84,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-02::parlay-2::3126396:ah|3100194:ht|3100195:ou": {
+      "ticketKey": "2027-01-02::parlay-2::3126396:ah|3100194:ht|3100195:ou",
+      "date": "2027-01-02",
+      "id": "parlay-2",
+      "badge": "過關 ② · 實戰 3串1",
+      "title": "初即穩膽 × 實盤半大 × 反過熱大細",
+      "tone": "balanced",
+      "totalOdds": 6.07,
+      "createdAt": "2027-01-02 15:29:42 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3126396",
+          "league": "卡亲王盃",
+          "matchLabel": "艾馬希亞(中) vs 艾科爾",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "away",
+          "line": 0.25,
+          "pick": "艾科爾 受讓平/半 (+0.25) @0.92",
+          "odds": 1.92,
+          "confidence": 85,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3100194",
+          "league": "越南盃",
+          "matchLabel": "南定 vs 富寿春善",
+          "marketType": "ht",
+          "marketTag": "半大精選",
+          "pickSide": "under",
+          "line": 1.75,
+          "pick": "半細 1.5/2 球",
+          "odds": 1.7,
+          "confidence": 90,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "3100195",
+          "league": "越南盃",
+          "matchLabel": "北寧交通 vs 範亨大學",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "over",
+          "line": 2.5,
+          "pick": "即時大球 2.5 球 @0.78",
+          "odds": 1.86,
+          "confidence": 91,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        }
+      ]
+    },
+    "2027-01-02::parlay-3::3004030:ah|2997811:ou": {
+      "ticketKey": "2027-01-02::parlay-3::3004030:ah|2997811:ou",
+      "date": "2027-01-02",
+      "id": "parlay-3",
+      "badge": "過關 ③ · 狙擊 2串1",
+      "title": "操盤手反誘盤高值博組合",
+      "tone": "sniper",
+      "totalOdds": 3.35,
+      "createdAt": "2027-01-02 15:29:42 HKT",
+      "status": "pending",
+      "settledAt": "",
+      "postMortemNote": "",
+      "legs": [
+        {
+          "matchId": "3004030",
+          "league": "英超",
+          "matchLabel": "阿仙奴 vs 葉士域治",
+          "marketType": "ah",
+          "marketTag": "初即共振讓球",
+          "pickSide": "home",
+          "line": 2,
+          "pick": "阿仙奴 讓兩球 (-2) @0.83",
+          "odds": 1.83,
+          "confidence": 94,
+          "status": "pending",
+          "score": "",
+          "causeTag": ""
+        },
+        {
+          "matchId": "2997811",
+          "league": "法乙",
+          "matchLabel": "格勒諾布爾 vs 索察",
+          "marketType": "ou",
+          "marketTag": "反誘盤大細",
+          "pickSide": "over",
+          "line": 2,
+          "pick": "即時大球 2 球 @0.79",
+          "odds": 1.83,
+          "confidence": 83,
           "status": "pending",
           "score": "",
           "causeTag": ""
